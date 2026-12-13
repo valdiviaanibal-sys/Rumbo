@@ -1,0 +1,32 @@
+# Rumbo — decisiones de diseño
+
+Base funcional: Ruta App 2.122.1 (todas las funciones se mantienen).
+Patrón: app de terreno, una mano, alto contraste para usar al sol.
+
+## Colores
+| Uso | Claro | Oscuro |
+|---|---|---|
+| Fondo | #F3F5F4 | #07110D |
+| Superficie | #FFFFFF | #0D1A15 |
+| Texto | #0E1512 | #E8F0EC |
+| Acento (verde ruta): botones, selección, + | #0B6E4F | #3CCB97 |
+| Tinta (tarjeta del día, barra del carro, menú lateral) | #0B3B2C | #0C2E23 |
+| Acción principal (botón Pedido, "Cerrar pedido") | #F25C05 | #FF7A2E |
+| Información | #E3EEFB / #164A8A | #132944 / #AFCBFF |
+
+Regla: el naranja se usa SOLO para la acción principal de cada pantalla. Todo lo demás es verde o neutro.
+Modo sol: mismo esquema con verde #075A3F y naranja #D94E00, bordes de 2 px y texto más grueso.
+
+## Tipografía
+- Títulos y números grandes: Archivo 700–800.
+- Texto: Inter 400–700, cifras tabulares (los montos no "bailan").
+
+## Componentes
+- Barra inferior: Inicio · Clientes · **Pedido (naranja, al centro)** · Abastec. · Más.
+- Estados de cliente por color + ícono (compró, debe, vencido, no compró, siguiente visita).
+- Stepper de cantidad con "+" verde de 40 px.
+- Ícono de la app: verde ruta con recorrido blanco y parada naranja.
+
+## Datos
+- Claves de almacenamiento propias (`rumbo_*`): no toca los datos de Ruta App en producción.
+- Para traer datos reales: Perfil y respaldo → Restaurar respaldo.
