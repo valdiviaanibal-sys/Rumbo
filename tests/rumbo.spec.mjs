@@ -1,0 +1,81 @@
+// Pruebas automáticas de Rumbo. Se ejecutan en GitHub en cada cambio: si alguna falla, no se publica.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+
+async function entrar(page, u = 'C89', p = 'C89') {
+  await page.goto('/index.html');
+  await page.getByLabel('Usuario').fill(u);
+  await page.getByLabel('Contraseña', { exact: true }).fill(p);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  const despues = page.getByRole('button', { name: 'Después' });
+  if (await despues.count()) await despues.first().click();
+  await expect(page.locator('#view')).toBeVisible();
+}
+function sinErrores(page) { const e = []; page.on('pageerror', x => e.push(String(x))); return e; }
+
+test('abre e inicia sesión como vendedor', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page);
+  await expect(page.locator('h1').first()).toContainText(/Buen|Hola|Inicio/);
+  expect(e).toEqual([]);
+});
+
+const VISTAS = ['inicio','clientes','pedido','cobranza','caja','abastecimiento','stock','cierre','checklist','traspasos','documentos','jornada','perfil','ayuda'];
+test('las pantallas principales abren sin errores', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page);
+  for (const v of VISTAS) {
+    await page.evaluate(h => { location.hash = '#' + h; }, v);
+    await expect(page.locator('#view h1').first()).toBeVisible();
+  }
+  expect(e).toEqual([]);
+});
+
+test('arma un pedido y muestra el total', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#jornada'; });
+  await page.getByText('Abrir jornada').last().click();
+  for (const n of ['Abrir', 'Confirmar', 'Aceptar', 'Sí']) { const b = page.getByRole('button', { name: n, exact: true }); if (await b.count()) await b.first().click(); }
+  await page.evaluate(() => { location.hash = '#pedido'; });
+  await page.getByText('Kiosco El Faro').first().click();
+  const mas = page.locator('button[aria-label^="Agregar uno"]');
+  await mas.nth(0).click(); await mas.nth(1).click();
+  await expect(page.locator('.cartbar')).toContainText('2 productos');
+  expect(e).toEqual([]);
+});
+
+test('los datos se guardan en IndexedDB y sobreviven a recargar, incluso sobre 5 MB', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await page.evaluate(() => { const DB = RutaApp._test.db(); DB.trazas = DB.trazas || {}; DB.trazas['2099-01-01'] = { x: [['A'.repeat(7 * 1024 * 1024)]] }; DB.empresa.razon = 'Prueba 7MB'; RutaApp._test.guardar(); });
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => RutaApp._test.fallo())).toBe(false);
+  await page.reload();
+  await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  expect(await page.evaluate(() => RutaApp._test.db().empresa.razon)).toBe('Prueba 7MB');
+});
+
+test('administrador: productos y dashboard', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234');
+  for (const v of ['dashboard', 'productos', 'vendedores']) {
+    await page.evaluate(h => { location.hash = '#' + h; }, v);
+    await expect(page.locator('#view h1').first()).toBeVisible();
+  }
+  expect(e).toEqual([]);
+});
+
+test('accesibilidad: sin errores graves (axe, WCAG AA)', async ({ page }) => {
+  await entrar(page);
+  const graves = [];
+  for (const v of ['inicio', 'clientes', 'pedido', 'cobranza', 'cierre', 'traspasos']) {
+    await page.evaluate(h => { location.hash = '#' + h; }, v);
+    await page.waitForTimeout(500);
+    await page.evaluate(AXE);
+    const r = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }).then(r => r.violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id)));
+    graves.push(...r.map(id => v + ': ' + id));
+  }
+  expect(graves).toEqual([]);
+});
