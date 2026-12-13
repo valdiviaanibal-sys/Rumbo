@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.2 (13-12-2026)
+- **Lista para Android**: el manifest ahora tiene accesos directos (Nuevo pedido, Clientes del día, Cobranza, Cierre)
+  al mantener presionado el ícono, 5 capturas para la ficha de la app y datos de categoría. Requisito para generar el APK.
+- **Medido**: segunda apertura en 0,4 s con un teléfono lento simulado (la primera en 1,0 s). Por eso la carga por
+  pantalla queda en pausa: la ganancia ya no justifica el riesgo.
+- 9 pruebas automáticas (nueva: manifest y accesos directos).
+
 ## 2.1 (versión interna 2.123.0 · 13-12-2026)
 
 ### Arquitectura

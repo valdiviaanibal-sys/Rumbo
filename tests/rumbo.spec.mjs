@@ -103,3 +103,14 @@ test('conteo: el historial no monta la fecha con el monto', async ({ page }) => 
   const [a, b] = await Promise.all([fila.locator('div').first().locator('b').boundingBox(), fila.locator('.r b').boundingBox()]);
   expect(a.x + a.width).toBeLessThanOrEqual(b.x);
 });
+
+test('lista para Android: manifest con accesos directos, capturas e íconos que existen', async ({ page, request }) => {
+  const m = await (await request.get('/manifest.webmanifest')).json();
+  expect(m.shortcuts.length).toBeGreaterThanOrEqual(4);
+  expect(m.screenshots.some(s => s.form_factor === 'narrow') && m.screenshots.some(s => s.form_factor === 'wide')).toBe(true);
+  for (const f of [...m.icons.map(i => i.src), ...m.screenshots.map(s => s.src)]) expect((await request.get('/' + f)).status(), f).toBe(200);
+  await entrar(page);
+  await page.goto('/index.html#cobranza');
+  await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await expect(page.locator('#view h1').first()).toContainText('Cobranza');
+});

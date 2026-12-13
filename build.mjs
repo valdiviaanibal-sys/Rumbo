@@ -2,7 +2,7 @@
 // - index.html liviano + assets con huella (app.<hash>.js / .css): el teléfono los guarda en caché y
 //   el navegador conserva el código ya compilado entre aperturas (arranque más rápido).
 // - sw.js con la lista exacta de archivos para funcionar sin internet.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const S = 'src', D = 'dist';
 const leer = p => readFileSync(p, 'utf8');
@@ -22,7 +22,7 @@ poner('<!--@scripts-->', `<script defer src="${nombres.jsqr}"></script>\n<script
 poner('<!--@estilos-->', `<link rel="stylesheet" href="${nombres.css}">`);
 writeFileSync(`${D}/index.html`, html);
 
-for (const f of readdirSync(`${S}/static`)) copyFileSync(`${S}/static/${f}`, `${D}/${f}`);
+cpSync(`${S}/static`, D, { recursive: true });
 const base = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', nombres.app, nombres.css, nombres.jsqr];
 const version = huella(html + js + css);
 writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));
