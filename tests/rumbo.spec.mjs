@@ -79,3 +79,27 @@ test('accesibilidad: sin errores graves (axe, WCAG AA)', async ({ page }) => {
   }
   expect(graves).toEqual([]);
 });
+
+test('funciona sin internet después de la primera apertura', async ({ page, context }) => {
+  await page.goto('/index.html');
+  await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await page.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, null, { timeout: 20000 });
+  await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo, null, { timeout: 15000 });
+  await expect(page.getByLabel('Usuario')).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('conteo: el historial no monta la fecha con el monto', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const DB = RutaApp._test.db(); const P = DB.productos[0]; DB.uiGrande = true;
+    DB.conteos = [{ id: 'k2', fecha: '2026-12-13T21:05:00Z', vendedorId: DB.actual, lineas: [{ sku: P.sku, desc: P.desc, sistema: 0, contado: 720, dif: 720, vu: 1908, valor: 1373760 }], noContados: [] }]; RutaApp._test.guardar(); });
+  await page.evaluate(() => { location.hash = '#merma'; });
+  await page.getByRole('button', { name: 'Conteo de stock' }).first().click();
+  await page.getByRole('button', { name: 'Historial' }).first().click();
+  const fila = page.locator('.ct-h-l button').first();
+  const [a, b] = await Promise.all([fila.locator('div').first().locator('b').boundingBox(), fila.locator('.r b').boundingBox()]);
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+});

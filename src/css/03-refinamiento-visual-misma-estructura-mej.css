@@ -1,0 +1,23 @@
+/* ===== 2.0: refinamiento visual (misma estructura, mejor acabado) ===== */
+:root{--r:16px;--sh-1:0 1px 2px rgba(11,21,38,.05),0 2px 8px -4px rgba(11,21,38,.06);--sh-nav:0 10px 30px -10px rgba(11,21,38,.28),0 2px 6px rgba(11,21,38,.06)}
+body{font-feature-settings:'cv11','ss01','tnum' 0;letter-spacing:-.003em}
+h1{font-size:27px;font-weight:700;letter-spacing:-.03em}
+h2{letter-spacing:-.015em}
+.main{gap:16px}
+.main>div>h1+p,.main>.row>div>h1+p{margin-top:4px}
+.card{border-radius:var(--r);box-shadow:var(--sh-1);padding:18px 18px 20px}
+.card>h2{font-size:16px;font-weight:650}
+.grid-kpi{border-radius:var(--r);box-shadow:var(--sh-1)}
+.kpi b{font-weight:650}
+/* barra superior más liviana */
+.top{border-bottom-color:transparent;box-shadow:0 1px 0 var(--line)}
+.who select{background-color:var(--surface-2);border-color:transparent;border-radius:999px;font-size:13px;font-weight:600;padding:0 14px}
+.top .btn.sm{background:var(--surface-2);border-color:transparent;border-radius:999px}
+.icon-btn{border-color:transparent;background:var(--surface-2);border-radius:999px}
+/* campos y botones */
+.input{min-height:48px;border-color:var(--line-2);border-radius:12px}
+.input::placeholder{color:var(--soft);opacity:.75}
+select.input{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2366768C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.btn{border-radius:12px;font-weight:600;white-space:normal;text-align:center;max-width:100%;min-width:0;line-height:1.25;padding-top:10px;padding-bottom:10px}
+.row>.btn{flex:1 1 auto}
+html,body{overflow-x:clip}

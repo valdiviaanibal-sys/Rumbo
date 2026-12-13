@@ -1,5 +1,30 @@
 # Rumbo — registro de cambios
 
+## 2.1 (versión interna 2.123.0 · 13-12-2026)
+
+### Arquitectura
+- **Proyecto por módulos**: el archivo único de 1,47 MB pasa a `src/` con **53 módulos de código** y **12 de estilos**
+  (pedido, cobranza, caja, stock, traspasos, dashboard…). Se edita un módulo sin tocar los demás.
+- **Compilador** (`node build.mjs`): arma `dist/` con un `index.html` de 23 KB y los archivos con huella
+  (`app.<hash>.js`, `app.<hash>.css`, `jsqr.<hash>.js`). El teléfono los guarda y el navegador conserva el código ya
+  compilado entre aperturas. Verificado: el código compilado es idéntico byte a byte al de la 2.0.
+- **Funciona sin internet** con la lista exacta de archivos generada en cada compilación (probado sin conexión).
+- **Archivo único** (`dist-unico/rumbo.html`) para abrir sin servidor o compartir.
+- **8 pruebas automáticas** (se suman: modo sin internet y diseño del historial de conteos). GitHub compila, prueba y
+  solo si todo pasa publica.
+
+### Medido (Lighthouse, teléfono, compresión como GitHub Pages)
+| | Ruta App 2.122.1 | Rumbo 2.1 |
+|---|---|---|
+| Rendimiento | 81 | 87–91 |
+| Primer dibujo | 3,7 s | 0,9 s |
+| SEO | 90 | 100 |
+
+### Correcciones
+- Historial de conteos: la fecha ya no se monta con el monto (también con letra grande).
+- Conteo de stock: aviso antes de aplicar diferencias muy grandes (≥ 100 un, 5 veces lo del sistema o ≥ $300.000).
+- Ayuda: nueva sección «Novedades de Rumbo».
+
 ## 2.0 (13-12-2026)
 Base funcional: Ruta App 2.122.1 (las 24 funciones se mantienen).
 
@@ -23,7 +48,7 @@ Base funcional: Ruta App 2.122.1 (las 24 funciones se mantienen).
 ### Diseño y accesibilidad
 - Identidad Rumbo: verde ruta, naranja solo para la acción principal, Archivo + Inter, cifras tabulares, ícono nuevo.
 - Contraste AA corregido en colores de estado, tarjetas de traspaso y dashboard.
-- Logo con nombre accesible, pestañas de traspasos como botones válidos, enlace "Saltar al contenido".
+- Logo con nombre accesible, pestañas de traspasos como botones válidos.
 - Toques sin demora en todos los botones, modales que no arrastran la página, títulos balanceados.
 
 ### Pendiente (2.1)

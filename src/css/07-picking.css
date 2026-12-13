@@ -1,0 +1,14 @@
+/* ===== 2.36: picking ===== */
+.pick{border-color:var(--accent);gap:10px}
+.pk-bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}.pk-bar i{display:block;height:100%;background:var(--ok-dot);transition:width .2s}
+.pk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pk-it{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pk-it:first-child{border-top:0}
+.pk-chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface);font-size:22px;font-weight:800;color:#fff;display:grid;place-items:center;cursor:pointer}
+.pk-it.ok .pk-chk{background:var(--ok-dot);border-color:var(--ok-dot)}
+.pk-it.no-esta .pk-tx>b{color:var(--muted)}.pk-quita{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-bg,#fff0e0);color:var(--warn,#c2410c)}
+.pk-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.pk-tx>b{font-size:15px;line-height:1.3}
+.pk-q{color:var(--fg);font-size:14px}
+.pk-ed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pk-ed .stepper button{width:44px;height:44px;font-size:20px}.pk-ed .qty{width:44px;height:44px;font-weight:700}
+[data-a="confirmar-pedido"][aria-disabled="true"]{opacity:.55}

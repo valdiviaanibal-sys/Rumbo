@@ -1,0 +1,38 @@
+// Compila Rumbo: une los módulos de src/ en dist/ (lo que se publica).
+// - index.html liviano + assets con huella (app.<hash>.js / .css): el teléfono los guarda en caché y
+//   el navegador conserva el código ya compilado entre aperturas (arranque más rápido).
+// - sw.js con la lista exacta de archivos para funcionar sin internet.
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const S = 'src', D = 'dist';
+const leer = p => readFileSync(p, 'utf8');
+const unir = dir => readdirSync(`${S}/${dir}`).filter(f => !f.startsWith('.')).sort().map(f => leer(`${S}/${dir}/${f}`)).join('');
+const huella = t => createHash('sha256').update(t).digest('hex').slice(0, 10);
+rmSync(D, { recursive: true, force: true }); mkdirSync(`${D}/assets`, { recursive: true });
+
+const js = unir('js'), css = unir('css'), jsqr = leer(`${S}/vendor/jsqr.js`), qrgen = leer(`${S}/vendor/qrgen.js`);
+const nombres = { app: `assets/app.${huella(js)}.js`, css: `assets/app.${huella(css)}.css`, jsqr: `assets/jsqr.${huella(jsqr)}.js` };
+writeFileSync(`${D}/${nombres.app}`, js); writeFileSync(`${D}/${nombres.css}`, css); writeFileSync(`${D}/${nombres.jsqr}`, jsqr);
+
+const XLSX = '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>';
+let html = leer(`${S}/index.html`);
+const poner = (marca, valor) => { if (!html.includes(marca)) throw new Error('Falta la marca ' + marca); html = html.replace(marca, () => valor); };
+poner('<!--@qrgen-->', `<script id="qrgen-src">${qrgen}</script>`);
+poner('<!--@scripts-->', `<script defer src="${nombres.jsqr}"></script>\n<script defer src="${nombres.app}"></script>\n${XLSX}`);
+poner('<!--@estilos-->', `<link rel="stylesheet" href="${nombres.css}">`);
+writeFileSync(`${D}/index.html`, html);
+
+for (const f of readdirSync(`${S}/static`)) copyFileSync(`${S}/static/${f}`, `${D}/${f}`);
+const base = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', nombres.app, nombres.css, nombres.jsqr];
+const version = huella(html + js + css);
+writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));
+console.log('Rumbo compilado:', { index_kb: Math.round(html.length / 1024), app_kb: Math.round(js.length / 1024), css_kb: Math.round(css.length / 1024), modulos_js: readdirSync(`${S}/js`).length, modulos_css: readdirSync(`${S}/css`).length, version });
+
+// Versión de un solo archivo (para abrir sin internet o compartir por WhatsApp/correo)
+let unico = leer(`${S}/index.html`);
+unico = unico.replace('<!--@qrgen-->', () => `<script id="qrgen-src">${qrgen}</script>`)
+  .replace('<!--@scripts-->', () => `<script>${jsqr}</script>\n${XLSX}`)
+  .replace('<!--@estilos-->', () => `<style>${css}</style>`)
+  .replace('</body>', () => `<script>${js}</script>\n</body>`);
+mkdirSync('dist-unico', { recursive: true }); writeFileSync('dist-unico/rumbo.html', unico);
+console.log('Archivo único: dist-unico/rumbo.html', Math.round(unico.length / 1024), 'KB');

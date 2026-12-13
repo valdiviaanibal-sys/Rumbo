@@ -1,0 +1,42 @@
+/* ===== Rumbo: identidad visual (verde ruta + naranja para la acción principal) ===== */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --surface-2:#EAEEEC; --line:#DDE3E0; --line-2:#C2CCC7;
+  --fg:#0E1512; --muted:#45524C; --soft:#5E6B65;
+  --accent:#0B6E4F; --accent-fg:#FFFFFF; --accent-soft:#DDF3E9; --accent-ink:#08523B;
+  --info-bg:#E3EEFB; --info-fg:#164A8A; --dot:#C2CCC7;
+  --ink:#0B3B2C; --ink-2:#0F4A38; --ink-fg:#EEF7F3; --ink-muted:#A8C9BC; --ink-line:#1F5E4A; --ink-dot:#2E7560; --ink-ok:#7CF2B8; --ink-warn:#FFB27A; --ink-accent:#FFB27A;
+  --cta:#F25C05; --cta-ink:#B4460A; --ok-dot:#15803D;
+  --f-display:'Archivo',Inter,system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sol"]){
+  --bg:#07110D; --surface:#0D1A15; --surface-2:#13251E; --line:#1C3329; --line-2:#2A4A3C;
+  --fg:#E8F0EC; --muted:#A3B8AE; --soft:#8AA196;
+  --accent:#3CCB97; --accent-fg:#04170F; --accent-soft:#0F3326; --accent-ink:#8EE8C4;
+  --info-bg:#132944; --info-fg:#AFCBFF; --dot:#2A4A3C;
+  --ink:#0C2E23; --ink-2:#113A2D; --ink-line:#1F5444; --ink-dot:#2E6A57; --cta:#FF7A2E}}
+:root[data-theme="dark"]{
+  --bg:#07110D; --surface:#0D1A15; --surface-2:#13251E; --line:#1C3329; --line-2:#2A4A3C;
+  --fg:#E8F0EC; --muted:#A3B8AE; --soft:#8AA196;
+  --accent:#3CCB97; --accent-fg:#04170F; --accent-soft:#0F3326; --accent-ink:#8EE8C4;
+  --info-bg:#132944; --info-fg:#AFCBFF; --dot:#2A4A3C;
+  --ink:#0C2E23; --ink-2:#113A2D; --ink-line:#1F5444; --ink-dot:#2E6A57; --cta:#FF7A2E}
+:root[data-theme="sol"]{--accent:#075A3F;--accent-fg:#fff;--accent-soft:#CDEBDD;--accent-ink:#04442F;--ink:#06281E;--cta:#D94E00}
+body{font-feature-settings:"tnum" 1,"cv11" 1}
+h1,h2,.brand,.cartbar b{letter-spacing:-.01em}
+/* Acción principal: el botón central de la barra inferior va en naranja */
+.bottom a.fab .fab-i{background:var(--cta);color:#fff;box-shadow:0 10px 22px -8px color-mix(in srgb,var(--cta) 70%,transparent),0 0 0 5px var(--bg)}
+.bottom a.fab{font-weight:700}
+/* Guías de interfaz (Vercel): toque sin demora, modales sin arrastrar la página, títulos balanceados, salto al contenido */
+a,button,input,select,textarea,label,[data-a]{touch-action:manipulation}
+.overlay{overscroll-behavior:contain}
+h1,h2{text-wrap:balance}
+/* contraste AA en etiquetas de color mezclado (dashboard) */
+.uv-pl{color:color-mix(in srgb,var(--ec) 60%,var(--fg))}
+.uv-av{color:color-mix(in srgb,var(--uc) 60%,var(--fg))}
+.brand-mark{background:var(--accent);color:#fff}
+/* Paso a paso del pedido: + en verde ruta, barra del carro en verde tinta con "Cerrar pedido" en naranja */
+.stepper button.plus{background:var(--accent);color:var(--accent-fg)}
+.cartbar{background:var(--ink);color:var(--ink-fg)}
+.cartbar>span:last-child{background:var(--cta);color:#fff;padding:8px 12px;border-radius:11px;font-weight:700}
+:root[data-theme="sol"] .cartbar>span:last-child{background:var(--cta)}

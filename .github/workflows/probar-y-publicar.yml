@@ -15,17 +15,19 @@ jobs:
         with: { node-version: 24 }
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      - run: node build.mjs
       - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        with: { name: sitio, path: dist, include-hidden-files: true }
   publicar:
     needs: probar
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Copiar solo la app a gh-pages
+      - uses: actions/download-artifact@v4
+        with: { name: sitio, path: /tmp/sitio }
+      - name: Publicar lo compilado (dist) en gh-pages
         run: |
-          mkdir /tmp/sitio
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png .nojekyll /tmp/sitio/
-          cd /tmp/sitio
+          cd /tmp/sitio && touch .nojekyll
           git init -q -b gh-pages
           git config user.name "rumbo-bot"; git config user.email "rumbo-bot@users.noreply.github.com"
           git add -A && git commit -qm "Publicado desde ${GITHUB_SHA::7}"

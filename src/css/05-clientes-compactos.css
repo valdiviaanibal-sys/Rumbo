@@ -1,0 +1,18 @@
+/* ===== 2.35: clientes compactos ===== */
+.cli-c{grid-template-columns:28px minmax(0,1fr) 48px;row-gap:8px;padding:12px 8px 12px 10px;box-shadow:inset 4px 0 0 transparent}
+.cli-c.est-ok{box-shadow:inset 4px 0 0 var(--ok-dot)}.cli-c.est-debe{box-shadow:inset 4px 0 0 #E8A13A}.cli-c.est-venc{box-shadow:inset 4px 0 0 var(--warn-strong)}
+.cli-c.est-sig{box-shadow:inset 4px 0 0 var(--accent);background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}.cli-c.est-no{box-shadow:inset 5px 0 0 var(--nc-dot);background:var(--nc-bg)}
+.cli-num.nc{background:var(--nc-dot);border-color:transparent;color:#fff}
+.cli-line .tag.no{background:var(--nc-tag)!important;color:var(--nc-fg)!important;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.cli-num.sig{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.cli-nb{all:unset;cursor:pointer;display:block;font-size:16px;font-weight:700;line-height:1.3;color:var(--fg)}
+.cli-nb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.cli-chev{color:var(--soft);font-size:11px;margin-left:6px}
+.cli-line{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px}
+.cli-line .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;margin:0}
+.cli-line .tag{border:0}.cli-line .tag.ok{background:var(--ok-bg);color:var(--ok-fg)}.cli-line .tag.no{background:var(--surface-2);color:var(--muted)}.cli-line .tag.sig{background:var(--accent-soft);color:var(--accent-ink)}
+.cli-line .tag.debe{background:var(--warn-bg);color:var(--warn-fg)}.cli-line .tag.venc{background:var(--warn-strong);color:#fff}.cli-line .tag.riesgo{background:var(--warn-bg);color:var(--warn-strong)}
+.cli-det{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.cli-call{width:46px;height:46px;border-radius:12px;background:var(--surface-2);color:var(--fg);display:grid;place-items:center;align-self:start}
+.cli-call:active{transform:scale(.96)}
+.cl-days{gap:0}.cl-days button{min-width:0;flex:1 1 auto;padding-left:3px;padding-right:3px}.cl-days button span{font-size:10px;letter-spacing:0}

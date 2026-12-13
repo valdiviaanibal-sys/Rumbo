@@ -1,0 +1,9 @@
+/* ===== 2.35: modo sol (alto contraste para usar al aire libre) ===== */
+:root[data-theme="sol"]{--bg:#E8EAE5;--surface:#FAFAF7;--surface-2:#E2E5DE;--line:#7E8691;--line-2:#4F5763;--fg:#000;--muted:#1C232D;--soft:#262D38;
+  --accent:#0A3AB0;--accent-fg:#fff;--accent-soft:#D6E0FA;--accent-ink:#082C88;--ok-bg:#CDEFD9;--ok-fg:#063D21;--ok-dot:#0B7A3E;--warn-bg:#FFE2C2;--warn-fg:#5C2200;--warn-strong:#A33300;
+  --info-bg:#D3E0FF;--info-fg:#0E2A72;--dot:#4F5763;--sh-1:none;--sh-2:0 10px 24px -14px rgba(0,0,0,.5);color-scheme:light}
+:root[data-theme="sol"] body{font-weight:500}
+:root[data-theme="sol"] .card,:root[data-theme="sol"] .cl-search,:root[data-theme="sol"] .input,:root[data-theme="sol"] .stepper,:root[data-theme="sol"] .btn,:root[data-theme="sol"] .chips-cat .chip{border-width:2px}
+:root[data-theme="sol"] .pd-desc,:root[data-theme="sol"] h2,:root[data-theme="sol"] b{font-weight:800}
+:root[data-theme="sol"] .xs,:root[data-theme="sol"] .small,:root[data-theme="sol"] .muted{font-weight:600}
+:root[data-theme="sol"] .pd-desc{font-size:17px}
