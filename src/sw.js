@@ -28,6 +28,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.origin === location.origin && u.pathname.includes('/catalogo/')) return; /* catálogo web: siempre desde internet, nunca reemplaza la app */
   if (r.mode === 'navigate' || (u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname))) {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return res; })
       .catch(() => caches.match('index.html').then(x => x || caches.match('./'))));

@@ -156,13 +156,32 @@ test('venta perdida: el título va primero y «Llegó lo que pidieron» se puede
   if (await lg.count()) { const [a, b] = await Promise.all([h1.boundingBox(), lg.boundingBox()]); expect(a.y).toBeLessThan(b.y); }
 });
 
-test('catálogo: botón «Mostrar QR» abre el código para pedir el catálogo', async ({ page }) => {
+test('catálogo: la otra opción, QR de WhatsApp, sigue funcionando', async ({ page }) => {
   await entrar(page);
   await page.evaluate(() => { location.hash = '#catalogo'; });
   await page.locator('#cat-wa').fill('+56 9 1234 5678'); await page.locator('#cat-wa').blur();
-  const b = page.getByRole('button', { name: 'Mostrar QR' });
+  await expect(page.getByRole('button', { name: 'Descargar archivo para la web' })).toBeEnabled();
+  await page.locator('.cw-wa summary').click();
+  const b = page.getByRole('button', { name: 'Mostrar QR de WhatsApp' });
   await expect(b).toBeEnabled();
   await b.click();
   await expect(page.locator('#qx svg').first()).toBeVisible();
   await expect(page.locator('#qx')).toContainText('Escanea y pide el catálogo');
+});
+
+test('catálogo web: descarga index.html, QR fijo apunta a /catalogo/ y el catálogo funciona publicado', async ({ page, context }) => {
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  await page.locator('#cat-wa').fill('+56 9 1234 5678'); await page.locator('#cat-wa').blur();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar archivo para la web' }).click()]);
+  expect(dl.suggestedFilename()).toBe('index.html');
+  const html = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+  expect(html).toContain('id="datos"');
+  await page.getByRole('button', { name: 'Mostrar QR', exact: true }).click();
+  await expect(page.locator('#qx')).toContainText('Escanea y mira el catálogo');
+  // simula el catálogo publicado en la dirección fija
+  await context.route('**/catalogo/', r => r.fulfill({ contentType: 'text/html', body: html }));
+  const c = await context.newPage(); await c.goto('/catalogo/');
+  await expect(c.locator('.card').first()).toBeVisible();
+  await expect(c.locator('#q')).toBeVisible();
 });

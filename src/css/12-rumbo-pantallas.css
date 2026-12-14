@@ -105,3 +105,13 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .main .card,.main section{min-width:0}
 .tag{white-space:normal}
 .tag.venc,.tag.debe{white-space:normal}
+
+/* --- 2.129: catálogo en la web (QR fijo) --- */
+.cat-web{border:1px solid color-mix(in srgb,var(--accent,#0B6E4F) 30%,transparent);background:color-mix(in srgb,var(--accent,#0B6E4F) 6%,var(--surface));border-radius:16px;padding:14px}
+.cw-h{display:flex;gap:12px;align-items:flex-start}.cw-h>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cw-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);font-size:20px}
+.cw-pasos{margin:8px 0 0;padding:0;list-style:none;counter-reset:p;display:grid;gap:10px}
+.cw-pasos li{counter-increment:p;position:relative;padding-left:34px;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.cw-pasos li::before{content:counter(p);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent,#0B6E4F);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.cw-pasos li .btn{width:100%;justify-content:center}.cw-pasos li .row{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.cw-wa{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.cw-wa summary{cursor:pointer;color:var(--muted)}

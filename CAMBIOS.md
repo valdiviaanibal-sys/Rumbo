@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.7 (versión interna 2.129.0 · 13-12-2026)
+- **Catálogo en la web con QR fijo** (como la carta de un local): en Catálogo → 3. Compartir.
+  1) «Descargar archivo para la web» genera *index.html* con los productos elegidos (sin precios de cliente, es público).
+  2) «Abrir GitHub para subir» lo sube a la carpeta `src/static/catalogo/` del repositorio; la publicación automática lo
+     deja en `https://valdiviaanibal-sys.github.io/Rumbo/catalogo/` en 2–3 minutos.
+  3) «Mostrar QR» da un QR fijo a esa dirección: el cliente escanea, ve el catálogo con carrito y pide por WhatsApp.
+  Al cambiar precios se repite 1 y 2; el QR impreso no cambia. La dirección se puede cambiar (otro sitio web).
+- Se mantienen las otras opciones: enviar el archivo por WhatsApp, PDF y el QR que abre tu WhatsApp.
+- La app instalada nunca guarda ni confunde el catálogo web con la app (el service worker lo ignora).
+
 ## 2.6 (versión interna 2.128.0 · 13-12-2026)
 - **Revisión de todas las pantallas** (28) a 320, 360 y 390 px de ancho:
   - Selectores (Hoy / 7 días…, Registrar merma / Conteo / Reporte, filtros de Documentos y Mi stock): ya no se cortan ni

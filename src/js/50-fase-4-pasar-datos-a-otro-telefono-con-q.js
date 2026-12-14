@@ -289,7 +289,9 @@ document.addEventListener('click', async e=>{
     case 'cierre-confirmar': await confirmarCierre(); break;
     case 'cierre-rendir': cierreSt.rendir = el.dataset.v==='1'; render(); break;
     case 'cat-compartir': await compartirCatalogo(false); break;
-    case 'cat-qr': catQrMostrar(); break;
+    case 'cat-qr': catQrMostrar(false); break;
+    case 'cat-web-qr': catQrMostrar(true); break;
+    case 'cat-web-bajar': catWebBajar(); break;
     case 'cat-bajar': await compartirCatalogo(true); break;
     case 'cat-pdf-bajar': await compartirCatalogoPdf('bajar'); break;
     case 'cat-previa': { const box = $('#cat-previa-box'); if (box){ box.innerHTML = '<iframe title="Vista previa del catálogo" style="width:100%;height:640px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fff"></iframe>'; box.querySelector('iframe').srcdoc = htmlCatalogo(catOpciones()); box.scrollIntoView({behavior:'smooth'}); } break; }
@@ -859,6 +861,7 @@ document.addEventListener('input', e=>{
   if (e.target.id==='tr-q'){ trSt.q = e.target.value; clearTimeout(window.__trT); window.__trT = setTimeout(()=>{ render(); const i = $('#tr-q'); if (i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }, 250); }
   if (catSt && e.target.id==='cat-oft'){ catSt.ofTitulo = e.target.value; }
   if (catSt && e.target.id==='cat-nota'){ catSt.nota = e.target.value; DB.catNota = e.target.value; clearTimeout(window.__catN); window.__catN = setTimeout(guardar, 600); }
+  if (e.target.id==='cat-web-url'){ const v = e.target.value.trim(); DB.catWeb = {...(DB.catWeb||{}), url: /^https:\/\/\S+$/.test(v) ? v.replace(/\/?$/,'/') : ''}; guardar(); }
   if (catSt && ['cat-wa','cat-msg'].includes(e.target.id)){ catSt[e.target.id==='cat-wa'?'wa':'mensaje'] = e.target.value; if (e.target.id==='cat-wa'){ clearTimeout(window.__catT); window.__catT = setTimeout(()=>{ const i = e.target.id; render(); const el = $('#'+i); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 600); } }
   if (e.target.id==='cierre-efectivo'){ cierreSt.efectivo = e.target.value; const D = datosCierre(), c = parsePrecio(e.target.value), out = $('#cierre-dif'); if (out){ if (e.target.value==='' || c==null) out.textContent = 'Cuenta los billetes y monedas y escribe el total.'; else { const d = c - D.cajaTot.saldo; out.innerHTML = d===0 ? '✅ La caja cuadra.' : (d>0?'Sobran ':'Faltan ')+'<b>'+clp(Math.abs(d))+'</b>. Revisa depósitos, gastos o cobros sin registrar.'; } } }
   if (e.target.id==='cob-q'){ cobQ = e.target.value; clearTimeout(window.__cobT); window.__cobT = setTimeout(()=>{ render(); const i = $('#cob-q'); if (i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }, 250); }
