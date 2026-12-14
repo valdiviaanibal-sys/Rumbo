@@ -3,7 +3,8 @@
 ## 2.11 (versión interna 2.133.0 · 14-12-2026)
 - **Formas de pago** (cobrar, abonar, pedido): «Transferencia» ya no se sale del botón. Las columnas se ajustan al
   tamaño de letra del teléfono (3 con letra normal, 2 con letra grande) y la palabra se corta con guion si no cabe.
-- Respaldo en la nube: el correo y la clave que escribes ya no se borran si la pantalla se actualiza sola mientras escribes.
+- Si la pantalla se actualiza sola mientras escribes (al terminar de cargar algo), ya no pierdes lo escrito ni el
+  cursor. Aplica a toda la app; lo notaba sobre todo el correo y la clave del Respaldo en la nube.
 
 ## 2.10 (versión interna 2.132.0 · 14-12-2026)
 - **Ficha del cliente** (tocar el nombre en Clientes): los datos y el puntaje ahora ocupan todo el ancho de la tarjeta.

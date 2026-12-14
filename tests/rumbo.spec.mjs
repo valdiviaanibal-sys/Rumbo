@@ -215,6 +215,7 @@ test('nube: crear cuenta respalda solo, y se puede restaurar el respaldo', async
   });
   await entrar(page, 'admin', '1234');
   await page.evaluate(() => { location.hash = '#perfil'; });
+  await expect(page.getByText('Buscando copias automáticas')).toHaveCount(0);
   await page.locator('#nb-mail').fill('v@x.cl'); await page.locator('#nb-clave').fill('clave-segura-1');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.locator('.nb-st')).toContainText('Último respaldo', { timeout: 10000 });

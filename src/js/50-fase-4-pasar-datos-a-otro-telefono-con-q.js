@@ -129,7 +129,10 @@ function render_(){
   docAbrir = false;
   if (imp && ((imp.kind==='productos' && v!=='productos') || (imp.kind==='clientes' && v!=='clientes') || (imp.kind==='stock' && v!=='stock'))) imp = null;
   navs(v); selUsuario(); $('#ver').textContent = 'v'+VERSION; setTimeout(qrTrasRender, 0);
+  /* 2.133: si estabas escribiendo en un campo, el redibujo conserva el cursor y lo escrito (mismo id) */
+  const _ae = document.activeElement, _foco = _ae && _ae.id && $('#view').contains(_ae) && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) && !/^(checkbox|radio|file|button|submit)$/.test(_ae.type) ? { id:_ae.id, val:_ae.value, a:_ae.selectionStart, b:_ae.selectionEnd } : null;
   $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v);
+  if (_foco && v===vistaPrev){ const n = document.getElementById(_foco.id); if (n && /^(INPUT|TEXTAREA)$/.test(n.tagName)){ if (n.value!==_foco.val && n.type!=='password' || (n.type==='password' && !n.value)) n.value = _foco.val; try { n.focus({preventScroll:true}); if (_foco.a!=null) n.setSelectionRange(_foco.a, _foco.b); } catch(_){} } }
   if (v!==vistaPrev){ window.scrollTo(0,0); vistaPrev = v; }
   medirTop(); medirPd();
   trzRevisar(); if (v==='recorrido') setTimeout(trzPintarMapa, 0); else if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
