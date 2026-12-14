@@ -7,8 +7,15 @@
 <title>Rumbo · venta en ruta</title>
 <meta name="description" content="Rumbo: app de venta en ruta para pedidos, cobranza, stock, caja, Check List Flota e impresión de comprobantes, incluso sin señal.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rumbo · venta en ruta">
+<meta property="og:description" content="Pedidos, cobros y caja en ruta, incluso sin señal.">
+<meta property="og:image" content="https://valdiviaanibal-sys.github.io/Rumbo/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -20,7 +27,7 @@
 <body>
 <div id="auth" hidden></div>
 <header class="top">
-  <a class="brand" href="#inicio" aria-label="Rumbo, ir al inicio"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 18h6.5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7H17"/></svg></span><span>Rumbo</span></a>
+  <a class="brand" href="#inicio" aria-label="Rumbo, ir al inicio"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M16.9 7.1 13.4 13.4 10.6 10.6Z" fill="#F25C05"/><path d="M7.1 16.9 10.6 10.6 13.4 13.4Z" fill="currentColor"/></svg></span><span>Rumbo</span></a>
   <span class="ver" id="ver"></span>
   <div class="top-right">
     <div class="who row" id="who" style="gap:8px;flex-wrap:nowrap;min-width:0"></div>

@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.12 (versión interna 2.134.0 · 14-12-2026)
+- **Ícono nuevo: brújula** («rumbo» = dirección). Verde Rumbo con aguja naranja hacia el destino.
+  Ícono del teléfono (Android, incluido el formato adaptable), iPhone, pestaña del navegador (favicon), logo dentro de
+  la app y en la pantalla de entrada. Imagen nueva al compartir el enlace (WhatsApp, redes): og.png 1200×630.
+
 ## 2.11 (versión interna 2.133.0 · 14-12-2026)
 - **Formas de pago** (cobrar, abonar, pedido): «Transferencia» ya no se sale del botón. Las columnas se ajustan al
   tamaño de letra del teléfono (3 con letra normal, 2 con letra grande) y la palabra se corta con guion si no cabe.

@@ -37,7 +37,7 @@ cpSync(`${S}/static`, D, { recursive: true });
     console.log('Catálogo web publicado desde:', orden[0].f);
   }
 }
-const base = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', nombres.app, nombres.css, nombres.jsqr];
+const base = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr];
 const version = huella(html + js + css);
 writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));
 console.log('Rumbo compilado:', { index_kb: Math.round(html.length / 1024), app_kb: Math.round(js.length / 1024), css_kb: Math.round(css.length / 1024), modulos_js: readdirSync(`${S}/js`).length, modulos_css: readdirSync(`${S}/css`).length, version });
