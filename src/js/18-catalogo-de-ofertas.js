@@ -35,15 +35,15 @@ function vCatalogo(){
   return `<div><h1>Catálogo para clientes</h1><p class="muted small">Genera un archivo con tus productos, fotos y precios. El cliente lo abre en su teléfono, arma su pedido y te lo envía por WhatsApp.</p></div>
   <div class="cof-modo" role="group" aria-label="Tipo de catálogo"><button type="button" data-a="cat-modo" data-v="todo" aria-pressed="${catSt.modo!=='ofertas'}"><i aria-hidden="true">🗂️</i><b>Catálogo completo</b><span>${base.length} productos con precio</span></button><button type="button" class="of" data-a="cat-modo" data-v="ofertas" aria-pressed="${catSt.modo==='ofertas'}"><i aria-hidden="true">🔥</i><b>Solo ofertas</b><span>${ofAll.length?plural(ofAll.length,'producto en oferta','productos en oferta'):'No hay ofertas activas'}</span></button></div>
   ${catSt.modo==='ofertas'?cardOfertasCat(ofAll, st):''}
-  <section class="card"><h2>1. Para quién</h2>
+  <section class="card cat-sec"><details class="ocultable" data-k="cat-1" ${seccionAbierta('cat-1')?'open':''}><summary class="row between"><div class="cs-t"><h2>1. Para quién</h2><span class="xs muted cs-r">${c?esc(c.nombre):'Todos los clientes'} · ${waOk?esc(catSt.wa):'falta WhatsApp'}</span></div><span class="oc-t"><span class="oc-b" aria-hidden="true"></span></span></summary>
     <div class="field"><label for="cat-cli">Cliente (opcional)</label><select class="input" id="cat-cli"><option value="">Todos los clientes · precios de lista y ofertas</option>${DB.clientes.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>`<option value="${esc(x.id)}" ${x.id===catSt.clienteId?'selected':''}>${esc(x.nombre)}${x.codigo?' · '+esc(x.codigo):''}${nEsp(x)?' · '+nEsp(x)+' precios especiales':''}</option>`).join('')}</select>
       <span class="xs muted">${c?`Usa los precios especiales de ${esc(c.nombre)} y deja su nombre, RUT y dirección listos en el pedido.`:'Elige un cliente para usar sus precios especiales.'}</span></div>
     <div class="field"><label for="cat-wa">WhatsApp donde llegan los pedidos</label><input class="input" id="cat-wa" inputmode="tel" value="${esc(catSt.wa)}" placeholder="+56 9 1234 5678">${waOk?'':'<span class="xs" style="color:var(--warn-strong)">Escribe un celular válido (+56 9 …). Puedes guardarlo en tu ficha de vendedor.</span>'}</div>
     <div class="field"><label for="cat-msg">Mensaje de bienvenida</label><textarea class="input" id="cat-msg" rows="2">${esc(catSt.mensaje)}</textarea></div>
     <div class="field"><label for="cat-vence">Precios válidos hasta</label><input class="input" id="cat-vence" type="date" min="${hoy()}" value="${esc(catSt.vence)}"></div>
     <div class="field"><label for="cat-nota">Condiciones y horario (última página del PDF)</label><textarea class="input" id="cat-nota" rows="2" maxlength="300" placeholder="Ej: Visitas lunes y jueves de 9:00 a 17:00. Pedido mínimo $30.000.">${esc(catSt.nota||'')}</textarea><span class="xs muted">Una idea por línea. Se guarda para los próximos catálogos.</span></div>
-  </section>
-  <section class="card"><h2>2. Qué productos</h2>
+  </details></section>
+  <section class="card cat-sec"><details class="ocultable" data-k="cat-2" ${seccionAbierta('cat-2')?'open':''}><summary class="row between"><div class="cs-t"><h2>2. Qué productos</h2><span class="xs muted cs-r">${plural(sel.length,'producto')} · ${conFoto} con foto</span></div><span class="oc-t"><span class="oc-b" aria-hidden="true"></span></span></summary>
     <div class="field"><label for="cat-agm">Productos sin stock en tu camión</label><select class="input" id="cat-agm"><option value="tr" ${catSt.ocultarAg?'':'selected'}>Mostrarlos con aviso (catálogo completo, se pueden pedir)</option><option value="oc" ${catSt.ocultarAg?'selected':''}>Ocultarlos</option></select></div>
     ${catSt.ocultarAg?'':`<div class="field"><label for="cat-agt">Aviso para los productos sin stock</label><input class="input" id="cat-agt" maxlength="60" value="${esc(catSt.txtAg||'')}" placeholder="${esc('Producto en tránsito a la sucursal')}"><span class="xs muted">Sale sobre la foto y en el pedido del cliente. Ej: «Llega el jueves», «Producto en tránsito a la sucursal».</span></div>`}
     <label class="chk"><input type="checkbox" id="cat-sf" ${catSt.soloFoto?'checked':''}> Solo productos con foto</label>
@@ -55,8 +55,8 @@ function vCatalogo(){
     <div class="total-line"><span>Con foto</span><span class="num">${conFoto} de ${sel.length}</span></div>
     <div class="total-line"><span>Tamaño aproximado del archivo</span><span class="num">${(peso/1048576).toFixed(1).replace('.',',')} MB</span></div>
     ${!Object.keys(FP).length?'<p class="notice">Aún no hay fotos cargadas en este teléfono. Cárgalas en Productos → Fotos.</p>':''}
-  </section>
-  <section class="card"><h2>3. Compartir</h2>
+  </details></section>
+  <section class="card cat-sec"><details class="ocultable" data-k="cat-3" ${seccionAbierta('cat-3')?'open':''}><summary class="row between"><div class="cs-t"><h2>3. Compartir</h2><span class="xs muted cs-r">Catálogo web con QR, WhatsApp o PDF</span></div><span class="oc-t"><span class="oc-b" aria-hidden="true"></span></span></summary>
     ${catWebHtml(sel, waOk)}
     <h3 class="small" style="margin:16px 0 4px">Enviar el archivo por WhatsApp</h3>
     <div class="row">${enMarco?'<p class="small muted">Desde este visor no se pueden generar archivos. Abre la app desde su archivo.</p>':`<button class="btn primary" type="button" data-a="cat-compartir" ${sel.length&&waOk?'':'disabled'}>Compartir por WhatsApp</button><button class="btn" type="button" data-a="cat-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo</button>`}<button class="btn" type="button" data-a="cat-previa" ${sel.length?'':'disabled'}>Vista previa</button></div>
@@ -64,7 +64,7 @@ function vCatalogo(){
     <div class="row"><button class="btn" type="button" data-a="cat-pdf-bajar" ${sel.length?'':'disabled'}>Guardar PDF</button></div>`}
     <p class="xs muted">Se envía como documento (.html). En Android el cliente lo abre con Chrome. En iPhone, WhatsApp a veces lo muestra sin carrito: en ese caso debe tocar «Compartir → Abrir en Safari». Cuando la app esté publicada en internet, el catálogo podrá ir como enlace.</p>
     <div id="cat-previa-box"></div>
-  </section>`;
+  </details></section>`;
 }
 function cardOfertasCat(ofAll, st){
   const T = catSt.ofTipos, X = catSt.ofExcl, cnt = k => ofAll.filter(x=>x.I.tipos.includes(k)).length;

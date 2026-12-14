@@ -115,3 +115,7 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .cw-pasos li::before{content:counter(p);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent,#0B6E4F);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
 .cw-pasos li .btn{width:100%;justify-content:center}.cw-pasos li .row{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .cw-wa{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.cw-wa summary{cursor:pointer;color:var(--muted)}
+/* Catálogo para clientes: secciones 1-2-3 plegables, con resumen visible al estar ocultas */
+.cat-sec .cs-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cat-sec details[open] .cs-r{display:none}
+.cat-sec .cs-r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

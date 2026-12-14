@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.8 (versión interna 2.130.0 · 13-12-2026)
+- **Catálogo para clientes**: las secciones «1. Para quién», «2. Qué productos» y «3. Compartir» se pueden ocultar
+  (botón Ocultar/Mostrar). Ocultas muestran un resumen (cliente y WhatsApp; cantidad de productos y fotos) y quedan
+  así la próxima vez que abras la app.
+
 ## 2.7 (versión interna 2.129.0 · 13-12-2026)
 - **Catálogo en la web con QR fijo** (como la carta de un local): en Catálogo → 3. Compartir.
   1) «Descargar archivo para la web» genera *index.html* con los productos elegidos (sin precios de cliente, es público).

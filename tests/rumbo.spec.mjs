@@ -185,3 +185,18 @@ test('catálogo web: descarga index.html, QR fijo apunta a /catalogo/ y el catá
   await expect(c.locator('.card').first()).toBeVisible();
   await expect(c.locator('#q')).toBeVisible();
 });
+
+test('catálogo para clientes: las secciones 1, 2 y 3 se pueden ocultar y quedan ocultas', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  for (const k of ['cat-1', 'cat-2', 'cat-3']) {
+    const d = page.locator(`details[data-k="${k}"]`);
+    await expect(d).toHaveAttribute('open', '');
+    await d.locator(':scope > summary').click();
+    await expect(d).not.toHaveAttribute('open', '');
+  }
+  await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#catalogo'; });
+  await expect(page.locator('details[data-k="cat-2"]')).not.toHaveAttribute('open', '');
+  await expect(page.locator('details[data-k="cat-2"] .cs-r')).toContainText('producto');
+});
