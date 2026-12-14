@@ -23,6 +23,20 @@ poner('<!--@estilos-->', `<link rel="stylesheet" href="${nombres.css}">`);
 writeFileSync(`${D}/index.html`, html);
 
 cpSync(`${S}/static`, D, { recursive: true });
+/* Catálogo web: el teléfono puede renombrar la descarga («index (3).html»). Se publica como index.html
+   el archivo .html de catalogo/ subido más recientemente (según git), y los demás no se publican. */
+{
+  const dir = `${S}/static/catalogo`;
+  let L = []; try { L = readdirSync(dir).filter(f => /\.html?$/i.test(f)); } catch (_) {}
+  if (L.length > 1) {
+    const { execFileSync } = await import('node:child_process');
+    const t = f => { try { return Number(execFileSync('git', ['log', '-1', '--format=%ct', '--', `${dir}/${f}`]).toString().trim()) || 0; } catch (_) { return 0; } };
+    const orden = L.map(f => ({ f, t: t(f), n: f === 'index.html' ? 0 : 1 })).sort((a, b) => b.t - a.t || b.n - a.n);
+    cpSync(`${dir}/${orden[0].f}`, `${D}/catalogo/index.html`);
+    L.filter(f => f !== 'index.html').forEach(f => rmSync(`${D}/catalogo/${f}`, { force: true }));
+    console.log('Catálogo web publicado desde:', orden[0].f);
+  }
+}
 const base = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', nombres.app, nombres.css, nombres.jsqr];
 const version = huella(html + js + css);
 writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));

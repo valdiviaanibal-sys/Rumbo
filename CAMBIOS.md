@@ -8,6 +8,8 @@
   3) «Mostrar QR» da un QR fijo a esa dirección: el cliente escanea, ve el catálogo con carrito y pide por WhatsApp.
   Al cambiar precios se repite 1 y 2; el QR impreso no cambia. La dirección se puede cambiar (otro sitio web).
 - Se mantienen las otras opciones: enviar el archivo por WhatsApp, PDF y el QR que abre tu WhatsApp.
+- Si el teléfono renombra la descarga («index (3).html»), igual se publica: se usa el último archivo subido a
+  `catalogo/`. Primer catálogo real publicado: Avaldivia, 129 productos.
 - La app instalada nunca guarda ni confunde el catálogo web con la app (el service worker lo ignora).
 
 ## 2.6 (versión interna 2.128.0 · 13-12-2026)
