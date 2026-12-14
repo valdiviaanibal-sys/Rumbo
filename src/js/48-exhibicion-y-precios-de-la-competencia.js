@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.127)', 'inicio', false,
-    AY_LISTA('<b>Caja en $0 al día siguiente</b>: al cerrar el día elige «Lo rindo hoy» y el efectivo contado queda rendido.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.128)', 'inicio', false,
+    AY_LISTA('<b>Pantallas ajustadas</b>: nada se sale de los bordes en teléfonos chicos; selectores, cifras y botones quedan alineados.',
+      '<b>Caja en $0 al día siguiente</b>: al cerrar el día elige «Lo rindo hoy» y el efectivo contado queda rendido.',
       '<b>Catálogo por QR</b>: en Catálogo de ofertas → Compartir, toca «Mostrar QR»; el cliente lo escanea y te pide el catálogo por WhatsApp.',
       '<b>Venta perdida más clara</b>: los totales primero y «Llegó lo que pidieron» plegado abajo.',
       '<b>Ocultar secciones</b>: en el Dashboard, «Efectividad y corte por ruta» se oculta o muestra tocando su título.',

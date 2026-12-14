@@ -77,3 +77,31 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .vp-card .sc-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .vp-card .sc-kpi>div:first-child{grid-column:1/-1}
 .vp-card .sc-kpi>div:first-child b{font-size:30px;white-space:nowrap}
+
+/* --- 2.128: revisión de bordes y centrado (320–430 px) --- */
+/* .kpi.main heredaba el relleno del contenedor .main (márgenes grises en Mi stock) */
+.kpi.main{flex:initial;padding:16px 18px;max-width:none;margin:0}
+/* Selectores (Hoy / 7 días / 30 días…): una sola línea; si no caben, se deslizan, nunca se cortan */
+.seg{flex-wrap:wrap;max-width:100%;gap:2px}
+.seg button,.seg a{flex:1 1 auto;min-width:min-content;text-align:center;line-height:1.15;padding:4px 8px;text-wrap:balance}
+.dash-f .seg{display:flex}
+.dash-f .seg button{padding:0 8px}
+/* Inicio: barra «Venta del mes» no se corta a la derecha */
+.mes-f .row{flex-wrap:wrap;row-gap:2px}
+.mes-f .row b{white-space:nowrap;margin-left:auto}
+/* Tarjetas de cifras con número impar: la última ocupa todo el ancho */
+.ck-ks>:last-child:nth-child(odd){grid-column:1/-1}
+.grid-kpi>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
+/* Dashboard: etiqueta «Nuevo · sin ventas para comparar» sin deformarse */
+.dpill{border-radius:8px;line-height:1.3;max-width:100%}
+/* Clientes: Ordenar / Mapa / Mi recorrido como botones iguales */
+.cl-acc{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.cl-acc .btn{width:100%;justify-content:center;text-align:center;border:1px solid var(--line);background:var(--surface)}
+.cl-acc .btn.primary{grid-column:1/-1;background:var(--accent);color:#fff;border-color:transparent}
+/* Mapa: el aviso «No se pudo cargar» no queda tapado por Calles/Satélite */
+.mapa-el>p{padding:64px 18px 0;text-align:center}
+/* Seguridad general: nada más ancho que la pantalla */
+.main img,.main svg,.main table,.main pre{max-width:100%}
+.main .card,.main section{min-width:0}
+.tag{white-space:normal}
+.tag.venc,.tag.debe{white-space:normal}

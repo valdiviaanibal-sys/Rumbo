@@ -1,5 +1,16 @@
 # Rumbo — registro de cambios
 
+## 2.6 (versión interna 2.128.0 · 13-12-2026)
+- **Revisión de todas las pantallas** (28) a 320, 360 y 390 px de ancho:
+  - Selectores (Hoy / 7 días…, Registrar merma / Conteo / Reporte, filtros de Documentos y Mi stock): ya no se cortan ni
+    quedan descentrados; si no caben en una fila pasan a dos, ocupando todo el ancho.
+  - Mi stock: la tarjeta «Disponible para vender» tenía márgenes grises (heredaba el relleno de la página).
+  - Inicio: «Venta del mes · $… · %» ya no se corta a la derecha.
+  - Cierre y tarjetas de cifras: cuando quedan en número impar, la última ocupa todo el ancho.
+  - Clientes: «Ordenar visitas», «Mapa» y «Mi recorrido» como botones iguales.
+  - Dashboard: etiquetas «Nuevo · sin ventas para comparar» sin deformarse. Mapa: el aviso sin conexión ya no queda
+    tapado por Calles/Satélite. Etiquetas «Debe $… · vence…» no se salen de la tarjeta.
+
 ## 2.5 (versión interna 2.127.0 · 13-12-2026)
 - **Cierre del día / caja**: al cerrar eliges «Lo rindo hoy» (por defecto) o «Lo guardo para mañana». Si lo rindes,
   se registra una *Rendición de efectivo* por lo contado y **la caja del día siguiente parte en $0**. Si hubo faltante,
