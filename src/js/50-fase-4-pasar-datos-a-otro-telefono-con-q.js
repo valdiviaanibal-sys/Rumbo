@@ -287,7 +287,9 @@ document.addEventListener('click', async e=>{
     case 'respaldo-hacer': await hacerRespaldo(); if (['perfil','cierre'].includes(vistaActual())) render(); break;
     case 'cierre-copiar': copiar(textoCierre(datosCierre()), el); break;
     case 'cierre-confirmar': await confirmarCierre(); break;
+    case 'cierre-rendir': cierreSt.rendir = el.dataset.v==='1'; render(); break;
     case 'cat-compartir': await compartirCatalogo(false); break;
+    case 'cat-qr': catQrMostrar(); break;
     case 'cat-bajar': await compartirCatalogo(true); break;
     case 'cat-pdf-bajar': await compartirCatalogoPdf('bajar'); break;
     case 'cat-previa': { const box = $('#cat-previa-box'); if (box){ box.innerHTML = '<iframe title="Vista previa del catálogo" style="width:100%;height:640px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fff"></iframe>'; box.querySelector('iframe').srcdoc = htmlCatalogo(catOpciones()); box.scrollIntoView({behavior:'smooth'}); } break; }

@@ -57,6 +57,7 @@ function vCatalogo(){
     ${!Object.keys(FP).length?'<p class="notice">Aún no hay fotos cargadas en este teléfono. Cárgalas en Productos → Fotos.</p>':''}
   </section>
   <section class="card"><h2>3. Compartir</h2>
+    <div class="cat-qr-cta"><div><b>QR del catálogo</b><span class="xs muted">Para el mesón del local o tu tarjeta: lo escanean y te piden el catálogo por WhatsApp.</span></div><button class="btn" type="button" data-a="cat-qr" ${waOk?'':'disabled'}>Mostrar QR</button></div>
     <div class="row">${enMarco?'<p class="small muted">Desde este visor no se pueden generar archivos. Abre la app desde su archivo.</p>':`<button class="btn primary" type="button" data-a="cat-compartir" ${sel.length&&waOk?'':'disabled'}>Compartir por WhatsApp</button><button class="btn" type="button" data-a="cat-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo</button>`}<button class="btn" type="button" data-a="cat-previa" ${sel.length?'':'disabled'}>Vista previa</button></div>
     ${enMarco?'':`<h3 class="small" style="margin:14px 0 4px">Catálogo en PDF</h3><p class="xs muted" style="margin:0 0 8px">Solo para ver o imprimir: fotos y precios, sin botones de compra.</p>
     <div class="row"><button class="btn" type="button" data-a="cat-pdf-bajar" ${sel.length?'':'disabled'}>Guardar PDF</button></div>`}
@@ -80,6 +81,29 @@ function cardOfertasCat(ofAll, st){
       <div class="cof-tx"><b>${esc(nomProd(x.p.desc))}</b><div class="cof-tg">${I.tipos.map(k=>`<em style="--c:${OF_TIPOS[k][1]}">${k==='desc'&&I.pct?'−'+pctTxt(I.pct):k==='promo'?'Lleva '+x.p.promo.n+' paga '+x.p.promo.m:k==='vol'?esc(volTxt(x.p)):OF_TIPOS[k][0]}</em>`).join('')}${x.ag?'<em class="ag">Sin stock</em>':''}</div>
         <span class="cof-pr">${I.ref?`<s>${clp(I.ref)}</s> `:''}<b>${clp(I.precio)}</b>${I.hasta?` · hasta ${esc(fechaDMA(I.hasta).slice(0,5))}`:''}</span></div></li>`; }).join('')}</ul>
     <div class="cof-pie"><button type="button" class="lnk" data-a="cat-ofx-todos" data-v="1">Incluir todas</button><button type="button" class="lnk" data-a="cat-ofx-todos" data-v="0">Quitar todas</button></div></section>`;
+}
+/* 2.127: QR del catálogo. El cliente lo escanea (en el local, en un afiche o en tu tarjeta) y se abre tu WhatsApp
+   con el mensaje «quiero ver el catálogo» listo: le respondes enviando el catálogo. Funciona con cualquier cámara. */
+function catQrUrl(){ const e = DB.empresa || {}; const txt = 'Hola, quiero ver el catálogo'+(e.razon?' de '+e.razon:'')+' para hacer un pedido 🛒';
+  return 'https://wa.me/'+String(catSt.wa||'').replace(/\D/g,'')+'?text='+encodeURIComponent(txt); }
+let catQrArchivo = null;
+function catQrMostrar(){
+  const url = catQrUrl(), e = DB.empresa || {}, u = yo() || {};
+  const el = $('#qx') || Object.assign(document.createElement('div'), {id:'qx'}); el.className = 'qx'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','QR del catálogo');
+  el.innerHTML = `<div class="qx-c" style="--qc:#0B6E4F">
+    <div class="qx-h"><div style="min-width:0"><span class="qx-k">QR del catálogo</span><h2>Escanea y pide el catálogo</h2><p>${esc(e.razon||'')} ${u.ruta?'· Ruta '+esc(u.ruta):''}</p></div><button type="button" class="qx-x" data-cq="cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="qx-qr">${qrSvg(url)}</div>
+    <p class="qx-nota">El cliente lo escanea con la cámara: se abre tu WhatsApp con el mensaje listo y tú le respondes con el catálogo. Imprímelo o pégalo en el mesón del local.</p>
+    <div class="qx-acc"><button type="button" class="btn primary" data-cq="compartir">Compartir imagen</button><button type="button" class="btn" data-cq="bajar">Guardar imagen</button><button type="button" class="btn ghost" data-cq="cerrar">Cerrar</button></div></div>`;
+  if (!el.parentNode) document.body.appendChild(el);
+  el.hidden = false; document.body.style.overflow = 'hidden';
+  catQrArchivo = null; const cv = qrTarjetaPng(url, 'Pide el catálogo', [e.razon||'Escanea con la cámara', 'Te respondemos por WhatsApp'].filter(Boolean), '#0B6E4F');
+  cv.toBlob(b=>{ if (b) catQrArchivo = new File([b], 'qr-catalogo.png', {type:'image/png'}); }, 'image/png');
+  el.onclick = ev => { if (ev.target===el) return qrCerrar(); const b = ev.target.closest('[data-cq]'); if (!b) return; const k = b.dataset.cq;
+    if (k==='cerrar') return qrCerrar();
+    if (!catQrArchivo) return toast('Preparando la imagen… vuelve a tocar.');
+    if (k==='compartir' && navigator.canShare?.({files:[catQrArchivo]})) navigator.share({files:[catQrArchivo], text:'Escanea para pedir el catálogo'}).catch(()=>{});
+    else bajar(catQrArchivo, catQrArchivo.name); };
 }
 async function compartirCatalogo(soloBajar){
   const html = htmlCatalogo(catOpciones()), nombre = nombreCatalogo();

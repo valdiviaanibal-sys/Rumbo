@@ -4,7 +4,8 @@ const CAJA_TIPOS = {
   unired:{t:'Unired', ayuda:'Efectivo depositado en Unired.', num:'N° de operación', comp:true},
   cajavecina:{t:'Caja Vecina', ayuda:'Efectivo depositado en Caja Vecina. Copia el terminal y el N° de transacción del comprobante.', num:'N° de transacción', comp:true, terminal:true},
   traspaso:{t:'Transferencia de vendedor', ayuda:'Efectivo que transfieres a otro vendedor.', num:'N° de documento (opcional)', comp:false},
-  gasto:{t:'Gasto', ayuda:'Gasto pagado con el efectivo de la caja.', num:'N° de boleta (opcional)', comp:false}
+  gasto:{t:'Gasto', ayuda:'Gasto pagado con el efectivo de la caja.', num:'N° de boleta (opcional)', comp:false},
+  rendicion:{t:'Rendición de efectivo', ayuda:'Efectivo que entregaste a la empresa (rendición del día). Deja la caja en $0.', num:'N° de rendición (opcional)', comp:false}
 };
 const CAJA_GASTOS = ['Estacionamiento','Vulcanizadora','Combustible','Peaje','Alimentación','Otro'];
 const cajaOk = m => !m.anulado && m.estado!=='cupon';

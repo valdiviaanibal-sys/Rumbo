@@ -1,5 +1,5 @@
 /* ================= Cierre de jornada guiado ================= */
-let cierreSt = {efectivo:''};
+let cierreSt = {efectivo:'', rendir:true};
 function datosCierre(){
   const vid = DB.actual, d = hoy(), u = yo() || {};
   const ventas = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===vid && fechaLocal(p.fecha)===d);
@@ -73,9 +73,14 @@ function vCierre(){
     ${linea('Efectivo recibido hoy (ventas y abonos)', clp(D.cajaDia.ventas))}
     ${D.cajaDia.ent?linea('Traspasos recibidos hoy', clp(D.cajaDia.ent)):''}
     ${linea('Depósitos y gastos de hoy ('+D.movs.length+')', '− '+clp(D.cajaDia.sal))}
-    ${linea('<b>Efectivo que debes tener</b> <span class="xs muted">(incluye saldo de días anteriores)</span>', '<b>'+clp(D.cajaTot.saldo)+'</b>')}
+    ${(()=>{ const ant = D.cajaTot.saldo - (D.cajaDia.ventas + D.cajaDia.ent - D.cajaDia.sal); return ant ? linea('Saldo que venía de días anteriores', clp(ant), ant>0?'':'') : ''; })()}
+    ${linea('<b>Efectivo que debes tener</b>', '<b>'+clp(D.cajaTot.saldo)+'</b>')}
     <div class="field"><label for="cierre-efectivo">Efectivo contado</label><input class="input num" id="cierre-efectivo" inputmode="numeric" placeholder="$0" value="${esc(cierreSt.efectivo)}"></div>
     <p class="small" id="cierre-dif" role="status">${dif===null?'Cuenta los billetes y monedas y escribe el total.':dif===0?'✅ La caja cuadra.':(dif>0?'Sobran ':'Faltan ')+'<b>'+clp(Math.abs(dif))+'</b>. Revisa depósitos, gastos o cobros sin registrar.'}</p>
+    <div class="field"><span class="lbl">¿Qué haces con este efectivo al cerrar?</span><div class="seg" role="group" aria-label="Efectivo al cerrar">
+      <button type="button" data-a="cierre-rendir" data-v="1" aria-pressed="${cierreSt.rendir!==false}">Lo rindo hoy</button>
+      <button type="button" data-a="cierre-rendir" data-v="0" aria-pressed="${cierreSt.rendir===false}">Lo guardo para mañana</button></div>
+      <p class="xs muted" style="margin:6px 0 0">${cierreSt.rendir!==false?'Se registra una <b>rendición</b> por el efectivo contado y mañana la caja <b>parte en $0</b>'+(dif!==null&&dif<0?' (queda pendiente el faltante de '+clp(Math.abs(dif))+')':'')+'.':'El efectivo sigue en tu caja y mañana se suma al del día.'}</p></div>
     ${D.cupones.length?`<p class="notice">Tienes ${plural(D.cupones.length,'cupón Unired','cupones Unired')} por pagar. <a href="#caja">Ir a caja</a></p>`:''}
   </section>
   <section class="card"><div class="row between"><h2>3. Visitas</h2>${ok(!D.sinVisita.length, D.visitados.length+' de '+D.deHoy.length)}</div>

@@ -197,13 +197,18 @@ function enviarQR(){
   var f = datosF(); if (!f) return;
   var t = textoQR(), cv = pngQR(t.txt, f.n);
   var msg = '*NUEVO PEDIDO · CATÁLOGO*\n*Cliente:* '+f.n+(D.cli&&D.cli.c?' (Cód. '+D.cli.c+')':'')+(f.r?'\n*RUT:* '+f.r:'')+(f.d?'\n*Dirección:* '+f.d:'')+'\n_N° de pedido: '+t.id+'_\n'+items().length+' productos · '+clp(total())+(f.o?'\n*Obs.:* '+f.o:'')+(D.app?'\n\n👉 Cargar con un toque: '+t.txt:'')+'\n\n#RA:'+t.codigo;
-  cv.toBlob(function(blob){
-    var file = new File([blob], 'pedido-qr.png', {type:'image/png'});
-    if (navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file], text:msg}).catch(function(err){ if (!err || err.name!=='AbortError') respaldoQR(blob, msg); });
-    } else respaldoQR(blob, msg);
-  }, 'image/png');
+  var file = window._qrFile;
+  if (file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], text:msg}).catch(function(err){ if (!err || err.name!=='AbortError') waTexto(msg); });
+    return;
+  }
+  waTexto(msg);
 }
+/* Envía el pedido como texto por WhatsApp: funciona siempre, también dentro del visor de WhatsApp en iPhone.
+   El vendedor lo carga en Rumbo pegando el mensaje (trae el código #RA). */
+function waTexto(msg){ var u = 'https://wa.me/'+(D.wa||'')+'?text='+encodeURIComponent(msg); try { location.href = u; } catch(e){ window.open(u, '_blank'); } }
+/* Prepara la imagen del QR al abrir la ventana, para compartirla en el mismo toque del botón */
+function prepQR(){ window._qrFile = null; try { var n = ''; try { n = (JSON.parse(localStorage.getItem(KEY+'_f')||'{}').n) || ($('#f-n') && $('#f-n').value) || ''; } catch(e){} var cv = pngQR(textoQR().txt, n); cv.toBlob(function(b){ if (b) window._qrFile = new File([b], 'pedido-qr.png', {type:'image/png'}); }, 'image/png'); } catch(e){} }
 function respaldoQR(blob, msg){
   var url = URL.createObjectURL(blob), sh = $('#sheet');
   sh.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Enviar QR" style="text-align:center"><h2>Envía el QR en 2 pasos</h2>'+
@@ -219,9 +224,10 @@ function verQR(){
   var q = qrcode(0,'M'); q.addData(txt,'Byte'); q.make(); var n = q.getModuleCount(), d = '';
   for (var y=0;y<n;y++) for (var x=0;x<n;x++) if (q.isDark(y,x)) d += 'M'+(x+4)+' '+(y+4)+'h1v1h-1z';
   var sh = $('#sheet'); sh.innerHTML = '<div role="dialog" aria-modal="true" aria-label="QR del pedido" style="text-align:center"><h2>Muéstrale este código al vendedor</h2><p class="nota">Lo escanea con Rumbo y tu pedido se carga solo.</p>'+
-    '<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" style="width:min(80vw,340px);height:auto;background:#fff;border-radius:12px"><path d="'+d+'" fill="#0b1220"/></svg>'+'<div class="btns"><button class="btn wa" id="enviarqr2">Enviar este QR por WhatsApp</button></div>'+
+    '<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" style="width:min(80vw,340px);height:auto;background:#fff;border-radius:12px"><path d="'+d+'" fill="#0b1220"/></svg>'+'<div class="btns"><button class="btn wa" id="enviarqr2">Enviar pedido por WhatsApp</button><button class="btn" id="guardarqr">Guardar imagen del QR</button></div>'+
     '<div class="tot"><span>'+items().length+(items().length===1?' producto':' productos')+'</span><span>'+clp(total())+'</span></div><div class="btns"><button class="btn" data-cerrar>Volver</button></div></div>';
-  sh.hidden = false; $('#enviarqr2').onclick = function(){ abrir(); enviarQR(); };
+  sh.hidden = false; prepQR(); $('#enviarqr2').onclick = function(){ abrir(); enviarQR(); };
+  $('#guardarqr').onclick = function(){ if (window._qrFile) respaldoQR(window._qrFile, ''); };
 }
 function cerrar(){ var sh = $('#sheet'); sh.hidden = true; sh.innerHTML=''; document.body.style.overflow=''; }
 $('#sheet').addEventListener('click', function(e){ if (e.target.id==='sheet') cerrar(); });

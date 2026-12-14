@@ -61,3 +61,19 @@ details.ocultable .oc-b::before{content:'Ocultar'}
 details.ocultable:not([open]) .oc-b::before{content:'Mostrar'}
 details.ocultable[open]>summary{margin-bottom:10px}
 details.ocultable>summary::after,details.ocultable>summary::before{display:none!important}
+
+/* --- QR del catálogo --- */
+.cat-qr-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:var(--accent-soft)}
+.cat-qr-cta>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cat-qr-cta b{color:var(--accent-ink)}
+
+/* --- Venta perdida / Llegó lo que pidieron: tarjetas compactas y botones en fila --- */
+.lg .lg-k{margin-top:10px}
+.lg-l .lg-it{padding:12px}
+.lg-acc{display:flex!important;flex-wrap:wrap;gap:8px}
+.lg-acc .vx-b{flex:1 1 0;min-width:0;flex-direction:row!important;justify-content:center;gap:6px;min-height:42px;padding:0 10px;font-size:13.5px;border-radius:12px}
+.lg-acc .vx-b i{font-style:normal;font-size:15px}
+.vp-card .sc-kpi b{font-family:var(--f-display);font-weight:800}
+.vp-card .sc-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp-card .sc-kpi>div:first-child{grid-column:1/-1}
+.vp-card .sc-kpi>div:first-child b{font-size:30px;white-space:nowrap}

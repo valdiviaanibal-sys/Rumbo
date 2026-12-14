@@ -1,5 +1,17 @@
 # Rumbo — registro de cambios
 
+## 2.5 (versión interna 2.127.0 · 13-12-2026)
+- **Cierre del día / caja**: al cerrar eliges «Lo rindo hoy» (por defecto) o «Lo guardo para mañana». Si lo rindes,
+  se registra una *Rendición de efectivo* por lo contado y **la caja del día siguiente parte en $0**. Si hubo faltante,
+  queda pendiente. El cierre ahora muestra aparte el «Saldo que venía de días anteriores».
+- **Catálogo por QR**: en «Catálogo de ofertas → 3. Compartir», botón **Mostrar QR**. El cliente lo escanea y se le abre
+  tu WhatsApp con el mensaje «quiero ver el catálogo». Se puede compartir o guardar como imagen.
+- **Catálogo del cliente**: «Enviar pedido por WhatsApp» ya funciona dentro del visor de WhatsApp en iPhone (la imagen
+  se prepara antes; si el teléfono no deja compartirla, se envía el pedido como texto con su código #RA).
+- **Venta perdida**: el título y los totales van primero; «Llegó lo que pidieron» queda abajo y plegado (con su resumen
+  visible); botones compactos en fila. La pantalla bajó de 4.515 px a ~2.700 px de alto.
+- 13 pruebas automáticas (nuevas: caja en $0 tras rendir, orden de Venta perdida, botón Mostrar QR).
+
 ## 2.4 (versión interna 2.126.0 · 13-12-2026)
 - Dashboard: **«Efectividad y corte por ruta» se puede ocultar** tocando su título (botón Ocultar/Mostrar). Queda
   oculta la próxima vez que abras la app en ese teléfono. Prueba automática nueva (10 en total).

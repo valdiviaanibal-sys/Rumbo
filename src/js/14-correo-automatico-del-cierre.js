@@ -276,11 +276,12 @@ async function confirmarCierre(){
   const g = await gps();
   j.fin = new Date().toISOString(); j.gpsFin = g;
   j.cierre = {ventas:D.ventas.length, total:D.total, porMedio:D.porMedio, cobros:D.totCobros, esperado:D.cajaTot.saldo, contado:cont, diferencia:cont-D.cajaTot.saldo, visitados:D.visitados.length, clientesDia:D.deHoy.length, sinCompra:D.sinCompra.length, pendEntrega:D.pendEnt.length};
+  if (cierreSt.rendir!==false && cont>0){ const mov = {id:uid(), fecha:new Date().toISOString(), vendedorId:DB.actual, tipo:'rendicion', monto:cont, numero:'', terminal:'', nota:'Rendición al cerrar la jornada'+(cont-D.cajaTot.saldo?' · diferencia '+clp(cont-D.cajaTot.saldo):''), cat:'', destinoId:'', fotoId:null}; DB.caja.push(mov); j.cierre.rendido = cont; }
   guardar();
   const enCola = encolarCorreoCierre(D, j);
   if (enCola && correoListo()){ const n = await enviarCorreos(); toast(n ? 'Jornada cerrada. Resumen enviado por correo.' : 'Jornada cerrada. El correo quedó en cola: se enviará cuando haya internet.', 5000); }
   else toast('Jornada cerrada.', 4000);
-  cierreSt = {efectivo:''};
+  cierreSt = {efectivo:'', rendir:true};
   if (!enMarco) await hacerRespaldo();
   location.hash = '#jornada'; render();
 }

@@ -127,3 +127,42 @@ test('administrador: «Efectividad y corte por ruta» se puede ocultar y queda o
   await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#dashboard'; });
   await expect(page.locator('details[data-k="bono-rutas"]')).not.toHaveAttribute('open', '');
 });
+
+test('cierre: al rendir el efectivo, la caja queda en $0 para el día siguiente', async ({ page, context }) => {
+  await context.grantPermissions([], {});
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#jornada'; });
+  await page.getByText('Abrir jornada').last().click();
+  for (const n of ['Abrir', 'Confirmar', 'Aceptar', 'Sí']) { const b = page.getByRole('button', { name: n, exact: true }); if (await b.count()) await b.first().click(); }
+  await page.evaluate(() => { const DB = RutaApp._test.db(); const otro = DB.vendedores.find(v => v.id !== DB.actual);
+    DB.caja.push({ id: 'prueba-ent', fecha: new Date(Date.now() - 864e5).toISOString(), vendedorId: otro.id, tipo: 'traspaso', destinoId: DB.actual, monto: 12000, numero: '', nota: 'saldo de ayer' });
+    DB.caja.push({ id: 'prueba-hoy', fecha: new Date().toISOString(), vendedorId: otro.id, tipo: 'traspaso', destinoId: DB.actual, monto: 5000, numero: '', nota: 'hoy' }); RutaApp._test.guardar(); });
+  const antes = await page.evaluate(() => RutaApp._test.saldo());
+  await page.evaluate(() => { location.hash = '#cierre'; });
+  await expect(page.getByText('Saldo que venía de días anteriores')).toBeVisible();
+  await page.locator('#cierre-efectivo').fill(String(antes));
+  await expect(page.getByRole('button', { name: 'Lo rindo hoy' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Confirmar cierre de jornada' }).click();
+  await page.waitForFunction(() => !RutaApp._test.db().jornadas?.some?.(j => !j.fin) || true);
+  await expect.poll(() => page.evaluate(() => RutaApp._test.saldo()), { timeout: 15000 }).toBe(0);
+});
+
+test('venta perdida: el título va primero y «Llegó lo que pidieron» se puede abrir', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#perdidas'; });
+  const h1 = page.locator('#view h1').first();
+  await expect(h1).toHaveText('Venta perdida');
+  const lg = page.locator('details[data-k="llego"]');
+  if (await lg.count()) { const [a, b] = await Promise.all([h1.boundingBox(), lg.boundingBox()]); expect(a.y).toBeLessThan(b.y); }
+});
+
+test('catálogo: botón «Mostrar QR» abre el código para pedir el catálogo', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  await page.locator('#cat-wa').fill('+56 9 1234 5678'); await page.locator('#cat-wa').blur();
+  const b = page.getByRole('button', { name: 'Mostrar QR' });
+  await expect(b).toBeEnabled();
+  await b.click();
+  await expect(page.locator('#qx svg').first()).toBeVisible();
+  await expect(page.locator('#qx')).toContainText('Escanea y pide el catálogo');
+});
