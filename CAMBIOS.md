@@ -1,5 +1,14 @@
 # Rumbo — registro de cambios
 
+## 2.13 (versión interna 2.135.0 · 14-12-2026)
+- **Letra grande del teléfono**: revisión de todas las pantallas simulando letra grande (equivale a 250 px de ancho).
+  - Abastecimiento · Pedidos recientes: las cifras ya no se cortan con «…» (4.92… / $7.9…); las cajas pasan a una
+    columna si la letra es grande. Pestañas Todos / En tránsito / Recibidos / Con faltantes en 2×2. Capas llenan la fila.
+  - Clientes: la tira de días (LUN MAR MIÉ…) ya no se monta; se desliza.
+  - Dashboard: las cifras no se parten en dos líneas ($93.18 / 0).
+  - Cierre: «Antes de cerrar · 3 de 6 listos» sin montarse.
+  - Selectores de período y filtros: columnas según el tamaño de letra (con letra grande quedan en pares).
+
 ## 2.12 (versión interna 2.134.0 · 14-12-2026)
 - **Ícono nuevo: brújula** («rumbo» = dirección). Verde Rumbo con aguja naranja hacia el destino.
   Ícono del teléfono (Android, incluido el formato adaptable), iPhone, pestaña del navegador (favicon), logo dentro de
