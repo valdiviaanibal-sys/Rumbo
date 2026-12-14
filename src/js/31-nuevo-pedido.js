@@ -197,8 +197,10 @@ function vPedido(){
     const deHoy = clientesHoy(u.ruta);
     const resto = DB.clientes.filter(c=>!deHoy.includes(c));
     const item = c => { const d = deudaInfo(c.id);
-      return `<button type="button" class="pd-cli" data-a="elegir-cliente" data-id="${esc(c.id)}" data-q="${esc(norm([c.nombre,c.codigo,c.rut,c.dir,c.comuna,c.fono,c.ruta].join(' ')))}">
-        <span class="pd-cli-t"><b>${esc(c.nombre)}</b><span>${[c.dir?esc(c.dir):'', c.comuna?esc(c.comuna):''].filter(Boolean).join(', ')}</span><span>${[c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}</span></span>
+      const ini = String(c.nombre||'?').replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?';
+      const est = d ? (d.nVenc?'venc':'debe') : (vis[c.id]?'ok':'pend');
+      return `<button type="button" class="pd-cli est-${est}" data-a="elegir-cliente" data-id="${esc(c.id)}" data-q="${esc(norm([c.nombre,c.codigo,c.rut,c.dir,c.comuna,c.fono,c.ruta].join(' ')))}">
+        <span class="av" aria-hidden="true">${esc(ini)}</span><span class="pd-cli-t"><b>${esc(c.nombre)}</b><span>${[c.dir?esc(c.dir):'', c.comuna?esc(c.comuna):''].filter(Boolean).join(', ')}</span><span>${[c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}</span></span>
         <span class="pd-cli-r">${d?`<span class="tag ${d.nVenc?'venc':''}">${d.nVenc?'Vencida':'Debe'} <b class="tnum">${clp(d.total)}</b></span>`:''}${vis[c.id]?'<span class="tag ok">Visitado</span>':''}<span class="chev" aria-hidden="true">›</span></span>
       </button>`; };
     const bor = Object.entries(BORR).filter(([k,c])=>carroConItems(c)&&cli(k)&&!pe);

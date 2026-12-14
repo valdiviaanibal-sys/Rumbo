@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.3 (13-12-2026) — rediseño visible
+- **Pedido, productos**: tarjeta compacta (nombre en 2 líneas, precio grande a la derecha, Display/Unidad y cantidad en una
+  sola fila). Se ven unos 3 productos por pantalla en vez de 1,5.
+- **Pedido, clientes**: tarjetas con iniciales y color según estado (visitado verde, debe naranja, vencido rojo).
+- **Pago**: 6 botones grandes con ícono (efectivo, débito, tarjeta, transferencia, Caja Vecina, crédito).
+- **Opciones** (documento, entrega, dónde se toma) en columnas parejas; **Confirmar pedido** en naranja.
+
 ## 2.2 (13-12-2026)
 - **Lista para Android**: el manifest ahora tiene accesos directos (Nuevo pedido, Clientes del día, Cobranza, Cierre)
   al mantener presionado el ícono, 5 capturas para la ficha de la app y datos de categoría. Requisito para generar el APK.

@@ -1,0 +1,52 @@
+/* ===== Rumbo 2.3: rediseño visible de pantallas (pedido compacto, tarjetas de cliente, tarjetas modernas) ===== */
+/* --- Tarjetas y superficies: más aire, bordes suaves, sombra leve --- */
+.card,.panel{border-radius:18px}
+.eyebrow{letter-spacing:.04em}
+h1{font-family:var(--f-display);font-weight:800}
+
+/* --- Pedido: elegir cliente como tarjetas con iniciales y color de estado --- */
+.pd-cli{min-height:68px;padding:10px 12px;margin:0 0 8px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);justify-content:flex-start}
+.pd-cli .pd-cli-t{flex:1}
+.pd-cli .av{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:800 15px var(--f-display);background:var(--surface-2);color:var(--muted)}
+.pd-cli.est-ok .av{background:var(--accent-soft);color:var(--accent-ink)}
+.pd-cli.est-debe .av{background:color-mix(in srgb,var(--cta) 16%,var(--surface));color:var(--cta-ink)}
+.pd-cli.est-venc .av{background:color-mix(in srgb,#B91C1C 14%,var(--surface));color:#991B1B}
+:root[data-theme="dark"] .pd-cli.est-venc .av{color:#FCA5A5}
+.pd-cli.est-venc{border-color:color-mix(in srgb,#B91C1C 35%,var(--line))}
+.pd-cli:active{transform:scale(.99)}
+
+/* --- Pedido: tarjeta de producto compacta (más productos por pantalla) --- */
+.pd-lista .prod:not(.cf){gap:6px 12px;padding:12px 12px 12px 14px;margin:0 0 8px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);border-top-width:1.5px!important}
+.pd-lista .prod.en-carro{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.pd-lista .pd-desc{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pd-lista .pd-info>.xs.muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-lista .stk2{margin-top:4px}
+.pd-lista .prod>.row>.pd-pr,.pd-lista .prod>.row>span.num{font:800 18px var(--f-display)}
+.pd-lista .prod .seg{display:inline-flex;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:12px;align-self:center}
+.pd-lista .prod .seg button{min-height:38px;padding:0 10px;font-size:13px;border-radius:9px;white-space:nowrap}
+.pd-lista .prod .seg button svg{display:none}
+.pd-lista .prod .stepper{align-self:center}
+.pd-lista .prod .stepper button{width:42px;height:42px;border-radius:12px;font-size:20px}
+.pd-lista .prod .stepper .qty{width:44px;font:800 18px var(--f-display)}
+.pd-lista .prod.agotado{opacity:.85}
+
+/* --- Barra del carro: más presencia --- */
+.cartbar{border-radius:20px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.cartbar b{font-family:var(--f-display);font-weight:800}
+.pd-cli{display:grid;grid-template-columns:42px minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center}
+.pd-cli .av{grid-row:1/span 2}
+.pd-cli .pd-cli-t{grid-column:2;grid-row:1}
+.pd-cli .pd-cli-r{grid-column:2;grid-row:2;justify-content:flex-start}
+.pd-cli .pd-cli-r:empty{display:none}
+.pd-cli .chev{display:none}
+.pd-cli::after{content:'›';grid-column:3;grid-row:1/span 2;font-size:22px;color:var(--soft)}
+
+/* --- Forma de pago como botones grandes con ícono (como el diseño aprobado) --- */
+.pago-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pago-grid .pago-t{min-height:72px;height:auto;flex-direction:column;justify-content:center;gap:5px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--fg);font-size:13px;font-weight:700;line-height:1.15;text-align:center;white-space:normal;display:flex;align-items:center}
+.pago-grid .pago-t[aria-pressed="true"]{border:2.5px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+/* Selectores de opciones (Documento, Entrega…): en columnas parejas */
+.field .seg:not(.seg-v){display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+.field .seg:not(.seg-v) button{white-space:normal;line-height:1.2;min-height:44px}
+/* Confirmar: acción principal en naranja cuando está lista */
+.btn.primary[data-a="confirmar-pedido"]:not([aria-disabled="true"]){background:var(--cta);border-color:var(--cta);color:#fff;font:800 17px var(--f-display);min-height:56px;border-radius:16px}
