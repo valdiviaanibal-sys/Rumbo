@@ -130,8 +130,9 @@ function cardBonoRutas(){
 }
 /* Secciones que se pueden ocultar: el estado queda guardado en este teléfono */
 function seccionAbierta(k, def=true){ try { const v = JSON.parse(localStorage.getItem('rumbo_ocultos')||'{}')[k]; return v===undefined ? def : v===0; } catch(_){ return def; } }
-document.addEventListener('toggle', e=>{ const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.k) return;
-  try { const o = JSON.parse(localStorage.getItem('rumbo_ocultos')||'{}'); o[d.dataset.k] = d.open ? 0 : 1; localStorage.setItem('rumbo_ocultos', JSON.stringify(o)); } catch(_){} }, true);
+/* Se guarda solo cuando la persona toca el título (el evento 'toggle' también salta al redibujar y pisaba su elección) */
+document.addEventListener('click', e=>{ const sm = e.target.closest && e.target.closest('details.ocultable[data-k] > summary'); if (!sm) return; const d = sm.parentElement;
+  try { const o = JSON.parse(localStorage.getItem('rumbo_ocultos')||'{}'); o[d.dataset.k] = d.open ? 1 : 0; localStorage.setItem('rumbo_ocultos', JSON.stringify(o)); } catch(_){} }, true);
 /* Ventana de detalle: Mi bono del mes */
 function vBono(){
   if (!bonoMes) bonoMes = mesClave(new Date());
