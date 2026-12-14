@@ -148,3 +148,7 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .cl-acc{display:flex!important;flex-wrap:wrap}
 .cl-acc .btn{flex:1 1 auto;width:auto;white-space:nowrap}
 .cl-acc .btn.primary{flex-basis:100%}
+/* --- 2.133: formas de pago sin desbordes: columnas según el tamaño de letra (2 si la letra del teléfono es grande) --- */
+.pago-grid{font-size:13px;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr))}
+.pago-grid .pago-t{min-width:0;overflow:hidden}
+.pago-grid .pago-l{display:block;max-width:100%;hyphens:manual;overflow-wrap:anywhere}

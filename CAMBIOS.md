@@ -1,5 +1,9 @@
 # Rumbo — registro de cambios
 
+## 2.11 (versión interna 2.133.0 · 14-12-2026)
+- **Formas de pago** (cobrar, abonar, pedido): «Transferencia» ya no se sale del botón. Las columnas se ajustan al
+  tamaño de letra del teléfono (3 con letra normal, 2 con letra grande) y la palabra se corta con guion si no cabe.
+
 ## 2.10 (versión interna 2.132.0 · 14-12-2026)
 - **Ficha del cliente** (tocar el nombre en Clientes): los datos y el puntaje ahora ocupan todo el ancho de la tarjeta.
   Antes quedaban apretados en la columna del nombre y, con letra grande, el texto se partía letra por letra.
