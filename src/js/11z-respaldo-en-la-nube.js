@@ -110,7 +110,7 @@ function cardNube(){
   const s = nubeSes(), oc = nubeSt.ocupado;
   if (!s) return `<section class="card nube"><div class="nb-h"><span class="nb-ic" aria-hidden="true">☁️</span><div><h2>Respaldo en la nube</h2><p class="xs muted">Tus datos se respaldan solos en internet, en un espacio privado de tu cuenta. Si pierdes o cambias el teléfono, entras con tu correo y clave y los recuperas.</p></div></div>
     <form id="f-nube" class="nb-f" autocomplete="on"><div class="field"><label for="nb-mail">Correo</label><input class="input" id="nb-mail" type="email" autocomplete="username" inputmode="email" required value="${esc(nubeSt.mail||'')}"></div>
-      <div class="field"><label for="nb-clave">Clave (mínimo 8 caracteres)</label><input class="input" id="nb-clave" type="password" autocomplete="current-password" minlength="8" required></div>
+      <div class="field"><label for="nb-clave">Clave (mínimo 8 caracteres)</label><input class="input" id="nb-clave" type="password" autocomplete="current-password" minlength="8" required value="${esc(nubeSt.clave||'')}"></div>
       <div class="row"><button class="btn primary" type="submit" data-v="entrar" ${oc?'disabled':''}>Entrar</button><button class="btn" type="submit" data-v="crear" ${oc?'disabled':''}>Crear cuenta</button></div></form>
     ${nubeSt.msg?`<p class="notice small" role="status">${esc(nubeSt.msg)}</p>`:''}${nubeSt.error?`<p class="nb-err small" role="alert">${esc(nubeSt.error)}</p>`:''}
     <p class="xs muted">Usa la misma cuenta en todos tus teléfonos. Cada cuenta solo ve sus propios respaldos.</p></section>`;
@@ -128,7 +128,7 @@ function cardNube(){
 }
 async function nubeForm(f, accion){
   const mail = f.querySelector('#nb-mail').value.trim(), clave = f.querySelector('#nb-clave').value;
-  nubeSt.mail = mail; nubeSt.error = ''; nubeSt.msg = '';
+  nubeSt.mail = mail; nubeSt.clave = ''; nubeSt.error = ''; nubeSt.msg = '';
   if (!/^\S+@\S+\.\S+$/.test(mail)){ nubeSt.error = 'Escribe un correo válido.'; return render(); }
   if (clave.length < 8){ nubeSt.error = 'La clave debe tener al menos 8 caracteres.'; return render(); }
   nubeSt.ocupado = true; render();
@@ -141,3 +141,5 @@ async function nubeForm(f, accion){
   } catch(e){ nubeSt.error = e.message; }
   finally { nubeSt.ocupado = false; render(); }
 }
+/* lo escrito en correo y clave sobrevive a los redibujos automáticos de la pantalla (la clave solo en memoria) */
+document.addEventListener('input', e=>{ const t = e.target; if (t.id==='nb-mail') nubeSt.mail = t.value; else if (t.id==='nb-clave') nubeSt.clave = t.value; });
