@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.14 (versión interna 2.136.0 · 14-12-2026)
+- **La pantalla ya no se mueve al escribir.**
+  - Nuevo pedido: si bajaste por la lista de productos y escribes en el buscador (fijo arriba), los resultados parten
+    justo debajo del buscador, desde el primero. Antes la lista se achicaba y el teléfono movía la pantalla solo.
+  - En toda la app: si la pantalla se redibuja mientras escribes, el campo queda exactamente donde estaba (medido sin
+    la animación de entrada, que antes la corría unos píxeles).
+
 ## 2.13 (versión interna 2.135.0 · 14-12-2026)
 - **Letra grande del teléfono**: revisión de todas las pantallas simulando letra grande (equivale a 250 px de ancho).
   - Abastecimiento · Pedidos recientes: las cifras ya no se cortan con «…» (4.92… / $7.9…); las cajas pasan a una

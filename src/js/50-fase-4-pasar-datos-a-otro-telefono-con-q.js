@@ -115,6 +115,12 @@ function vQr(){
 const RENDER = {reparto:vReparto, qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
+/* 2.136: si el buscador está fijo arriba y ya bajaste por la lista, al escribir los resultados parten justo debajo
+   del buscador (desde el primero), en vez de quedar a media lista o saltar */
+function resultadosBajoBuscador(inp, lista){ let st = inp.parentElement; while (st && st.id!=='view' && getComputedStyle(st).position!=='sticky') st = st.parentElement;
+  if (!st || st.id==='view' || !lista) return; const d = lista.getBoundingClientRect().top - st.getBoundingClientRect().bottom; if (d < -1) window.scrollBy(0, d - 8); }
+/* posición en la página sin contar animaciones (transform); para elementos pegajosos, su posición real */
+function posDoc(e){ let y = 0; for (let x = e; x; x = x.offsetParent){ if (getComputedStyle(x).position==='sticky') return y + x.getBoundingClientRect().top + scrollY; y += x.offsetTop; } return y; }
 function render(){ if (!DB) return; return render_(); }
 function render_(){
   document.body.classList.toggle('ui-grande', !!DB.uiGrande);
@@ -130,9 +136,15 @@ function render_(){
   if (imp && ((imp.kind==='productos' && v!=='productos') || (imp.kind==='clientes' && v!=='clientes') || (imp.kind==='stock' && v!=='stock'))) imp = null;
   navs(v); selUsuario(); $('#ver').textContent = 'v'+VERSION; setTimeout(qrTrasRender, 0);
   /* 2.133: si estabas escribiendo en un campo, el redibujo conserva el cursor y lo escrito (mismo id) */
-  const _ae = document.activeElement, _foco = _ae && _ae.id && $('#view').contains(_ae) && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) && !/^(checkbox|radio|file|button|submit)$/.test(_ae.type) ? { id:_ae.id, val:_ae.value, a:_ae.selectionStart, b:_ae.selectionEnd } : null;
+  const _ae = document.activeElement, _foco = _ae && _ae.id && $('#view').contains(_ae) && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) && !/^(checkbox|radio|file|button|submit)$/.test(_ae.type) ? { id:_ae.id, val:_ae.value, a:_ae.selectionStart, b:_ae.selectionEnd, top:posDoc(_ae) - scrollY } : null;
   $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v);
-  if (_foco && v===vistaPrev){ const n = document.getElementById(_foco.id); if (n && /^(INPUT|TEXTAREA)$/.test(n.tagName)){ if (n.value!==_foco.val && n.type!=='password' || (n.type==='password' && !n.value)) n.value = _foco.val; try { n.focus({preventScroll:true}); if (_foco.a!=null) n.setSelectionRange(_foco.a, _foco.b); } catch(_){} } }
+  if (_foco && v===vistaPrev){ const n = document.getElementById(_foco.id); if (n && /^(INPUT|TEXTAREA)$/.test(n.tagName)){ if (n.value!==_foco.val && n.type!=='password' || (n.type==='password' && !n.value)) n.value = _foco.val; try { n.focus({preventScroll:true}); if (_foco.a!=null) n.setSelectionRange(_foco.a, _foco.b); } catch(_){}
+      /* 2.136: la pantalla no salta mientras escribes: el campo queda donde estaba */
+      const nt = posDoc(n) - scrollY; if (Math.abs(nt - _foco.top) > 2) window.scrollBy(0, nt - _foco.top);
+      /* buscador fijo arriba (pegajoso): los resultados parten justo debajo, desde el primero */
+      let st = n.parentElement; while (st && st.id!=='view' && getComputedStyle(st).position!=='sticky') st = st.parentElement;
+      if (st && st.id!=='view'){ const sig = st.nextElementSibling; if (sig){ const d = (posDoc(sig) - scrollY) - st.getBoundingClientRect().bottom; if (d < -1) window.scrollBy(0, d - 8); } }
+    } }
   if (v!==vistaPrev){ window.scrollTo(0,0); vistaPrev = v; }
   medirTop(); medirPd();
   trzRevisar(); if (v==='recorrido') setTimeout(trzPintarMapa, 0); else if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
@@ -840,7 +852,7 @@ document.addEventListener('click', async e=>{
 });
 document.addEventListener('input', e=>{
   const t = e.target;
-  if (t.id==='buscar'){ carro.q = t.value; const q = norm(carro.q); $('#lista-prod').innerHTML = listaPedidoHtml() || '<p class="muted">Sin resultados.</p>'; }
+  if (t.id==='buscar'){ carro.q = t.value; const q = norm(carro.q); const L = $('#lista-prod'); L.innerHTML = listaPedidoHtml() || '<p class="muted">Sin resultados.</p>'; resultadosBajoBuscador(t, L); }
   if (t.id==='stk-q'){ stkQ = t.value; const pos = t.selectionStart; render(); const n = $('#stk-q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
   if (t.id==='q-prod'){ qProd = t.value; $('#tabla-prod').innerHTML = filasCatalogo(listaCatalogo()); }
   if (t.closest && t.closest('#f-prod') && ['pe-precio','pe-oferta','pe-disp'].includes(t.id)){ $('#pe-calc').innerHTML = calcOferta(parsePrecio($('#pe-precio').value), parsePrecio($('#pe-oferta').value), parsePrecio($('#pe-disp').value)); }
