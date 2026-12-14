@@ -50,3 +50,14 @@ h1{font-family:var(--f-display);font-weight:800}
 .field .seg:not(.seg-v) button{white-space:normal;line-height:1.2;min-height:44px}
 /* Confirmar: acción principal en naranja cuando está lista */
 .btn.primary[data-a="confirmar-pedido"]:not([aria-disabled="true"]){background:var(--cta);border-color:var(--cta);color:#fff;font:800 17px var(--f-display);min-height:56px;border-radius:16px}
+
+/* --- Secciones que se pueden ocultar (tocar el título) --- */
+details.ocultable>summary{list-style:none;cursor:pointer;gap:10px;align-items:center;min-height:44px}
+details.ocultable>summary::-webkit-details-marker{display:none}
+details.ocultable>summary h2{margin:0}
+details.ocultable .oc-t{display:flex;align-items:center;gap:10px;flex:none}
+details.ocultable .oc-b{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--accent);padding:6px 10px;border-radius:10px;background:var(--accent-soft)}
+details.ocultable .oc-b::before{content:'Ocultar'}
+details.ocultable:not([open]) .oc-b::before{content:'Mostrar'}
+details.ocultable[open]>summary{margin-bottom:10px}
+details.ocultable>summary::after,details.ocultable>summary::before{display:none!important}

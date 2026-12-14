@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.125)', 'inicio', false,
-    AY_LISTA('<b>Pedido rediseñado</b>: tarjetas de producto compactas (ves el doble de productos), clientes con iniciales y color según su estado, forma de pago con botones grandes y «Confirmar pedido» en naranja.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.126)', 'inicio', false,
+    AY_LISTA('<b>Ocultar secciones</b>: en el Dashboard, «Efectividad y corte por ruta» se oculta o muestra tocando su título.',
+      '<b>Pedido rediseñado</b>: tarjetas de producto compactas (ves el doble de productos), clientes con iniciales y color según su estado, forma de pago con botones grandes y «Confirmar pedido» en naranja.',
       '<b>Nuevo diseño Rumbo</b>: verde ruta, botón <b>Pedido</b> en naranja al centro, letras más claras y modo <b>sol</b> para trabajar en la calle.',
       '<b>Sin límite de 5 MB</b>: tus datos ahora se guardan en la base del teléfono (IndexedDB). Puedes acumular meses de pedidos, visitas y cobranza sin que la app deje de guardar.',
       '<b>Abre más rápido</b>: la pantalla aparece en menos de un segundo y el teléfono guarda la app para las próximas aperturas.',

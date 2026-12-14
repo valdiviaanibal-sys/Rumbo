@@ -114,3 +114,16 @@ test('lista para Android: manifest con accesos directos, capturas e íconos que 
   await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
   await expect(page.locator('#view h1').first()).toContainText('Cobranza');
 });
+
+test('administrador: «Efectividad y corte por ruta» se puede ocultar y queda oculta', async ({ page }) => {
+  await entrar(page, 'admin', '1234');
+  await page.evaluate(() => { location.hash = '#dashboard'; });
+  const sec = page.locator('details[data-k="bono-rutas"]');
+  if (!(await sec.count())) test.skip(true, 'sin rutas en los datos de ejemplo');
+  await expect(sec).toHaveAttribute('open', '');
+  await sec.locator('summary').click();
+  await expect(sec).not.toHaveAttribute('open', '');
+  await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#dashboard'; });
+  await expect(page.locator('details[data-k="bono-rutas"]')).not.toHaveAttribute('open', '');
+});

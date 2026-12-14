@@ -1,5 +1,9 @@
 # Rumbo — registro de cambios
 
+## 2.4 (versión interna 2.126.0 · 13-12-2026)
+- Dashboard: **«Efectividad y corte por ruta» se puede ocultar** tocando su título (botón Ocultar/Mostrar). Queda
+  oculta la próxima vez que abras la app en ese teléfono. Prueba automática nueva (10 en total).
+
 ## 2.3 (versión interna 2.125.0 · 13-12-2026) — rediseño visible
 - **Pedido, productos**: tarjeta compacta (nombre en 2 líneas, precio grande a la derecha, Display/Unidad y cantidad en una
   sola fila). Se ven unos 3 productos por pantalla en vez de 1,5.

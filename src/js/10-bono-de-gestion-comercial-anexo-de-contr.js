@@ -123,11 +123,15 @@ function cardBono(vid, opt={}){
 function cardBonoRutas(){
   const vs = DB.vendedores.filter(v=>v.activo!==false && v.ruta); if (!vs.length) return '';
   const filas = vs.map(v=>({v, r:bonoCalc(v.id, mesClave(new Date()))}));
-  return `<section class="card dg-wide bono-c"><div class="row between"><h2>Efectividad y corte por ruta · ${esc(mesTxt(mesClave(new Date())).split(' ')[0])}</h2><span class="xs muted">Meta efectividad ${BONO.meta}%</span></div>
+  return `<section class="card dg-wide bono-c"><details class="ocultable" data-k="bono-rutas" ${seccionAbierta('bono-rutas')?'open':''}><summary class="row between"><h2>Efectividad y corte por ruta · ${esc(mesTxt(mesClave(new Date())).split(' ')[0])}</h2><span class="oc-t"><span class="xs muted">Meta ${BONO.meta}%</span><span class="oc-b" aria-hidden="true"></span></span></summary>
     <div class="table-wrap"><table class="bono-tbl"><thead><tr><th>Ruta</th><th class="r">Efectividad (ICB)</th><th class="r">Corte</th><th class="r">Bono est.</th></tr></thead><tbody>
     ${filas.map(({v,r})=>`<tr><td><a href="#bono" data-a="bono-ver" data-id="${esc(v.id)}"><b>${esc(v.ruta)}</b> <span class="muted xs">${esc(v.nombre)}</span></a></td><td class="r tnum"><span class="pill ${(r.auto.efect?r.A.efAcum>=r.A.metaHoy-0.05:r.efect>=BONO.meta)?'ok':'warn'}" title="Acumulado como ICB · ritmo ${numTxt(r.A.efProy,1)}%">${numTxt(r.auto.efect?r.A.efAcum:r.efect,1)}%</span></td><td class="r tnum">${numTxt(r.corte.prom,2)}<div class="xs muted">${clp(r.corte.monto)}</div></td><td class="r tnum"><b>${clp(r.total)}</b></td></tr>`).join('')}
-    </tbody></table></div></section>`;
+    </tbody></table></div></details></section>`;
 }
+/* Secciones que se pueden ocultar: el estado queda guardado en este teléfono */
+function seccionAbierta(k){ try { return !(JSON.parse(localStorage.getItem('rumbo_ocultos')||'{}')[k]); } catch(_){ return true; } }
+document.addEventListener('toggle', e=>{ const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.k) return;
+  try { const o = JSON.parse(localStorage.getItem('rumbo_ocultos')||'{}'); if (d.open) delete o[d.dataset.k]; else o[d.dataset.k] = 1; localStorage.setItem('rumbo_ocultos', JSON.stringify(o)); } catch(_){} }, true);
 /* Ventana de detalle: Mi bono del mes */
 function vBono(){
   if (!bonoMes) bonoMes = mesClave(new Date());
