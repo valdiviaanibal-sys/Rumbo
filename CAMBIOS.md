@@ -1,6 +1,6 @@
 # Rumbo — registro de cambios
 
-## 2.3 (13-12-2026) — rediseño visible
+## 2.3 (versión interna 2.125.0 · 13-12-2026) — rediseño visible
 - **Pedido, productos**: tarjeta compacta (nombre en 2 líneas, precio grande a la derecha, Display/Unidad y cantidad en una
   sola fila). Se ven unos 3 productos por pantalla en vez de 1,5.
 - **Pedido, clientes**: tarjetas con iniciales y color según estado (visitado verde, debe naranja, vencido rojo).
