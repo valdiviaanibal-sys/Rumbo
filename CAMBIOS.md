@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.10 (versión interna 2.132.0 · 14-12-2026)
+- **Ficha del cliente** (tocar el nombre en Clientes): los datos y el puntaje ahora ocupan todo el ancho de la tarjeta.
+  Antes quedaban apretados en la columna del nombre y, con letra grande, el texto se partía letra por letra.
+- Puntaje: cada criterio muestra el texto arriba y la barra con los puntos debajo.
+- El consejo ya no dice «lleva 0 días sin comprar» a un cliente nuevo que compró hoy.
+- «Ordenar visitas / Mapa / Mi recorrido» no se cortan con letra grande.
+
 ## 2.9 (versión interna 2.131.0 · 14-12-2026)
 - **Respaldo en la nube** (Más → Perfil y respaldo → Respaldo en la nube): cuenta con correo y clave en un proyecto
   Supabase propio («rumbo», São Paulo, plan gratis). Carpeta privada por cuenta (reglas de acceso verificadas en el

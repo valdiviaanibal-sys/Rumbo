@@ -35,7 +35,7 @@ function scoreCliente(c){
   const peor = dims.slice().sort((a,b)=>a.v/a.m-b.v/b.m)[0];
   const acc = (pts>=80 || peor.v/peor.m>=.8) ? 'Cliente sano: mantén la frecuencia y ofrécele novedades'+(peor.v/peor.m<.5?' (ojo con '+peor.t.toLowerCase()+')':'')+'.'
     : peor.k==='pa' ? 'Cobra lo vencido antes de venderle a crédito.'
-    : peor.k==='fr' ? 'Recupéralo: lleva '+plural(H.dias,'día')+' sin comprar. Visítalo o escríbele hoy.'
+    : peor.k==='fr' ? (H.n<2 ? 'Cliente nuevo: lleva una sola compra. Vuelve a visitarlo y ofrécele lo que más vende la ruta.' : H.dias!=null && H.cada && H.dias<H.cada ? 'Compra poco seguido (cada ~'+plural(H.cada,'día')+'). Proponle un día fijo de visita.' : 'Recupéralo: lleva '+plural(H.dias,'día')+' sin comprar. Visítalo o escríbele hoy.')
     : peor.k==='te' ? 'Viene comprando menos. Pregúntale qué cambió y revisa precios de la competencia.'
     : peor.k==='am' ? 'Compra pocos productos: ofrécele surtido (lo que lleva la ruta y él no).'
     : 'Ticket bajo para la ruta: arma un pedido sugerido más completo.';

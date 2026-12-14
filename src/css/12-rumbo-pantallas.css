@@ -133,3 +133,18 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .nb-l li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .nb-l li>div{display:flex;flex-direction:column;min-width:0}
 .nube .lnk{margin-top:6px}
+
+/* --- 2.132: ficha del cliente a todo el ancho de la tarjeta (antes quedaba apretada en la columna del nombre) --- */
+.cli .cli-det-full{grid-column:1/-1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:2px 2px 0}
+@media (min-width:720px){.cli .cli-det-full{grid-column:2/-1}}
+/* Puntaje: texto arriba a todo el ancho; barra y puntos debajo */
+.scx-d li{grid-template-columns:minmax(0,1fr) 44px!important;grid-template-areas:"t t" "b n";row-gap:4px!important}
+.scx-d li>div:first-child{grid-area:t;min-width:0}
+.scx-d li>.scx-b{grid-area:b;align-self:center}
+.scx-d li>em{grid-area:n;text-align:right}
+.scx-d li>div:first-child span{overflow-wrap:normal;word-break:normal}
+.scx-t span{overflow-wrap:normal;word-break:normal}
+/* Ordenar visitas / Mapa / Mi recorrido: sin cortar palabras con letra grande */
+.cl-acc{display:flex!important;flex-wrap:wrap}
+.cl-acc .btn{flex:1 1 auto;width:auto;white-space:nowrap}
+.cl-acc .btn.primary{flex-basis:100%}

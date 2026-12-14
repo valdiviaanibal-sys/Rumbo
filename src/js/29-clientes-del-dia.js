@@ -364,7 +364,9 @@ function filaCliente(c,i,v,esHoy){
     <div class="cli-main">
       <button type="button" class="cli-name cli-nb" data-a="cli-det" data-id="${esc(c.id)}" aria-expanded="${det}">${esc(c.nombre)}${diaSel===hoyDia()&&fueraDeDia(c)?` <span class="tag fuera">Fuera de día${c.dias.length?' · '+esc(textoDias(c.dias)):''}</span>`:''}${esSucursal(c)?' <span class="tag">Sucursal</span>':''}${nEsp(c)?` <span class="tag esp">Precios especiales · ${nEsp(c)}</span>`:''}<span class="cli-chev" aria-hidden="true">${det?'▴':'▾'}</span></button>
       ${linea?`<p class="cli-line">${linea}</p>`:''}
-      ${det?`<div class="cli-det">
+    </div>
+    ${c.fono?`<a class="cli-call" href="tel:+${fonoDig(c.fono)}" aria-label="Llamar a ${esc(c.nombre)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>`:'<span></span>'}
+      ${det?`<div class="cli-det cli-det-full">
         ${scoreHtml(c)}
         ${rg.length?`<p class="cli-meta"><span class="pill warn" style="white-space:normal;max-width:100%;height:auto;line-height:1.35">⚠ ${esc(rg.join(' · '))}</span></p>`:''}
         ${meta?`<p class="cli-meta tnum">${meta}</p>`:''}
@@ -373,8 +375,6 @@ function filaCliente(c,i,v,esHoy){
         ${lugar?`<p class="cli-meta">${lugar}</p>`:''}
         <p class="cli-meta">${extra}${c.fono?` · <a class="cli-tel" href="tel:+${fonoDig(c.fono)}">${esc(c.fono)}</a>`:''}</p>
       </div>`:''}
-    </div>
-    ${c.fono?`<a class="cli-call" href="tel:+${fonoDig(c.fono)}" aria-label="Llamar a ${esc(c.nombre)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>`:'<span></span>'}
     ${ordenMode && typeof diaSel==='number'?`<div class="cli-act"><button class="btn sm" type="button" data-a="ord-mv" data-id="${esc(c.id)}" data-d="-1" aria-label="Subir a ${esc(c.nombre)}">↑ Subir</button><button class="btn sm" type="button" data-a="ord-mv" data-id="${esc(c.id)}" data-d="1" aria-label="Bajar a ${esc(c.nombre)}">↓ Bajar</button>${c.geo?'<span class="xs muted">📍 con ubicación</span>':'<span class="xs muted">Sin ubicación</span>'}</div>`:`<div class="cli-act">
       <button class="btn sm ${esHoy&&!v?'primary':'soft'}" type="button" data-a="vender" data-id="${esc(c.id)}">Tomar pedido</button>
       <button class="btn sm ${deuda?'':'ghost'}" type="button" data-a="cta-cli" data-id="${esc(c.id)}">${deuda?'Abonar':'Cuenta'}</button>
