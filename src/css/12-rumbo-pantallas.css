@@ -175,3 +175,18 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 /* Selectores (Hoy/7 días/30 días/Todo…): columnas según tamaño de letra; con letra grande quedan en pares */
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.4em),1fr))}
 .seg>*{min-width:0}
+
+/* --- 2.137: catálogo web al día y publicar con un toque --- */
+.cw-pubw{display:grid;gap:8px;margin:4px 0 12px}
+.cw-av{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#FFF4E5;border:1px solid #F5C27A;color:#7A4100}
+.cw-ok{color:var(--accent);margin:0}
+.cw-pub{width:100%;justify-content:center;min-height:48px}
+.cw-gh{border-top:1px solid var(--line);padding-top:8px}.cw-gh summary{cursor:pointer}.cw-gh .row{flex-wrap:wrap;gap:6px}
+.cw-man{margin:6px 0 0}
+.cw-gh summary,.cw-mand summary{display:block;cursor:pointer;line-height:1.4}
+.cw-gh summary::marker,.cw-mand summary::marker{color:var(--muted)}
+.cw-mand{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.cw-qr{display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.4;margin-top:6px}
+.cw-qr .row{display:grid;grid-template-columns:1fr 1fr;width:100%}.cw-qr .btn{justify-content:center}
+.cw-gh summary,.cw-mand summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cw-gh summary>span,.cw-mand summary>span{min-width:0;flex:1}

@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.15 (versión interna 2.137.0 · 14-12-2026)
+- **Catálogo web al día.** Al preparar o publicar el catálogo web, Rumbo guarda cómo quedó cada producto (con stock,
+  sin stock, en tránsito, precio). Si después ingresa stock, algo se agota o cambia un precio, avisa:
+  - en Catálogo → Compartir: «Tu catálogo web está desactualizado: 3 se agotaron…»;
+  - en Inicio, en «Requiere atención», con el botón «Publicar».
+- **Publicar catálogo con un toque**: con una clave de acceso de GitHub guardada solo en el teléfono (no viaja en
+  respaldos), el botón sube el catálogo directo al repositorio (API de git, sirve para archivos grandes con fotos).
+  En 1–3 minutos los clientes lo ven con el mismo QR. Sin clave, sigue el método a mano (descargar y subir).
+- Prueba automática con GitHub simulado (17 en total).
+
 ## 2.14 (versión interna 2.136.0 · 14-12-2026)
 - **La pantalla ya no se mueve al escribir.**
   - Nuevo pedido: si bajaste por la lista de productos y escribes en el buscador (fijo arriba), los resultados parten

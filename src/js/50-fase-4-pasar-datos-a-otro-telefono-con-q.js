@@ -311,6 +311,15 @@ document.addEventListener('click', async e=>{
     case 'cat-compartir': await compartirCatalogo(false); break;
     case 'cat-qr': catQrMostrar(false); break;
     case 'cat-web-qr': catQrMostrar(true); break;
+    case 'cat-publicar': await catPublicar(); break;
+    case 'gh-guardar': { const v = ($('#gh-token')||{}).value?.trim() || '';
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){ ghSt = {ocupado:false,paso:'',error:'Esa no parece una clave de GitHub (empieza con github_pat_).',ok:''}; render(); break; }
+      const d = ghDestino(catWebUrl()); ghSt = {ocupado:true,paso:'Revisando la clave…',error:'',ok:''}; render();
+      try { const r = await ghApi({...d, token:v}, ''); if (r.permissions && !r.permissions.push) throw new Error('La clave puede ver «'+d.repo+'» pero no escribir. Dale permiso «Contents: Read and write».');
+        ghGuardarCfg({token:v}); ghSt = {ocupado:false,paso:'',error:'',ok:'Clave guardada. Ya puedes tocar «Publicar catálogo».'}; }
+      catch(err){ ghSt = {ocupado:false,paso:'',error:err.message,ok:''}; }
+      render(); break; }
+    case 'gh-quitar': confirmar('Quitar la clave de GitHub', 'Este teléfono ya no podrá publicar el catálogo con un toque. Puedes volver a pegarla cuando quieras.', ()=>{ ghGuardarCfg(null); ghSt = {ocupado:false,paso:'',error:'',ok:''}; render(); }, 'Quitar'); break;
     case 'cat-web-bajar': catWebBajar(); break;
     case 'cat-bajar': await compartirCatalogo(true); break;
     case 'cat-pdf-bajar': await compartirCatalogoPdf('bajar'); break;

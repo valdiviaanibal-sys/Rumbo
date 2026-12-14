@@ -94,17 +94,23 @@ function catWebHtml(sel, waOk){
   const url = catWebUrl(), sub = catWebSubir(), w = DB.catWeb || {};
   return `<div class="cat-web"><div class="cw-h"><span class="cw-ic" aria-hidden="true">🌐</span><div><b>Catálogo en la web · QR fijo</b><span class="xs muted">Como la carta de un local: el cliente escanea el QR y ve el catálogo completo con carrito, sin recibir ningún archivo.</span></div></div>
     <div class="field" style="margin:10px 0 6px"><label for="cat-web-url">Dirección del catálogo</label><input class="input" id="cat-web-url" type="url" inputmode="url" value="${esc(url)}"></div>
+    ${catPublicarHtml(sel, waOk)}
+    ${ghCfg()&&ghCfg().token ? `<div class="cw-qr"><span><b>Comparte el QR</b>: imprímelo o pégalo en el local. Sirve siempre, aunque actualices el catálogo.</span><span class="row" style="gap:8px"><button class="btn" type="button" data-a="cat-web-qr">Mostrar QR</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Ver catálogo</a></span></div>
+    <details class="cw-mand"><summary class="xs"><span><b>O hacerlo a mano</b> · descargar y subir a GitHub</span></summary><ol class="cw-pasos">
+      <li><span><b>Prepara el archivo</b> con los productos elegidos arriba (sin precios de cliente).</span><button class="btn primary" type="button" data-a="cat-web-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo para la web</button></li>
+      <li>${sub?`<span><b>Súbelo a GitHub</b>: abre el enlace en el navegador, sube <i>index.html</i> y toca «Commit changes». En 2–3 minutos queda publicado.</span><a class="btn" href="${esc(sub)}" target="_blank" rel="noopener">Abrir GitHub para subir</a>`:`<span><b>Súbelo</b> a tu sitio web, en la dirección de arriba, con el nombre <i>index.html</i>.</span>`}</li>
+    </ol></details>` : `<p class="xs muted cw-man">Mientras tanto, a mano:</p>
     <ol class="cw-pasos">
       <li><span><b>Prepara el archivo</b> con los productos elegidos arriba (sin precios de cliente).</span><button class="btn primary" type="button" data-a="cat-web-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo para la web</button></li>
       <li>${sub?`<span><b>Súbelo a GitHub</b>: abre el enlace en el navegador, sube <i>index.html</i> y toca «Commit changes». En 2–3 minutos queda publicado.</span><a class="btn" href="${esc(sub)}" target="_blank" rel="noopener">Abrir GitHub para subir</a>`:`<span><b>Súbelo</b> a tu sitio web, en la dirección de arriba, con el nombre <i>index.html</i>.</span>`}</li>
       <li><span><b>Comparte el QR</b>: imprímelo o pégalo en el local. Sirve siempre, aunque actualices el catálogo.</span><span class="row" style="gap:8px"><button class="btn" type="button" data-a="cat-web-qr">Mostrar QR</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Ver catálogo</a></span></li>
-    </ol>
+    </ol>`}
     ${w.subido?`<p class="xs muted" style="margin:6px 0 0">Último archivo preparado: ${esc(fechaHoraCorta(w.subido))} · ${plural(w.n||0,'producto')}.</p>`:''}
     <details class="cw-wa"><summary class="xs">Otra opción: QR que abre tu WhatsApp para pedir el catálogo</summary><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-a="cat-qr" ${waOk?'':'disabled'}>Mostrar QR de WhatsApp</button></div></details></div>`;
 }
 function catWebBajar(){
-  const html = htmlCatalogo({...catOpciones(), clienteId:null});
-  DB.catWeb = {...(DB.catWeb||{}), url:catWebUrl(), subido:new Date().toISOString(), n:(html.match(/"s":"/g)||[]).length}; guardar();
+  const o = {...catOpciones(), clienteId:null}, html = htmlCatalogo(o);
+  catWebMarcar(html, o);
   bajar(new Blob([html], {type:'text/html'}), 'index.html');
   toast('Archivo «index.html» descargado. Ahora súbelo (paso 2).', 6000); render();
 }

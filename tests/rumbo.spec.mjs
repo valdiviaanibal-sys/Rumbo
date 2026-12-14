@@ -230,3 +230,39 @@ test('nube: crear cuenta respalda solo, y se puede restaurar el respaldo', async
   await page.locator('#modal').getByRole('button', { name: 'Restaurar' }).click();
   await expect.poll(() => page.evaluate(() => RutaApp._test.db().clientes.length)).toBe(nCli);
 });
+
+test('catálogo web: publicar con un toque en GitHub y aviso cuando cambia el stock', async ({ page, context }) => {
+  const llamadas = []; let subido = null;
+  await context.route('https://api.github.com/**', async r => {
+    const u = new URL(r.request().url()), m = r.request().method(), p = u.pathname.replace('/repos/valdiviaanibal-sys/Rumbo', '');
+    llamadas.push(m + ' ' + p);
+    expect(r.request().headers()['authorization']).toBe('Bearer github_pat_PRUEBA1234567890abcdefXYZ');
+    if (p === '' || p === '/') return r.fulfill({ json: { default_branch: 'main', permissions: { push: true } } });
+    if (p === '/git/ref/heads/main') return r.fulfill({ json: { object: { sha: 'c0' } } });
+    if (p === '/git/commits/c0') return r.fulfill({ json: { tree: { sha: 't0' } } });
+    if (p === '/git/blobs') { subido = Buffer.from(JSON.parse(r.request().postData()).content, 'base64').toString('utf8'); return r.fulfill({ json: { sha: 'b1' } }); }
+    if (p === '/git/trees') { expect(JSON.parse(r.request().postData()).tree[0].path).toBe('src/static/catalogo/index.html'); return r.fulfill({ json: { sha: 't1' } }); }
+    if (p === '/git/commits') return r.fulfill({ json: { sha: 'c1' } });
+    if (p === '/git/refs/heads/main') { expect(JSON.parse(r.request().postData()).sha).toBe('c1'); return r.fulfill({ json: {} }); }
+    return r.fulfill({ status: 404, json: {} });
+  });
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  await page.locator('#cat-wa').fill('+56 9 1234 5678'); await page.locator('#cat-wa').blur();
+  await expect(page.getByRole('button', { name: 'Descargar archivo para la web' })).toBeEnabled();
+  await page.locator('#gh-token').fill('github_pat_PRUEBA1234567890abcdefXYZ');
+  await page.getByRole('button', { name: 'Guardar clave' }).click();
+  await expect(page.getByText('Clave guardada')).toBeVisible();
+  await page.getByRole('button', { name: 'Publicar catálogo' }).click();
+  await expect(page.getByText('Catálogo publicado. En 1 a 3 minutos')).toBeVisible();
+  expect(subido).toContain('id="datos"');
+  expect(llamadas).toContain('PATCH /git/refs/heads/main');
+  await expect(page.getByText('Al día con tu stock y precios')).toBeVisible();
+  // se agota un producto → aviso
+  await page.evaluate(() => { const D = RutaApp._test.db(), st = D.stock[D.actual] = D.stock[D.actual] || {};
+    const p = D.productos.find(x => x.precio > 0 && (st[x.sku] || {}).fisico > 0); st[p.sku] = { ...(st[p.sku] || {}), fisico: 0, transito: 0 }; RutaApp._test.guardar(); });
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('Tu catálogo web está desactualizado')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  await expect(page.locator('.cw-av')).toContainText('se agotó');
+});
