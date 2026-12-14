@@ -185,7 +185,7 @@ function estadoDatos(){
   const on = navigator.onLine !== false;
   const h = ultGuardado ? hora(ultGuardado.toISOString()) : '';
   if (pend) return `<span class="sync warn">● Guardado en el teléfono · ${plural(pend,'envío pendiente','envíos pendientes')}${on?'':' (sin conexión)'}</span>`;
-  return `<span class="sync">● Todo guardado en el teléfono${h?' · '+h:''}${on?'':' · sin conexión'}</span>`;
+  const nb = nubeEstadoCorto(); return `<span class="sync">● Todo guardado en el teléfono${h?' · '+h:''}${on?'':' · sin conexión'}${nb?' · ☁️ '+esc(nb.replace(/^En la nube /,'')):''}</span>`;
 }
 function deltaTxt(hoyV, antV, etq){
   if (!antV) return `<span class="kd neu">Sin ventas el ${etq} a esta hora</span>`;

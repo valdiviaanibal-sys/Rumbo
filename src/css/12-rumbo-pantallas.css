@@ -119,3 +119,17 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .cat-sec .cs-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cat-sec details[open] .cs-r{display:none}
 .cat-sec .cs-r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- 2.131: respaldo en la nube --- */
+.nube .nb-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.nube .nb-h h2{margin:0 0 2px}
+.nb-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface-2)}
+.nb-ic.ok{background:var(--accent-soft)}
+.nb-f{display:grid;gap:4px}.nb-f .row .btn{flex:1}
+.nb-st{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface-2);margin-bottom:10px}
+.nb-st.ok{background:var(--accent-soft)}.nb-st.ok b{color:var(--accent)}
+.nb-err{color:#B42318;background:#FEF3F2;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.nb-lista{margin:10px 0;border-top:1px solid var(--line);padding-top:10px}.nb-lista summary{cursor:pointer}
+.nb-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.nb-l li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.nb-l li>div{display:flex;flex-direction:column;min-width:0}
+.nube .lnk{margin-top:6px}

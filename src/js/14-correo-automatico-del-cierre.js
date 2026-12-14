@@ -282,6 +282,7 @@ async function confirmarCierre(){
   if (enCola && correoListo()){ const n = await enviarCorreos(); toast(n ? 'Jornada cerrada. Resumen enviado por correo.' : 'Jornada cerrada. El correo quedó en cola: se enviará cuando haya internet.', 5000); }
   else toast('Jornada cerrada.', 4000);
   cierreSt = {efectivo:'', rendir:true};
+  try { nubeSt.pendiente = !!nubeSes(); nubeSubir('auto'); } catch(_){}
   if (!enMarco) await hacerRespaldo();
   location.hash = '#jornada'; render();
 }

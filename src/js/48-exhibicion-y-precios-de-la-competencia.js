@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.130)', 'inicio', false,
-    AY_LISTA('<b>Catálogo más ordenado</b>: en Catálogo para clientes puedes ocultar los pasos 1, 2 y 3 tocando su título.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.131)', 'inicio', false,
+    AY_LISTA('<b>Respaldo en la nube</b>: en Perfil y respaldo crea tu cuenta con correo y clave; tus datos se respaldan solos y los recuperas en cualquier teléfono.',
+      '<b>Catálogo más ordenado</b>: en Catálogo para clientes puedes ocultar los pasos 1, 2 y 3 tocando su título.',
       '<b>Catálogo en la web</b>: en Catálogo → Compartir, descarga el archivo para la web, súbelo a GitHub y comparte un QR fijo que abre tu catálogo completo.',
       '<b>Pantallas ajustadas</b>: nada se sale de los bordes en teléfonos chicos; selectores, cifras y botones quedan alineados.',
       '<b>Caja en $0 al día siguiente</b>: al cerrar el día elige «Lo rindo hoy» y el efectivo contado queda rendido.',

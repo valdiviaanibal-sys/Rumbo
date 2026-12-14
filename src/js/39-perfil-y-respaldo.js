@@ -63,6 +63,7 @@ function vPerfil(){
       <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Guardar datos de la empresa</button></div>
     </form></section>`:''}
   ${cardCorreo()}
+  ${cardNube()}
   <section class="card"><h2>Respaldo</h2>
     <p class="small muted">Todo se guarda en este teléfono. Haz un respaldo cada cierto tiempo y guárdalo en Drive o en tu correo. Último respaldo: <b>${diasSinRespaldo()===null?'nunca':diasSinRespaldo()===0?'hoy':'hace '+plural(diasSinRespaldo(),'día')}</b>.</p>
     <div class="row">${enMarco?'':'<button class="btn primary" type="button" data-a="respaldo-hacer">Guardar respaldo (Drive, correo, WhatsApp)</button><button class="btn" type="button" data-a="respaldo-bajar">Descargar respaldo</button>'}<button class="btn" type="button" data-a="respaldo-copiar">Copiar respaldo</button><label class="btn" for="respaldo-subir">Restaurar desde archivo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>

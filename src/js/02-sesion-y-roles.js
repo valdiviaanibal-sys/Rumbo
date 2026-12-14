@@ -42,7 +42,7 @@ function vLogin(){
         <button class="btn block" type="submit">Cambiar contraseña y entrar</button>
       </form></section>`:''}
     <p class="xs muted">Si no tienes tu usuario o contraseña, pídeselos al administrador. La sesión dura hasta el final del día.</p>
-    ${DB.ejemplo || !DB.pedidos.length ? `<div class="notice small" style="display:grid;gap:8px"><span><b>¿Vienes de otro teléfono o de la versión anterior?</b> Trae tus usuarios, clientes y ventas con tu archivo de respaldo.</span><label class="btn sm" for="respaldo-subir" style="justify-self:start">Restaurar respaldo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>` : ''}
+    ${DB.ejemplo || !DB.pedidos.length ? `<div class="notice small" style="display:grid;gap:8px"><span><b>¿Vienes de otro teléfono o de la versión anterior?</b> Trae tus usuarios, clientes y ventas con tu archivo de respaldo. <b>¿Respaldas en la nube?</b> Entra con un usuario de ejemplo (admin / 1234) y ve a Más → Perfil y respaldo → Respaldo en la nube → Restaurar.</span><label class="btn sm" for="respaldo-subir" style="justify-self:start">Restaurar respaldo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>` : ''}
   </div></div></div>`;
 }
 function vSetup(){

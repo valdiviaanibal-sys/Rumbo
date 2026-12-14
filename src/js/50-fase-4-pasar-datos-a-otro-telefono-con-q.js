@@ -284,6 +284,11 @@ document.addEventListener('click', async e=>{
     case 'correo-reintentar': { const n = await enviarCorreos(); render(); toast(n ? plural(n,'correo')+' enviado'+(n>1?'s':'')+'.' : 'No se pudo enviar. Revisa la conexión.', 5000); break; }
     case 'copia-restaurar': await restaurarCopia(el.dataset.k); break;
     case 'fp-zip': try { toast('Preparando ZIP…'); const b = await fotosZip(); bajar(b, 'fotos-productos-'+hoy()+'.zip'); toast(plural(Object.keys(FP).length,'foto')+' en el ZIP.'); } catch(e){ toast('No se pudo armar el ZIP. Revisa la conexión e inténtalo otra vez.'); } break;
+    case 'nube-subir': nubeSt.pendiente = true; await nubeSubir('manual'); break;
+    case 'nube-auto': { const s = nubeSes(); if (s){ s.auto = s.auto===false; nubeGuardarSes(s); toast(s.auto?'Respaldo automático activado.':'Respaldo automático en pausa: respalda con «Respaldar ahora».'); render(); } break; }
+    case 'nube-lista': nubeSt.lista = null; nubeSt.error = ''; render(); break;
+    case 'nube-restaurar': await nubeRestaurar(el.dataset.k); break;
+    case 'nube-salir': confirmar('Salir de la cuenta de respaldo', 'Este teléfono deja de respaldar en la nube. Tus respaldos siguen guardados en tu cuenta y puedes volver a entrar cuando quieras.', ()=>{ nubeGuardarSes(null); nubeSt = { ocupado:false, error:'', lista:null, pendiente:false, msg:'' }; render(); }, 'Salir'); break;
     case 'respaldo-hacer': await hacerRespaldo(); if (['perfil','cierre'].includes(vistaActual())) render(); break;
     case 'cierre-copiar': copiar(textoCierre(datosCierre()), el); break;
     case 'cierre-confirmar': await confirmarCierre(); break;
@@ -1102,6 +1107,7 @@ document.addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target;
   if (f.id==='f-guia-url'){ guiaQR($('#guia-url').value); return; }
+  if (f.id==='f-nube'){ nubeForm(f, (e.submitter && e.submitter.dataset.v) || 'entrar'); return; }
   if (f.id==='f-login'){
     const us = norm($('#l-usuario').value), pin = $('#l-pin').value.trim(), err = $('#l-error');
     const bloq = INTENTOS[us]; if (bloq && bloq.hasta && Date.now()<bloq.hasta){ err.textContent = 'Demasiados intentos. Espera '+Math.ceil((bloq.hasta-Date.now())/60000)+' min y vuelve a intentar.'; return; }

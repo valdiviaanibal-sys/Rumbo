@@ -173,6 +173,7 @@ function guardar(){
   if (ok){ ultGuardado = new Date(); if (falloGuardado){ falloGuardado = false; setTimeout(()=>{ try { render(); } catch(_){} }, 0); } }
   else { if (!falloGuardado){ falloGuardado = true; regError('No se pudo guardar: memoria llena', JSON.stringify(DB).length); setTimeout(()=>{ try { render(); } catch(_){} }, 0); } try { copiaAutomatica(); } catch(_){} }
   programarCopia();
+  try { nubeMarcarCambio(); } catch(_){}
 }
 
 // Ofertas: precio oferta por unidad (misma base que el precio: IVA incluido o neto), con fecha de término opcional

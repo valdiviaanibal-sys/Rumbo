@@ -1,5 +1,16 @@
 # Rumbo — registro de cambios
 
+## 2.9 (versión interna 2.131.0 · 14-12-2026)
+- **Respaldo en la nube** (Más → Perfil y respaldo → Respaldo en la nube): cuenta con correo y clave en un proyecto
+  Supabase propio («rumbo», São Paulo, plan gratis). Carpeta privada por cuenta (reglas de acceso verificadas en el
+  servidor: cada cuenta ve solo lo suyo; sin cuenta no se ve nada).
+  - Automático: cada 15 minutos si hubo cambios, al cerrar la jornada y al salir de la app (con internet).
+  - Un respaldo por día (se actualiza durante el día), últimos 30 días. Incluye fotos de productos y de comprobantes.
+  - Restaurar desde la lista (antes se guarda una copia para deshacer). En un teléfono nuevo: entrar con el usuario de
+    ejemplo admin / 1234 y restaurar desde la nube.
+  - En Inicio, «Todo guardado» muestra también hace cuánto fue el último respaldo en la nube.
+- Prueba automática nueva con la nube simulada (16 en total).
+
 ## 2.8 (versión interna 2.130.0 · 13-12-2026)
 - **Catálogo para clientes**: las secciones «1. Para quién», «2. Qué productos» y «3. Compartir» se pueden ocultar
   (botón Ocultar/Mostrar). Ocultas muestran un resumen (cliente y WhatsApp; cantidad de productos y fotos) y quedan

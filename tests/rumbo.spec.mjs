@@ -200,3 +200,32 @@ test('catálogo para clientes: las secciones 1, 2 y 3 se pueden ocultar y quedan
   await expect(page.locator('details[data-k="cat-2"]')).not.toHaveAttribute('open', '');
   await expect(page.locator('details[data-k="cat-2"] .cs-r')).toContainText('producto');
 });
+
+test('nube: crear cuenta respalda solo, y se puede restaurar el respaldo', async ({ page, context }) => {
+  const store = {}; let subidas = 0;
+  await context.route('https://oefyzfggniaqpxyftbyh.supabase.co/**', async r => {
+    const u = new URL(r.request().url()), m = r.request().method(), p = u.pathname;
+    const tok = { access_token: 'at', refresh_token: 'rt', expires_in: 3600, user: { id: 'u1', email: 'v@x.cl' } };
+    if (p === '/auth/v1/signup' || p === '/auth/v1/token') return r.fulfill({ json: tok });
+    if (p === '/storage/v1/object/list/respaldos') return r.fulfill({ json: Object.keys(store).map(k => ({ name: k.split('/')[1], updated_at: new Date().toISOString(), metadata: { size: store[k].length } })) });
+    if (p.startsWith('/storage/v1/object/authenticated/respaldos/')) return r.fulfill({ body: store[p.replace('/storage/v1/object/authenticated/respaldos/', '')], contentType: 'application/json' });
+    if (m === 'POST' && p.startsWith('/storage/v1/object/respaldos/')) { expect(r.request().headers()['authorization']).toBe('Bearer at'); store[p.replace('/storage/v1/object/respaldos/', '')] = r.request().postData(); subidas++; return r.fulfill({ json: { Key: p } }); }
+    if (m === 'DELETE') return r.fulfill({ json: [] });
+    return r.fulfill({ status: 404, json: {} });
+  });
+  await entrar(page, 'admin', '1234');
+  await page.evaluate(() => { location.hash = '#perfil'; });
+  await page.locator('#nb-mail').fill('v@x.cl'); await page.locator('#nb-clave').fill('clave-segura-1');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.locator('.nb-st')).toContainText('Último respaldo', { timeout: 10000 });
+  expect(subidas).toBe(1);
+  const k = Object.keys(store)[0]; expect(k).toMatch(/^u1\/\d{4}-\d{2}-\d{2}\.json$/);
+  const nCli = await page.evaluate(() => RutaApp._test.db().clientes.length);
+  expect(JSON.parse(store[k]).clientes.length).toBe(nCli);
+  // se pierde un cliente y se recupera desde la nube
+  await page.evaluate(() => { const D = RutaApp._test.db(); D.clientes.pop(); RutaApp._test.guardar(); });
+  await page.locator('.nb-lista > summary').click();
+  await page.getByRole('button', { name: 'Restaurar', exact: true }).first().click();
+  await page.locator('#modal').getByRole('button', { name: 'Restaurar' }).click();
+  await expect.poll(() => page.evaluate(() => RutaApp._test.db().clientes.length)).toBe(nCli);
+});
