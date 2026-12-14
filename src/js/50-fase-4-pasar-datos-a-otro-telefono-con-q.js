@@ -1106,7 +1106,7 @@ document.addEventListener('change', e=>{
   if (t.id==='vend-precio'){ DB.vendPrecio = t.checked; guardar(); render(); toast(t.checked?'Los vendedores pueden cambiar precios en el pedido.':'Solo el administrador cambia precios.'); }
   if (t.id==='precios-iva'){ DB.preciosConIva = t.checked; guardar(); render(); toast(t.checked?'Precios con IVA incluido.':'Precios netos: se suma IVA.'); }
   if (t.id==='stock-estricto'){ DB.stockEstricto = t.checked; guardar(); render(); toast(t.checked?'Venta bloqueada sin stock físico.':'Venta sin control de stock.'); }
-  if (t.id==='ck-obligatorio'){ DB.ckObligatorio = t.checked; guardar(); render(); toast(t.checked?'Check List obligatorio: ahora bloquea la ruta.':'Modo pruebas: el Check List ya no bloquea.'); }
+  if (t.id==='ck-obligatorio'){ DB.ckObligatorio = t.checked; guardar(); render(); toast(t.checked?'Check List obligatorio: sin el de la semana no se abre la ruta.':'Check List apagado: ya no bloquea la ruta.'); }
   if (t.id==='imp-proto'){ DB.impresora.protocolo = t.value; guardar(); }
   if (t.id==='imp-ancho'){ DB.impresora.ancho = Number(t.value); guardar(); }
   if (t.id==='imp-acuse'){ DB.impresora.acuse = t.checked; guardar(); }

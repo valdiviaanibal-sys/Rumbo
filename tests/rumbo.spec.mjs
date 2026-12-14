@@ -14,6 +14,12 @@ async function entrar(page, u = 'C89', p = 'C89') {
 }
 function sinErrores(page) { const e = []; page.on('pageerror', x => e.push(String(x))); return e; }
 
+
+/* Check List Flota de la semana hecho (obligatorio desde 2.138 para abrir la ruta) */
+async function checklistHecho(page){
+  await page.evaluate(() => { const D = RutaApp._test.db(); D.ck.historial.push({ id:'ck-prueba', vendedorId:D.actual, fecha:new Date().toISOString(), respuestas:{} }); RutaApp._test.guardar(); });
+}
+
 test('abre e inicia sesión como vendedor', async ({ page }) => {
   const e = sinErrores(page);
   await entrar(page);
@@ -35,6 +41,7 @@ test('las pantallas principales abren sin errores', async ({ page }) => {
 test('arma un pedido y muestra el total', async ({ page }) => {
   const e = sinErrores(page);
   await entrar(page);
+  await checklistHecho(page);
   await page.evaluate(() => { location.hash = '#jornada'; });
   await page.getByText('Abrir jornada').last().click();
   for (const n of ['Abrir', 'Confirmar', 'Aceptar', 'Sí']) { const b = page.getByRole('button', { name: n, exact: true }); if (await b.count()) await b.first().click(); }
@@ -131,6 +138,7 @@ test('administrador: «Efectividad y corte por ruta» se puede ocultar y queda o
 test('cierre: al rendir el efectivo, la caja queda en $0 para el día siguiente', async ({ page, context }) => {
   await context.grantPermissions([], {});
   await entrar(page);
+  await checklistHecho(page);
   await page.evaluate(() => { location.hash = '#jornada'; });
   await page.getByText('Abrir jornada').last().click();
   for (const n of ['Abrir', 'Confirmar', 'Aceptar', 'Sí']) { const b = page.getByRole('button', { name: n, exact: true }); if (await b.count()) await b.first().click(); }
@@ -265,4 +273,18 @@ test('catálogo web: publicar con un toque en GitHub y aviso cuando cambia el st
   await expect(page.getByText('Tu catálogo web está desactualizado')).toBeVisible();
   await page.evaluate(() => { location.hash = '#catalogo'; });
   await expect(page.locator('.cw-av')).toContainText('se agotó');
+});
+
+test('check list: sin el de la semana la ruta queda bloqueada; al hacerlo se puede abrir', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { location.hash = '#jornada'; });
+  await expect(page.getByText('Ruta bloqueada').first()).toBeVisible();
+  await page.evaluate(() => { location.hash = '#pedido'; });
+  await expect(page.getByText('Ruta bloqueada').first()).toBeVisible();
+  expect(await page.evaluate(() => (RutaApp._test.db().jornadas || []).filter(j => !j.fin).length)).toBe(0);
+  await checklistHecho(page);
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#jornada'; });
+  await expect(page.getByText('Ruta bloqueada')).toHaveCount(0);
+  await page.getByText('Abrir jornada').last().click();
+  await expect(page.getByText('Ruta bloqueada')).toHaveCount(0);
 });

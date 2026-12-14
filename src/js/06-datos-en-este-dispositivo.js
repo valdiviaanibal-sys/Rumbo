@@ -264,8 +264,9 @@ const visitasHoy = () => DB.visitas[hoy()] || (DB.visitas[hoy()] = {});
 const jornadaAbierta = () => DB.jornadas.find(j=>!j.fin && j.vendedorId===DB.actual);
 function clientesDelDia(dia, ruta){ return DB.clientes.filter(c=>(!ruta || c.ruta===ruta) && c.dias.includes(dia)); }
 function inicioSemana(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return d; }
-// Mientras la app está en pruebas el Check List no bloquea nada. El administrador lo activa en Perfil cuando salga a producción.
-const ckObligatorio = () => DB.ckObligatorio===true;
+// 2.138: el Check List Flota es obligatorio por defecto: si no se hizo el de la semana (corresponde el lunes), no se puede
+// abrir la ruta ni tomar pedidos hasta hacerlo. Solo un administrador puede apagarlo (Perfil), y queda registrado como apagado.
+const ckObligatorio = () => DB.ckObligatorio!==false;
 const ckBloquea = () => ckObligatorio() && !!yo()?.ruta && !checklistSemana();
 function checklistSemana(){ const ini = inicioSemana(); return DB.ck.historial.find(h=>h.vendedorId===DB.actual && new Date(h.fecha)>=ini); }
 function abastHoy(){ return DB.abast.filter(a=>a.vendedorId===DB.actual && a.estado!=='borrador' && fechaLocal(a.envio)===hoy()); }

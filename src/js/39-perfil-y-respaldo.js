@@ -23,8 +23,8 @@ function vPerfil(){
     <p class="small muted">${stockEstricto()?'Solo se puede vender lo que está físicamente en el camión. Lo que está en tránsito queda bloqueado hasta confirmar la recepción.':'Se puede vender aunque no haya stock físico (el stock puede quedar en negativo).'}</p>
     <label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="stock-estricto" ${stockEstricto()?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"><span>Bloquear la venta sin stock físico disponible</span></label>
   </section>`:''}
-  ${esAdmin()?`<section class="card"><div class="row between"><h2>Check List Flota obligatorio</h2><span class="pill ${ckObligatorio()?'ok':'neutral'}">${ckObligatorio()?'Activo':'Modo pruebas'}</span></div>
-    <p class="small muted">${ckObligatorio()?'Sin el Check List de la semana no se puede abrir la jornada ni tomar pedidos.':'El Check List se puede hacer y enviar, pero no bloquea la ruta. Actívalo cuando la app salga a producción.'}</p>
+  ${esAdmin()?`<section class="card"><div class="row between"><h2>Check List Flota obligatorio</h2><span class="pill ${ckObligatorio()?'ok':'neutral'}">${ckObligatorio()?'Activo':'Apagado'}</span></div>
+    <p class="small muted">${ckObligatorio()?'Sin el Check List de la semana no se puede abrir la jornada ni tomar pedidos.':'Apagado: el Check List se puede hacer y enviar, pero no bloquea la ruta. Vuelve a activarlo para que los lunes sea obligatorio.'}</p>
     <label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="ck-obligatorio" ${ckObligatorio()?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"><span>Bloquear la ruta si falta el Check List de la semana</span></label>
   </section>`:''}
   ${esAdmin()?(()=>{ const me = sesionUser();

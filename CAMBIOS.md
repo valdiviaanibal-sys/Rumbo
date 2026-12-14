@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.16 (versión interna 2.138.0 · 14-12-2026)
+- **Check List Flota obligatorio por defecto.** Si no se hizo el de la semana (corresponde el lunes), la ruta queda
+  bloqueada: no se puede abrir la jornada ni tomar pedidos hasta hacerlo (aviso al entrar, en Inicio, Jornada y Pedido).
+  Antes venía en «modo pruebas» (apagado) y había que activarlo en Perfil. Ahora solo un administrador puede apagarlo.
+- Prueba automática nueva del bloqueo (18 en total).
+
 ## 2.15 (versión interna 2.137.0 · 14-12-2026)
 - **Catálogo web al día.** Al preparar o publicar el catálogo web, Rumbo guarda cómo quedó cada producto (con stock,
   sin stock, en tránsito, precio). Si después ingresa stock, algo se agota o cambia un precio, avisa:
