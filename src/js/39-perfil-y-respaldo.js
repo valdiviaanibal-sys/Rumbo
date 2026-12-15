@@ -92,19 +92,31 @@ function solDeVenc(x, fechaAntes){
   return (DB.solOfertas||[]).filter(s=>(s.estado==='pendiente'||s.estado==='aprobada') && (s.vencId ? s.vencId===x.id : (s.sku===x.sku && s.vid===(x.vid||DB.actual) && s.vence===fechaAntes)));
 }
 function solActualizarPorVenc(x, antes){
-  const L = solDeVenc(x, antes.fecha); let n = 0;
+  return solSincronizar(x, antes && antes.fecha, antes && antes.cant);
+}
+/* 2.143: la solicitud sigue al lote. Las unidades pedidas nunca superan lo que queda del lote (las ventas descuentan
+   el lote automáticamente, FEFO). Si el lote se vendió completo, la solicitud queda «Lote vendido». */
+function solSincronizar(x, fechaAntes, cantAntes){
+  const L = solDeVenc(x, fechaAntes || x.fecha); let n = 0;
   L.forEach(s=>{
-    const cambioF = s.vence!==x.fecha, ud0 = s.uds||0;
-    let uds = ud0; if (x.cant>0 && (ud0===antes.cant || ud0>x.cant || !ud0)) uds = x.cant;
-    if (!cambioF && uds===ud0){ s.vencId = x.id; return; }
+    const resto = Math.max(0, x.cant||0), ud0 = s.uds||0, cambioF = s.vence!==x.fecha;
+    let uds = ud0;
+    if (ud0 > resto) uds = resto;                                   // se vendió parte del lote
+    else if (cantAntes!==undefined && resto>0 && (!ud0 || ud0===cantAntes)) uds = resto;   // editado a mano: sigue al lote
+    s.vencId = x.id;
+    if (!cambioF && uds===ud0) return;
     if (cambioF && !s.venceAntes) s.venceAntes = s.vence;
     if (uds!==ud0 && s.udsAntes==null) s.udsAntes = ud0;
-    s.vence = x.fecha; s.uds = uds; s.vencId = x.id; s.actualizada = new Date().toISOString();
-    if (s.envio && (s.envio.wa||s.envio.pdf||s.envio.correo)){ s.envioPrev = s.envio; s.envio = {}; s.reenviar = true; }
+    s.vence = x.fecha; s.uds = uds; s.actualizada = new Date().toISOString();
+    if (uds===0) s.loteVendido = true; else delete s.loteVendido;
+    if (s.envio && (s.envio.wa||s.envio.pdf||s.envio.correo) && uds>0){ s.envioPrev = s.envio; s.envio = {}; s.reenviar = true; }
+    if (uds===0) delete s.reenviar;
     n++;
   });
   return n;
 }
+/* Revisa todas las solicitudes contra sus lotes (al abrir la app y después de cada venta) */
+function solSincronizarTodo(){ let n = 0; (DB.venc||[]).forEach(x=>{ n += solSincronizar(x); }); return n; }
 function solReenviar(vencId){ return (DB.solOfertas||[]).some(s=>s.vencId===vencId && s.reenviar); }
 function textoSolOferta(s){
   const u = vend(s.vid) || s.solicita || {}, p = prod(s.sku), d = vencDias(s.vence);
@@ -306,8 +318,8 @@ function cardSolOfertas(){
     const urg = d<0 ? 'Vencido hace '+plural(-d,'día') : d===0 ? 'Vence hoy' : 'Vence en '+plural(d,'día');
     return `<li class="vx" style="--c:${e}">
       <div class="vx-top">${fotoHtml(s.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
-        <div class="vx-tit"><b>${esc(s.desc)}</b><div class="vx-chips"><span class="vx-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span>${s.actualizada?`<span class="vx-est" style="--c:#B45309">${s.reenviar?'Actualizada · reenviar':'Actualizada'}</span>`:''}${s.estado==='pendiente'||s.estado==='aprobada'?`<span class="vx-urg ${d<=7?'alto':''}">⏱ ${urg}</span>`:''}</div></div></div>
-      <div class="vx-datos"><div><span>Unidades</span><b>${s.uds?s.uds.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(s.vence))}</b></div><div><span>Valor lista</span><b>${val?clp(val):'—'}</b></div></div>
+        <div class="vx-tit"><b>${esc(s.desc)}</b><div class="vx-chips"><span class="vx-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span>${s.loteVendido?`<span class="vx-est" style="--c:#475467">Lote vendido · ya no se necesita</span>`:s.actualizada?`<span class="vx-est" style="--c:#B45309">${s.reenviar?'Actualizada · reenviar':'Actualizada'}</span>`:''}${s.estado==='pendiente'||s.estado==='aprobada'?`<span class="vx-urg ${d<=7?'alto':''}">⏱ ${urg}</span>`:''}</div></div></div>
+      <div class="vx-datos"><div><span>Unidades</span><b>${s.uds?s.uds.toLocaleString('es-CL'):(s.loteVendido?'0':'—')}</b>${s.udsAntes!=null&&s.udsAntes!==s.uds?`<small class="so-antes">antes ${s.udsAntes.toLocaleString('es-CL')}</small>`:''}</div><div><span>Vence</span><b>${esc(fechaDMA(s.vence))}</b></div><div><span>Valor lista</span><b>${val?clp(val):'—'}</b></div></div>
       <div class="vx-precios"><div><span>Lista</span><b>${clp(s.precio)}</b></div>${s.sugerido?`<i aria-hidden="true">→</i><div><span>Sugerido</span><b>${clp(s.sugerido)}</b>${s.precio&&s.estado!=='aprobada'?`<em>−${Math.round((1-s.sugerido/s.precio)*100)}%</em>`:''}</div>`:''}${s.estado==='aprobada'?`<i aria-hidden="true">→</i><div class="ok"><span>Oferta</span><b>${clp(s.ofertaPrecio)}</b>${dcto>0?`<em>−${dcto}%</em>`:''}</div>`:''}</div>
       ${s.estado==='aprobada'?`<p class="vx-nota ok">✓ Válida hasta el ${esc(fechaDMA(s.hasta))}${s.respNota?' · '+esc(s.respNota):''}</p>`:s.estado==='rechazada'&&s.respNota?`<p class="vx-nota">${esc(s.respNota)}</p>`:''}${s.nota?`<p class="vx-nota">📝 ${esc(s.nota)}</p>`:''}
       <div class="vx-pie"><span>${esc(s.nro)}</span><span>${esc(u.nombre||'—')} · Ruta ${esc(u.ruta||'—')}</span><span>${esc(fechaDMA(fechaLocal(s.fecha)))}</span></div>

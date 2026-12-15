@@ -212,3 +212,4 @@ html,body{overflow-x:clip}
 .te-it .btn{flex:0 1 auto;white-space:nowrap}
 .vx-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px;border-top:1px dashed var(--line);padding-top:10px}
 .vx-edit .row .btn{flex:1}
+.so-antes{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-decoration:line-through}

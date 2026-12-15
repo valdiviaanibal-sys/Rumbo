@@ -3,6 +3,7 @@ let vencOfAbierta = null;
 function vencConsumir(sku, uds, pid){
   let r = uds; const L = vencMios().filter(x=>x.sku===sku && (x.cant||0)>0);
   for (const x of L){ if (r<=0) break; const q = Math.min(x.cant, r); x.cant -= q; x.vendidas = (x.vendidas||0) + q; r -= q; if (x.cant<=0){ x.cant = 0; x.agotado = new Date().toISOString(); x.agotadoPed = pid; } }
+  try { solSincronizarTodo(); } catch(_){}
 }
 function ritmoSku(sku, dias=30){
   const desde = Date.now()-dias*DIA_MS; let u = 0;

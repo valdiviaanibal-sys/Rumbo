@@ -1,5 +1,14 @@
 # Rumbo — registro de cambios
 
+## 2.21 (versión interna 2.143.0 · 15-12-2026)
+- **La solicitud de oferta sigue al lote automáticamente.** Las ventas descuentan el lote (FEFO) y ahora también
+  bajan las unidades de su solicitud: nunca pide oferta por más unidades de las que quedan. Antes solo se actualizaba
+  al tocar «Editar» (caso real: lote en 5 un y solicitud en 20).
+  - La solicitud muestra «antes 20» tachado y queda «Actualizada · reenviar» si ya se había enviado.
+  - Si se vende todo el lote: «Lote vendido · ya no se necesita» (no pide reenviar).
+  - Al abrir la app se corrigen las solicitudes que ya estaban desfasadas.
+- 2 pruebas automáticas nuevas (22 en total).
+
 ## 2.20 (versión interna 2.142.0 · 15-12-2026)
 - **Editar un vencimiento actualiza su solicitud de oferta.** Cada solicitud queda ligada a su vencimiento. Al
   cambiar fecha o unidades, las solicitudes pendientes o aprobadas de ese lote toman la fecha y unidades nuevas.

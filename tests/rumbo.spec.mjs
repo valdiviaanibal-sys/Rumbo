@@ -335,3 +335,33 @@ test('vencimientos: al editar, sus solicitudes de oferta se actualizan y quedan 
   await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => d.open = true));
   await expect(page.getByText('Actualizada · reenviar').first()).toBeVisible();
 });
+
+test('vencimientos: al vender parte del lote, la solicitud de oferta baja sola (sin editar)', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(), p = D.productos.find(x => x.precio > 0);
+    (D.venc ||= []).push({ id:'vl', vid:D.actual, sku:p.sku, fecha:'2027-01-20', cant:20, creado:new Date().toISOString() });
+    (D.solOfertas ||= []).push({ id:'sl', nro:'SO-C89-0009', fecha:new Date().toISOString(), vid:D.actual, sku:p.sku, desc:p.desc, uds:20, vence:'2027-01-20', precio:p.precio, sugerido:0, nota:'', estado:'pendiente', envio:{ wa:new Date().toISOString(), correo:new Date().toISOString() } });
+    RutaApp._test.guardar(); });
+  // vende 15 del lote (como lo hace el pedido: FEFO) → quedan 5 en el lote y 5 en la solicitud
+  await page.evaluate(() => { const D = RutaApp._test.db(); RutaApp._test.vencConsumir(D.venc.find(x => x.id === 'vl').sku, 15, 'pz'); RutaApp._test.guardar(); });
+  let s = await page.evaluate(() => RutaApp._test.db().solOfertas.find(x => x.id === 'sl'));
+  expect([s.uds, s.udsAntes, s.reenviar, s.vencId]).toEqual([5, 20, true, 'vl']);
+  // vende el resto → lote vendido
+  await page.evaluate(() => { const D = RutaApp._test.db(); RutaApp._test.vencConsumir(D.venc.find(x => x.id === 'vl').sku, 5, 'pz2'); RutaApp._test.guardar(); });
+  s = await page.evaluate(() => RutaApp._test.db().solOfertas.find(x => x.id === 'sl'));
+  expect([s.uds, s.loteVendido]).toEqual([0, true]);
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#stock'; });
+  await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => d.open = true));
+  await expect(page.getByText('Lote vendido · ya no se necesita').first()).toBeVisible();
+});
+
+test('vencimientos: al abrir la app se corrigen solicitudes que quedaron con más unidades que el lote', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(), p = D.productos.find(x => x.precio > 0);
+    (D.venc ||= []).push({ id:'vb', vid:D.actual, sku:p.sku, fecha:'2026-12-15', cant:5, vendidas:15, creado:new Date().toISOString() });
+    (D.solOfertas ||= []).push({ id:'sb', nro:'SO-C89-0005', fecha:new Date().toISOString(), vid:D.actual, sku:p.sku, desc:p.desc, uds:20, vence:'2026-12-15', precio:p.precio, sugerido:0, nota:'', estado:'pendiente' });
+    RutaApp._test.guardar(); });
+  await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  const s = await page.evaluate(() => RutaApp._test.db().solOfertas.find(x => x.id === 'sb'));
+  expect([s.uds, s.udsAntes]).toEqual([5, 20]);
+});
