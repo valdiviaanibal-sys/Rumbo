@@ -202,3 +202,13 @@ html,body{overflow-x:clip}
 .tr-acc{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px}
 .tr-acc .btn{width:100%;justify-content:center;text-align:center}
 .tr-acc .btn.ghost{border:1px solid var(--line);background:var(--surface)}
+
+/* --- 2.141: En tránsito para entrega plegable y vencimientos editables --- */
+.tr-ent summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.tr-ent .te-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tr-ent .te-n{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:#FFF4E5;color:#7A4100;font-weight:800}
+.te-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.te-it>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 11em}
+.te-it .btn{flex:0 1 auto;white-space:nowrap}
+.vx-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.vx-edit .row .btn{flex:1}

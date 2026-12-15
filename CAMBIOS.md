@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.19 (versión interna 2.141.0 · 15-12-2026)
+- **Mi stock · En tránsito para entrega**: se puede plegar (botón −/+). Plegado muestra cuántos pedidos hay por
+  recibir. Queda como lo dejaste la próxima vez. Pedidos con el botón «Confirmar recepción» más compacto.
+- **Vencimientos editables**: botón «Editar» en cada producto para cambiar fecha, unidades y nota (antes solo se
+  podía agregar o quitar). «Quitar» ahora pide confirmación.
+- Prueba automática nueva (19 en total).
+
 ## 2.18 (versión interna 2.140.0 · 15-12-2026)
 - **Traspasos**: Neto / IVA / Total ya no se salen de su caja; con letra grande van uno bajo otro y el Total ocupa
   todo el ancho. Los botones (WhatsApp, Compartir PDF, Descargar PDF) quedan del mismo estilo y alineados.

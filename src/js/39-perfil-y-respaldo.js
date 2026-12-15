@@ -312,7 +312,7 @@ function cardSolOfertas(){
     </div></details>`;
 }
 /* 2.92: vencimientos plegables, con semáforo, filtros y valor en riesgo */
-let vencF = 'todos', vencAdd = false;
+let vencF = 'todos', vencAdd = false, vencEd = null;
 const vencGrupo = d => d<0 ? 'venc' : d<=VENC_URGENTE ? 'urg' : d<=VENC_AVISO ? 'pronto' : 'ok';
 const VENC_G = {venc:['Vencidos','#D92D20'], urg:['≤ '+VENC_URGENTE+' días','#EA580C'], pronto:['≤ '+VENC_AVISO+' días','#2563EB'], ok:['Más adelante','#64748B']};
 function cardVenc(){
@@ -332,7 +332,12 @@ function cardVenc(){
         <div class="vx-tit"><b>${esc(p?.desc||x.sku)}</b><div class="vx-chips"><span class="vx-urg ${g==='venc'||g==='urg'?'alto':''}">⏱ ${txtVence(x.fecha)}</span>${(DB.solOfertas||[]).some(o=>o.sku===x.sku&&o.estado==='pendiente')?'<span class="vx-est" style="--c:#EA580C">Oferta pedida</span>':''}</div></div></div>
       <div class="vx-datos"><div><span>Unidades</span><b>${x.cant?x.cant.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(x.fecha))}</b></div><div><span>En riesgo</span><b>${val?clp(val):'—'}</b></div></div>
       ${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}${vencProyHtml(x, d)}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}${x.vendidas?`<span>Vendidas del lote: ${x.vendidas.toLocaleString('es-CL')} un</span>`:''}</div>
-      <div class="vx-acc dos"><button class="vx-b ${g==='ok'?'':'pri'} ancho" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>
+      ${vencEd===x.id?`<form class="vx-edit" data-id="${esc(x.id)}" id="f-venc-ed" autocomplete="off">
+        <div class="field"><label for="ve-fecha">Fecha de vencimiento</label><input class="input" id="ve-fecha" type="date" value="${esc(x.fecha)}" required></div>
+        <div class="field"><label for="ve-cant">Unidades</label><input class="input num" id="ve-cant" inputmode="numeric" value="${x.cant||''}" placeholder="Ej: 24"></div>
+        <div class="field" style="grid-column:1/-1"><label for="ve-nota">Nota (opcional)</label><input class="input" id="ve-nota" value="${esc(x.nota||'')}" maxlength="120" placeholder="Ej: lote del pallet 3"></div>
+        <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Guardar cambios</button><button class="btn" type="button" data-a="venc-ed-x">Cancelar</button></div></form>`
+      :`<div class="vx-acc tres"><button class="vx-b ${g==='ok'?'':'pri'}" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b" type="button" data-a="venc-ed" data-id="${esc(x.id)}"><i aria-hidden="true">✏️</i>Editar</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>`}
       ${solSt.vencId===x.id?`<div class="vx-form">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
     ${vencAdd||!L.length?`<div class="vc-add">
     <form id="f-venc" class="grid2" autocomplete="off" style="margin-top:8px">
@@ -361,8 +366,10 @@ function vStock(){
     <div class="kpi main"><span class="kpi-h">Disponible para vender</span><b>${totF.toLocaleString('es-CL')} un</b><span>Stock físico en el camión</span></div>
     <div class="kpi"><span class="kpi-h">En tránsito para entrega</span><b class="${totT?'tr':''}">${totT.toLocaleString('es-CL')} un</b><span>${enCam.length?plural(enCam.length,'pedido')+' por confirmar':'Nada en camino'}</span></div>
   </section>
-  ${enCam.length?`<section class="card"><h2>En tránsito para entrega</h2><p class="small muted">Todavía no se pueden vender. Al recibirlos, confirma la recepción.</p>
-    ${enCam.map(a=>`<div class="total-line"><span>Pedido del ${fechaCorta(a.envio)} · ${hora(a.envio)}<br><span class="xs muted">${plural(a.lineas.length,'producto')} · ${resumenAb(a.lineas)}</span></span><button class="btn sm primary" type="button" data-a="stk-recibir" data-id="${esc(a.id)}">Confirmar recepción</button></div>`).join('')}</section>`:''}
+  ${enCam.length?(()=>{ const ab = (()=>{ try { return localStorage.getItem(KEY+'_pl_transito')!=='0'; } catch(_){ return true; } })();
+    return `<details class="card pleg-f tr-ent" data-pl="transito"${ab?' open':''}><summary><span class="te-t"><b>🚚 En tránsito para entrega</b><span class="xs muted">${plural(enCam.length,'pedido')} por recibir · todavía no se pueden vender</span></span><span class="te-n" aria-hidden="true">${enCam.length}</span></summary>
+    <p class="small muted" style="margin:0 0 6px">Al recibirlos, confirma la recepción y pasan a tu stock para vender.</p>
+    ${enCam.map(a=>`<div class="te-it"><div><b>Pedido del ${fechaCorta(a.envio)} · ${hora(a.envio)}</b><span class="xs muted">${plural(a.lineas.length,'producto')} · ${resumenAb(a.lineas)}</span></div><button class="btn sm primary" type="button" data-a="stk-recibir" data-id="${esc(a.id)}">Confirmar recepción</button></div>`).join('')}</details>`; })():''}
   ${cardVenc()}
   ${cardSolOfertas()}
   ${esAdmin()?vImportar('stock'):''}

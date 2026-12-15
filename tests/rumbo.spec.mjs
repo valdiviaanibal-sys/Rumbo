@@ -288,3 +288,26 @@ test('check list: sin el de la semana la ruta queda bloqueada; al hacerlo se pue
   await page.getByText('Abrir jornada').last().click();
   await expect(page.getByText('Ruta bloqueada')).toHaveCount(0);
 });
+
+test('mi stock: «En tránsito para entrega» se puede plegar y los vencimientos se pueden editar', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(), p = D.productos.find(x => x.precio > 0);
+    D.abast.push({ id:'abx', fecha:new Date().toISOString(), envio:new Date().toISOString(), vendedorId:D.actual, estado:'enviado', lineas:[{ sku:p.sku, cant:4, modo:'display' }], recibido:{} });
+    (D.venc ||= []).push({ id:'vx1', vid:D.actual, sku:p.sku, fecha:'2027-01-20', cant:12, creado:new Date().toISOString() });
+    RutaApp._test.guardar(); location.hash = '#stock'; });
+  const tr = page.locator('details[data-pl="transito"]');
+  await expect(tr).toHaveAttribute('open', '');
+  await expect(tr).toContainText('Confirmar recepción');
+  await tr.locator(':scope > summary').click();
+  await expect(tr).not.toHaveAttribute('open', '');
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#stock'; });
+  await expect(page.locator('details[data-pl="transito"]')).not.toHaveAttribute('open', '');
+  // editar vencimiento
+  const vc = page.locator('details#venc'); if (!(await vc.getAttribute('open') !== null)) await vc.locator(':scope > summary').click();
+  await page.locator('[data-a="venc-ed"][data-id="vx1"]').click();
+  await page.locator('#ve-fecha').fill('2027-02-10'); await page.locator('#ve-cant').fill('30'); await page.locator('#ve-nota').fill('pallet 3');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  const v = await page.evaluate(() => RutaApp._test.db().venc.find(x => x.id === 'vx1'));
+  expect(v.fecha).toBe('2027-02-10'); expect(v.cant).toBe(30); expect(v.nota).toBe('pallet 3');
+  await expect(page.locator('details#venc')).toContainText('pallet 3');
+});
