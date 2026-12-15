@@ -394,3 +394,16 @@ test('vencimientos: con fecha de elaboración calcula la vida útil y avisa solo
   await page.evaluate(() => { location.hash = '#inicio'; });
   await expect(page.getByText('necesita oferta: le queda poca vida útil')).toHaveCount(0);
 });
+
+test('productos y precios: cualquier producto puede registrar vencimiento y elaboración', async ({ page }) => {
+  await entrar(page, 'admin', '1234');
+  const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  await page.evaluate(() => { location.hash = '#productos'; });
+  const sku = await page.locator('[data-a="prod-venc"]').nth(5).getAttribute('data-sku');
+  await page.locator(`[data-a="prod-venc"][data-sku="${sku}"]`).click();
+  await page.locator('#pv-elab').fill(f(-30)); await page.locator('#pv-fecha').fill(f(60)); await page.locator('#pv-cant').fill('18');
+  await page.getByRole('button', { name: 'Guardar vencimiento' }).click();
+  const x = await page.evaluate(s => RutaApp._test.db().venc.filter(v => v.sku === s).slice(-1)[0], sku);
+  expect([x.elab, x.fecha, x.cant]).toEqual([f(-30), f(60), 18]);
+  await expect(page.locator(`tr:has([data-sku="${sku}"]) .pv-tag`).first()).toContainText('vence');
+});

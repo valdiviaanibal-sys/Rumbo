@@ -295,6 +295,7 @@ document.addEventListener('click', async e=>{
     case 'venc-quitar': { const x = (DB.venc||[]).find(v=>v.id===id); confirmar('Quitar vencimiento', (x?((prod(x.sku)||{}).desc||x.sku)+' · vence '+fechaDMA(x.fecha)+'. ':'')+'Se deja de avisar por este lote.', ()=>{ DB.venc = (DB.venc||[]).filter(v=>v.id!==id); vencEd = null; guardar(); render(); toast('Vencimiento quitado.'); }, 'Quitar'); break; }
     case 'venc-ed': vencEd = id; render(); setTimeout(()=>{ const f = $('#f-venc-ed'); if (f){ f.scrollIntoView({block:'center'}); $('#ve-fecha')?.focus(); } }, 50); break;
     case 'venc-ed-x': vencEd = null; render(); break;
+    case 'prod-venc': { const sku = el.dataset.sku; prodVenc = prodVenc===sku ? null : sku; render(); if (prodVenc) setTimeout(()=>{ const f = $('#f-venc-prod'); if (f){ f.scrollIntoView({block:'center'}); $('#pv-fecha')?.focus(); } }, 50); break; }
     case 'correo-codigo': { const c = (DB.correoCierre ||= {}); if (!c.clave){ c.clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,'0')).join(''); guardar(); } copiar(codigoScript(c.clave), el); break; }
     case 'correo-prueba': { const c = correoCfg(); (DB.colaCorreo ||= []).push({id:uid(), asunto:'Prueba de Rumbo', cuerpo:'Si recibiste este correo, el envío automático del cierre del día está funcionando. Debe venir un PDF adjunto; si no lo trae, actualiza el código del script (paso 2).\n\nRumbo '+VERSION, para:c.para, creado:new Date().toISOString(), pdf:pdfBase64(pdfTexto('PRUEBA DE RESPALDO\nRumbo '+VERSION+'\nSi puedes leer este PDF, el adjunto funciona.','Prueba')), nombre:'prueba_respaldo.pdf'}); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Correo de prueba enviado a '+c.para+'. Revisa tu bandeja (y Spam).' : 'Sin internet: el correo de prueba quedó en cola.', 6000); break; }
     case 'correo-respaldo': { const c = correoCfg(); if (!correoListo()){ toast('Primero activa el correo.'); break; } const D = datosCierre(), u = D.u||{}; (DB.colaCorreo ||= []).push(Object.assign({id:uid(), asunto:'Respaldo del día · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+clp(D.total), cuerpo:textoCorreoCierre(D, null), para:c.para, creado:new Date().toISOString()}, adjuntoRespaldo(D))); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Respaldo PDF enviado a '+c.para+'.' : 'Sin internet: el respaldo quedó en cola.', 5000); break; }
@@ -1278,6 +1279,14 @@ document.addEventListener('submit', async e=>{
     const u = yo(), n = (DB.solOfertas||[]).filter(s=>s.vid===DB.actual).length+1;
     (DB.solOfertas ||= []).push({id:uid(), nro:'SO-'+(u.ruta||'X')+'-'+String(n).padStart(4,'0'), fecha:new Date().toISOString(), vid:DB.actual, vencId:x.id, sku:p.sku, desc:p.desc, uds, vence:x.fecha, ...(x.elab?{elab:x.elab}:{}), precio:p.precio, sugerido:sug, nota:($('#so-nota').value||'').trim(), estado:'pendiente'});
     solSt.vencId = null; guardar(); render(); toast('Solicitud creada. Toca «Enviar por WhatsApp» para mandarla al administrador.', 5000); return; }
+  if (f.id==='f-venc-prod'){
+    const p = prod(f.dataset.sku); if (!p) return;
+    const fecha = $('#pv-fecha').value, elab = $('#pv-elab').value || '', cant = parseInt(String($('#pv-cant').value).replace(/\D/g,''),10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){ toast('Falta la fecha de vencimiento.'); $('#pv-fecha').focus(); return; }
+    if (elab && (elab>=fecha || elab>hoy())){ toast(elab>hoy()?'La fecha de elaboración no puede ser futura.':'La elaboración debe ser anterior al vencimiento.'); $('#pv-elab').focus(); return; }
+    (DB.venc ||= []).push({id:uid(), vid:DB.actual, sku:p.sku, ...(elab?{elab}:{}), fecha, cant: cant>0 ? cant : 0, creado:new Date().toISOString()});
+    prodVenc = null; guardar(); render(); toast(p.desc+': '+txtVence(fecha)+(vencPideOferta((DB.venc||[]).slice(-1)[0])?' · conviene pedir oferta (Mi stock).':'.'), 5000); return;
+  }
   if (f.id==='f-venc-ed'){
     const x = (DB.venc||[]).find(v=>v.id===f.dataset.id); if (!x){ vencEd = null; render(); return; }
     const fecha = $('#ve-fecha').value, cant = parseInt(String($('#ve-cant').value).replace(/\D/g,''),10), nota = $('#ve-nota').value.trim();

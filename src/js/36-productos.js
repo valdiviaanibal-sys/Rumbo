@@ -1,6 +1,6 @@
 /* ================= Productos ================= */
 let qProd = '', catProd = '', famProd = '', stkCat = '', stkFam = '';
-let prodEdit = null, soloOfertas = false, prodNuevo = false;
+let prodEdit = null, soloOfertas = false, prodNuevo = false, prodVenc = null;
 function listaCatalogo(){ const q = norm(qProd); return DB.productos.filter(p=>(!q||norm(textoBusq(p)).includes(q)) && (!soloOfertas || ofertaActiva(p)) && (!catProd || okCat(p,catProd)) && (!famProd || famDe(p)===famProd)); }
 function vProductos(){
   const lista = listaCatalogo();
@@ -48,14 +48,29 @@ function filasCatalogo(lista){
     const ft = verFotos();
     const tagOf = of?`<span class="tag oferta"${p.ofertaAuto?` title="Bajó de precio el ${esc(fechaDMA(p.ofertaAuto.desde))}"`:''}>${p.ofertaAuto?'Bajó de precio':'Oferta'} −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta el '+fechaDMA(p.ofertaHasta).slice(0,5):''}</span>`:venc?'<span class="tag">Oferta vencida</span>':'';
     const tagPromo = promoTag(p);
-    return cab+`<tr class="cat-tr${prodEdit===p.sku?' pe-sel':''}${esNuevo(p)?' tr-nuevo':''}"><td><span class="mono cat-sku">${esc(p.sku)}</span><div class="cat-m">${ft?fotoHtml(p.sku,72):''}<div class="cat-mt"><b>${esc(p.desc)}${nuevoTag(p)}</b><span class="xs muted mono">SKU ${esc(p.sku)}</span>${tagOf}${tagPromo}</div></div></td><td class="cat-desc">${ft?'<div class="fp-celda">'+fotoHtml(p.sku,44)+'<div>':''}${esc(p.desc)}${of?`<div><span class="tag oferta">Oferta −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta '+fechaDMA(p.ofertaHasta):''}</span></div>`:venc?'<div><span class="tag">Oferta vencida</span></div>':''}${ft?'</div></div>':''}</td>
+    return cab+`<tr class="cat-tr${prodEdit===p.sku?' pe-sel':''}${esNuevo(p)?' tr-nuevo':''}"><td><span class="mono cat-sku">${esc(p.sku)}</span><div class="cat-m">${ft?fotoHtml(p.sku,72):''}<div class="cat-mt"><b>${esc(p.desc)}${nuevoTag(p)}</b>${vencTagProd(p)}<span class="xs muted mono">SKU ${esc(p.sku)}</span>${tagOf}${tagPromo}</div></div></td><td class="cat-desc">${ft?'<div class="fp-celda">'+fotoHtml(p.sku,44)+'<div>':''}${esc(p.desc)}${of?`<div><span class="tag oferta">Oferta −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta '+fechaDMA(p.ofertaHasta):''}</span></div>`:venc?'<div><span class="tag">Oferta vencida</span></div>':''}${ft?'</div></div>':''}</td>
       <td class="cat-env"><div class="env-ed">${selEnv('', p, `data-penv="${esc(p.sku)}"`)}<label class="env-x">x<input class="input num" data-pdisp="${esc(p.sku)}" inputmode="numeric" value="${p.disp}" aria-label="Unidades por envase de ${esc(p.desc)}"></label>${selVenta('', p, `data-pventa="${esc(p.sku)}"`)}</div></td>
       <td class="r num">${of?`<s class="muted">${clp(p.precio)}</s><br><b>${clp(pv)}</b>`:clp(p.precio)}</td>
       <td class="r num ${of?'':'muted'}">${clp(pv*p.disp)}</td>
       <td class="r num"><b class="${stkVer(DB.actual,p.sku).fisico>0?'':'cero'}">${stockDU(stkVer(DB.actual,p.sku).fisico,p.disp,envDe(p))}</b></td>
-      <td class="r"><button class="btn sm ghost" type="button" data-a="prod-editar" data-sku="${esc(p.sku)}" aria-expanded="${prodEdit===p.sku}">${prodEdit===p.sku?'Cerrar':'Editar'}</button></td></tr>
-`;
+      <td class="r"><div class="pv-acc"><button class="btn sm ghost" type="button" data-a="prod-editar" data-sku="${esc(p.sku)}" aria-expanded="${prodEdit===p.sku}">${prodEdit===p.sku?'Cerrar':'Editar'}</button><button class="btn sm ghost" type="button" data-a="prod-venc" data-sku="${esc(p.sku)}" aria-expanded="${prodVenc===p.sku}">${prodVenc===p.sku?'Cerrar':'⏳ Vencimiento'}</button></div></td></tr>
+${prodVenc===p.sku?`<tr class="pv-tr"><td colspan="7">${formVencProd(p)}</td></tr>`:''}`;
   }).join('') || '<tr><td colspan="7" class="muted">Sin resultados.</td></tr>';
+}
+/* 2.145: vencimiento desde Productos y precios, para cualquier producto (queda en el camión de quien está usando la app) */
+function lotesSku(sku){ return vencMios().filter(x=>x.sku===sku); }
+function vencTagProd(p){ const L = lotesSku(p.sku); if (!L.length) return ''; const x = L[0], d = vencDias(x.fecha);
+  return `<span class="tag pv-tag ${d<0?'mal':d<=VENC_URGENTE?'urg':''}">⏳ ${d<0?'vencido':'vence '+esc(fechaDM(x.fecha+'T00:00:00'))}${L.length>1?' · '+L.length+' lotes':''}</span>`; }
+function formVencProd(p){
+  const L = lotesSku(p.sku), u = yo() || {}, st = stkVer(DB.actual, p.sku).fisico || 0;
+  return `<form id="f-venc-prod" class="pv-form" data-sku="${esc(p.sku)}" autocomplete="off">
+    <p class="small" style="grid-column:1/-1;margin:0"><b>Vencimiento de ${esc(p.desc)}</b> · se guarda en el camión de ${esc(u.nombre||'este usuario')}${u.ruta?' (Ruta '+esc(u.ruta)+')':''}.</p>
+    ${L.length?`<ul class="pv-lotes" style="grid-column:1/-1">${L.map(x=>`<li><span>Vence <b>${esc(fechaDMA(x.fecha))}</b>${x.elab?' · elaborado '+esc(fechaDMA(x.elab)):''}${x.cant?' · '+x.cant.toLocaleString('es-CL')+' un':''}</span><span class="xs muted">${esc(txtVence(x.fecha))}</span></li>`).join('')}</ul>`:''}
+    <div class="field"><label for="pv-elab">Elaboración <span class="muted">(opcional)</span></label><input class="input" id="pv-elab" type="date" max="${hoy()}"></div>
+    <div class="field"><label for="pv-fecha">Vencimiento</label><input class="input" id="pv-fecha" type="date" required></div>
+    <div class="field"><label for="pv-cant">Unidades</label><input class="input num" id="pv-cant" inputmode="numeric" placeholder="${st>0?'En camión: '+st.toLocaleString('es-CL'):'Ej: 24'}"></div>
+    <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">${L.length?'Agregar otro lote':'Guardar vencimiento'}</button>${L.length?'<a class="btn" href="#stock">Ver en Mi stock</a>':''}</div>
+  </form>`;
 }
 function formProd(p){
   return `<form id="f-prod" class="pe" novalidate data-sku="${esc(p.sku)}">

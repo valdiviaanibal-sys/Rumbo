@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.23 (versión interna 2.145.0 · 15-12-2026)
+- **Vencimiento desde Productos y precios**: cada producto tiene el botón «⏳ Vencimiento» para registrar elaboración,
+  vencimiento y unidades de cualquier producto (no solo los que ya tenían vencimiento). Se guarda en el camión de quien
+  usa la app. La fila muestra la etiqueta del próximo vencimiento (y cuántos lotes hay).
+- **Conteo / reporte de merma**: la tabla apretada (nombres partidos letra por letra) pasa a una tarjeta por producto:
+  nombre y SKU arriba; Sistema, Físico y Diferencia abajo con su etiqueta.
+- Prueba automática nueva (24 en total).
+
 ## 2.22 (versión interna 2.144.0 · 15-12-2026)
 - **Fecha de elaboración** en cada lote (Mi stock → Vencimientos → Agregar / Editar), opcional, junto a la de
   vencimiento. Se valida que sea anterior al vencimiento y no futura.
