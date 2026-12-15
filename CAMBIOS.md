@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.17 (versión interna 2.139.0 · 15-12-2026)
+- Ícono de la app instalada en Android: los archivos del ícono cambian de nombre (iconos/brujula-*.png) para que
+  Chrome detecte el cambio y reemplace el ícono antiguo en la pantalla de inicio. Los nombres viejos también sirven
+  la brújula.
+
 ## 2.16 (versión interna 2.138.0 · 14-12-2026)
 - **Check List Flota obligatorio por defecto.** Si no se hizo el de la semana (corresponde el lunes), la ruta queda
   bloqueada: no se puede abrir la jornada ni tomar pedidos hasta hacerlo (aviso al entrar, en Inicio, Jornada y Pedido).
