@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.22 (versión interna 2.144.0 · 15-12-2026)
+- **Fecha de elaboración** en cada lote (Mi stock → Vencimientos → Agregar / Editar), opcional, junto a la de
+  vencimiento. Se valida que sea anterior al vencimiento y no futura.
+- **Vida útil restante** con barra de color (17 % · «10 días de 60») y marca del 30 %.
+- **Aviso automático para pedir oferta**: con elaboración, cuando queda 30 % o menos de vida útil o faltan 15 días;
+  sin elaboración, 30 días antes de vencer. Aparece «🏷️ Pide oferta ya» en el lote y en Inicio («Requiere atención»,
+  con el valor en riesgo). Desaparece al pedir la oferta, si el lote se vende o ya tiene solicitud.
+- La solicitud de oferta lleva la elaboración y la vida útil restante en el mensaje al administrador.
+- Prueba automática nueva (23 en total).
+
 ## 2.21 (versión interna 2.143.0 · 15-12-2026)
 - **La solicitud de oferta sigue al lote automáticamente.** Las ventas descuentan el lote (FEFO) y ahora también
   bajan las unidades de su solicitud: nunca pide oferta por más unidades de las que quedan. Antes solo se actualizaba

@@ -103,7 +103,7 @@ function solSincronizar(x, fechaAntes, cantAntes){
     let uds = ud0;
     if (ud0 > resto) uds = resto;                                   // se vendió parte del lote
     else if (cantAntes!==undefined && resto>0 && (!ud0 || ud0===cantAntes)) uds = resto;   // editado a mano: sigue al lote
-    s.vencId = x.id;
+    s.vencId = x.id; if ((x.elab||'')!==(s.elab||'')){ if (x.elab) s.elab = x.elab; else delete s.elab; }
     if (!cambioF && uds===ud0) return;
     if (cambioF && !s.venceAntes) s.venceAntes = s.vence;
     if (uds!==ud0 && s.udsAntes==null) s.udsAntes = ud0;
@@ -120,7 +120,7 @@ function solSincronizarTodo(){ let n = 0; (DB.venc||[]).forEach(x=>{ n += solSin
 function solReenviar(vencId){ return (DB.solOfertas||[]).some(s=>s.vencId===vencId && s.reenviar); }
 function textoSolOferta(s){
   const u = vend(s.vid) || s.solicita || {}, p = prod(s.sku), d = vencDias(s.vence);
-  return ['*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'N°: '+s.nro, 'Fecha: '+fechaHoraCorta(s.fecha), 'Solicita: '+(u.nombre||s.solicita?.nombre||'—')+' (Ruta '+(u.ruta||s.solicita?.ruta||'—')+')', '', '*PRODUCTO*', 'SKU: '+s.sku, 'Descripción: '+s.desc, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—'), s.nota?'Nota: '+s.nota:'', '', 'Pega este mensaje en Rumbo (Mi stock › Solicitudes de oferta) para responder.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+  return ['*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'N°: '+s.nro, 'Fecha: '+fechaHoraCorta(s.fecha), 'Solicita: '+(u.nombre||s.solicita?.nombre||'—')+' (Ruta '+(u.ruta||s.solicita?.ruta||'—')+')', '', '*PRODUCTO*', 'SKU: '+s.sku, 'Descripción: '+s.desc, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.elab?'Elaborado: '+fechaDMA(s.elab)+(vidaUtil({elab:s.elab,fecha:s.vence})?' · vida útil restante '+vidaUtil({elab:s.elab,fecha:s.vence}).pct+'%':''):'', s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—'), s.nota?'Nota: '+s.nota:'', '', 'Pega este mensaje en Rumbo (Mi stock › Solicitudes de oferta) para responder.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
 }
 function leerSolOferta(txt, cab){
   if (!/SOLICITUD PRECIO OFERTA|^\s*SKU\s*:/im.test(txt)) return null;
@@ -274,7 +274,7 @@ const solQuien = L => { const u = vend(L[0].vid) || L[0].solicita || yo() || {};
 function textoSolWa(L){
   const q = solQuien(L), P = [];
   P.push('*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'Hola, soy '+q.nombre+' (Ruta '+q.ruta+'). Solicito precio de oferta para '+(L.length===1?'este producto próximo':'estos '+L.length+' productos próximos')+' a vencer. A continuación envío el PDF con el detalle.');
-  L.forEach((s,i)=>{ const d = vencDias(s.vence); P.push('', '*'+(i+1)+'. '+s.desc+'*', 'N°: '+s.nro, 'SKU: '+s.sku, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—')); if (s.nota) P.push('Nota: '+s.nota); });
+  L.forEach((s,i)=>{ const d = vencDias(s.vence); P.push('', '*'+(i+1)+'. '+s.desc+'*', 'N°: '+s.nro, 'SKU: '+s.sku, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.elab?'Elaborado: '+fechaDMA(s.elab)+(vidaUtil({elab:s.elab,fecha:s.vence})?' · vida útil restante '+vidaUtil({elab:s.elab,fecha:s.vence}).pct+'%':''):'', s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—')); if (s.nota) P.push('Nota: '+s.nota); });
   P.push('', 'Quedo atento a los precios asignados. Gracias.');
   return P.join('\n');
 }
@@ -362,19 +362,21 @@ function cardVenc(){
     ${L.length?`<div class="seg vc-seg" role="group" aria-label="Filtrar vencimientos">${[['todos','Todos ('+L.length+')'],...['venc','urg','pronto','ok'].filter(g=>cnt(g)).map(g=>[g,VENC_G[g][0]+' ('+cnt(g)+')'])].map(([v,t])=>`<button type="button" data-a="venc-f" data-v="${v}" aria-pressed="${vencF===v}">${t}</button>`).join('')}</div>
     <ul class="vc-lista">${ver.map(({x,p,d,g,val})=>`<li class="vx" style="--c:${VENC_G[g][1]}">
       <div class="vx-top">${fotoHtml(x.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
-        <div class="vx-tit"><b>${esc(p?.desc||x.sku)}</b><div class="vx-chips"><span class="vx-urg ${g==='venc'||g==='urg'?'alto':''}">⏱ ${txtVence(x.fecha)}</span>${(DB.solOfertas||[]).some(o=>o.sku===x.sku&&o.estado==='pendiente')?'<span class="vx-est" style="--c:#EA580C">Oferta pedida</span>':''}</div></div></div>
+        <div class="vx-tit"><b>${esc(p?.desc||x.sku)}</b><div class="vx-chips"><span class="vx-urg ${g==='venc'||g==='urg'?'alto':''}">⏱ ${txtVence(x.fecha)}</span>${vencPideOferta(x)?'<span class="vx-est" style="--c:#B42318">🏷️ Pide oferta ya</span>':''}${(DB.solOfertas||[]).some(o=>o.sku===x.sku&&o.estado==='pendiente')?'<span class="vx-est" style="--c:#EA580C">Oferta pedida</span>':''}</div></div></div>
       <div class="vx-datos"><div><span>Unidades</span><b>${x.cant?x.cant.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(x.fecha))}</b></div><div><span>En riesgo</span><b>${val?clp(val):'—'}</b></div></div>
-      ${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}${vencProyHtml(x, d)}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}${x.vendidas?`<span>Vendidas del lote: ${x.vendidas.toLocaleString('es-CL')} un</span>`:''}</div>
+      ${vidaUtilHtml(x)}${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}${vencProyHtml(x, d)}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}${x.vendidas?`<span>Vendidas del lote: ${x.vendidas.toLocaleString('es-CL')} un</span>`:''}</div>
       ${vencEd===x.id?`<form class="vx-edit" data-id="${esc(x.id)}" id="f-venc-ed" autocomplete="off">
+        <div class="field"><label for="ve-elab">Fecha de elaboración <span class="muted">(opcional)</span></label><input class="input" id="ve-elab" type="date" max="${hoy()}" value="${esc(x.elab||'')}"></div>
         <div class="field"><label for="ve-fecha">Fecha de vencimiento</label><input class="input" id="ve-fecha" type="date" value="${esc(x.fecha)}" required></div>
         <div class="field"><label for="ve-cant">Unidades</label><input class="input num" id="ve-cant" inputmode="numeric" value="${x.cant||''}" placeholder="Ej: 24"></div>
         <div class="field" style="grid-column:1/-1"><label for="ve-nota">Nota (opcional)</label><input class="input" id="ve-nota" value="${esc(x.nota||'')}" maxlength="120" placeholder="Ej: lote del pallet 3"></div>
         <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Guardar cambios</button><button class="btn" type="button" data-a="venc-ed-x">Cancelar</button></div></form>`
-      :`<div class="vx-acc tres"><button class="vx-b ${g==='ok'?'':'pri'}" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b" type="button" data-a="venc-ed" data-id="${esc(x.id)}"><i aria-hidden="true">✏️</i>Editar</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>`}
-      ${solSt.vencId===x.id?`<div class="vx-form">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
+      :`<div class="vx-acc tres"><button class="vx-b ${g==='ok'&&!vencPideOferta(x)?'':'pri'}" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b" type="button" data-a="venc-ed" data-id="${esc(x.id)}"><i aria-hidden="true">✏️</i>Editar</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>`}
+      ${solSt.vencId===x.id?`<div class="vx-form">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de elaboración y de vencimiento de lo que llevas en el camión. Te avisamos cuándo pedir oferta (cuando le queda '+VIDA_OFERTA+'% de vida útil o '+VENC_AVISO+' días si no tiene elaboración) y aparece en el pedido para que lo vendas primero.</p>'}
     ${vencAdd||!L.length?`<div class="vc-add">
     <form id="f-venc" class="grid2" autocomplete="off" style="margin-top:8px">
       <div class="field" style="grid-column:1/-1"><label for="vc-prod">Producto</label><input class="input" id="vc-prod" list="dl-prod" placeholder="Escribe SKU o nombre"><datalist id="dl-prod">${DB.productos.map(p=>`<option value="${esc(p.sku)} · ${esc(p.desc)}"></option>`).join('')}</datalist></div>
+      <div class="field"><label for="vc-elab">Fecha de elaboración <span class="muted">(opcional)</span></label><input class="input" id="vc-elab" type="date" max="${hoy()}"></div>
       <div class="field"><label for="vc-fecha">Fecha de vencimiento</label><input class="input" id="vc-fecha" type="date"></div>
       <div class="field"><label for="vc-cant">Unidades (opcional)</label><input class="input num" id="vc-cant" inputmode="numeric" placeholder="Ej: 24"></div>
       <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Agregar vencimiento</button></div>

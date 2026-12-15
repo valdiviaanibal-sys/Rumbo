@@ -213,3 +213,13 @@ html,body{overflow-x:clip}
 .vx-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px;border-top:1px dashed var(--line);padding-top:10px}
 .vx-edit .row .btn{flex:1}
 .so-antes{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-decoration:line-through}
+
+/* --- 2.144: vida útil del lote --- */
+.vu{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.vu-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.vu-h b{font-size:20px;color:var(--c);letter-spacing:0}
+.vu-b{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,var(--surface-2))}
+.vu-b i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--c)}
+.vu-b em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink,#0B3B2C);opacity:.35}
+.vu-p{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.vu-sin{margin:0}

@@ -365,3 +365,32 @@ test('vencimientos: al abrir la app se corrigen solicitudes que quedaron con má
   const s = await page.evaluate(() => RutaApp._test.db().solOfertas.find(x => x.id === 'sb'));
   expect([s.uds, s.udsAntes]).toEqual([5, 20]);
 });
+
+test('vencimientos: con fecha de elaboración calcula la vida útil y avisa solo cuándo pedir oferta', async ({ page }) => {
+  await entrar(page);
+  const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  await page.evaluate(() => { location.hash = '#stock'; });
+  const vc = page.locator('details#venc'); if (await vc.getAttribute('open') === null) await vc.locator(':scope > summary').click();
+  const add = page.locator('[data-a="venc-add"]'); if (await add.count()) await add.click();
+  const sku = await page.evaluate(() => RutaApp._test.db().productos.find(x => x.precio > 0).sku);
+  await page.locator('#vc-prod').fill(sku);
+  await page.locator('#vc-elab').fill(f(-80));          // 80 días desde elaboración
+  await page.locator('#vc-fecha').fill(f(20));          // vida útil 100 días, quedan 20 → 20 %
+  await page.locator('#vc-cant').fill('24');
+  await page.getByRole('button', { name: 'Agregar vencimiento' }).click();
+  const x = await page.evaluate(() => RutaApp._test.db().venc.slice(-1)[0]);
+  expect([x.elab, x.cant]).toEqual([f(-80), 24]);
+  await expect(page.locator('.vu').first()).toContainText('20%');
+  await expect(page.getByText('🏷️ Pide oferta ya').first()).toBeVisible();
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('necesita oferta: le queda poca vida útil')).toBeVisible();
+  // pide la oferta → el aviso desaparece y la solicitud lleva la elaboración
+  await page.evaluate(() => { location.hash = '#stock'; });
+  const vc2 = page.locator('details#venc'); if (await vc2.getAttribute('open') === null) await vc2.locator(':scope > summary').click();
+  await page.locator(`[data-a="sol-abrir"][data-id="${x.id}"]`).click();
+  await page.locator('#f-sol button[type="submit"]').click();
+  const s = await page.evaluate(id => RutaApp._test.db().solOfertas.find(o => o.vencId === id), x.id);
+  expect(s.elab).toBe(f(-80));
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('necesita oferta: le queda poca vida útil')).toHaveCount(0);
+});
