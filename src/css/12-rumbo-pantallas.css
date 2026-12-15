@@ -190,3 +190,15 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 .cw-qr .row{display:grid;grid-template-columns:1fr 1fr;width:100%}.cw-qr .btn{justify-content:center}
 .cw-gh summary,.cw-mand summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cw-gh summary>span,.cw-mand summary>span{min-width:0;flex:1}
+
+/* --- 2.140: traspasos y red de seguridad contra desbordes --- */
+/* Nada puede empujar la página hacia los lados (el logo quedaba cortado a la izquierda) */
+html,body{overflow-x:clip}
+/* Neto / IVA / Total: columnas según el tamaño de letra; las cifras completas; el Total abajo a todo el ancho si no caben */
+.tr-tot{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.6em),1fr))}
+.tr-tot b{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-tot>div:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
+/* Botones del traspaso: todos del mismo estilo y alineados */
+.tr-acc{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px}
+.tr-acc .btn{width:100%;justify-content:center;text-align:center}
+.tr-acc .btn.ghost{border:1px solid var(--line);background:var(--surface)}

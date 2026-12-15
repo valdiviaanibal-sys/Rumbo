@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.18 (versión interna 2.140.0 · 15-12-2026)
+- **Traspasos**: Neto / IVA / Total ya no se salen de su caja; con letra grande van uno bajo otro y el Total ocupa
+  todo el ancho. Los botones (WhatsApp, Compartir PDF, Descargar PDF) quedan del mismo estilo y alineados.
+- **Red de seguridad en toda la app**: ningún elemento puede empujar la página hacia los lados (antes el logo y la
+  tarjeta quedaban cortados a la izquierda).
+
 ## 2.17 (versión interna 2.139.0 · 15-12-2026)
 - Ícono de la app instalada en Android: los archivos del ícono cambian de nombre (iconos/brujula-*.png) para que
   Chrome detecte el cambio y reemplace el ícono antiguo en la pantalla de inicio. Los nombres viejos también sirven

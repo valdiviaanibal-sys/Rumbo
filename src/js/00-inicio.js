@@ -1,5 +1,5 @@
 
 (function(){
 'use strict';
-const VERSION = '2.139.0';
+const VERSION = '2.140.0';
 
