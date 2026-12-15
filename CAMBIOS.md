@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.20 (versión interna 2.142.0 · 15-12-2026)
+- **Editar un vencimiento actualiza su solicitud de oferta.** Cada solicitud queda ligada a su vencimiento. Al
+  cambiar fecha o unidades, las solicitudes pendientes o aprobadas de ese lote toman la fecha y unidades nuevas.
+  - Si ya se había enviado al administrador, queda marcada «Actualizada · reenviar» y vuelve a «Aún no se envía».
+    El mensaje (WhatsApp/PDF/correo) dice «ACTUALIZADA … antes vencía dd-mm-aaaa · antes N un».
+  - Las solicitudes antiguas (sin vínculo) se reconocen por producto, vendedor y fecha.
+- Prueba automática nueva (20 en total).
+
 ## 2.19 (versión interna 2.141.0 · 15-12-2026)
 - **Mi stock · En tránsito para entrega**: se puede plegar (botón −/+). Plegado muestra cuántos pedidos hay por
   recibir. Queda como lo dejaste la próxima vez. Pedidos con el botón «Confirmar recepción» más compacto.

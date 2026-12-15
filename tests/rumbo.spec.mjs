@@ -311,3 +311,27 @@ test('mi stock: «En tránsito para entrega» se puede plegar y los vencimientos
   expect(v.fecha).toBe('2027-02-10'); expect(v.cant).toBe(30); expect(v.nota).toBe('pallet 3');
   await expect(page.locator('details#venc')).toContainText('pallet 3');
 });
+
+test('vencimientos: al editar, sus solicitudes de oferta se actualizan y quedan para reenviar', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(), p = D.productos.find(x => x.precio > 0), q = D.productos.filter(x => x.precio > 0)[1];
+    (D.venc ||= []).push({ id:'v1', vid:D.actual, sku:p.sku, fecha:'2027-01-20', cant:12, creado:new Date().toISOString() },
+                         { id:'v2', vid:D.actual, sku:q.sku, fecha:'2027-01-25', cant:8, creado:new Date().toISOString() });
+    (D.solOfertas ||= []).push(
+      { id:'s1', nro:'SO-C89-0001', fecha:new Date().toISOString(), vid:D.actual, vencId:'v1', sku:p.sku, desc:p.desc, uds:12, vence:'2027-01-20', precio:p.precio, sugerido:0, nota:'', estado:'pendiente', envio:{ wa:new Date().toISOString() } },
+      { id:'s2', nro:'SO-C89-0002', fecha:new Date().toISOString(), vid:D.actual, sku:q.sku, desc:q.desc, uds:8, vence:'2027-01-25', precio:q.precio, sugerido:0, nota:'', estado:'pendiente' });
+    RutaApp._test.guardar(); location.hash = '#stock'; });
+  const vc = page.locator('details#venc'); if (await vc.getAttribute('open') === null) await vc.locator(':scope > summary').click();
+  for (const [id, f, c] of [['v1', '2027-02-10', '30'], ['v2', '2027-03-01', '5']]) {
+    await page.locator(`[data-a="venc-ed"][data-id="${id}"]`).click();
+    await page.locator('#ve-fecha').fill(f); await page.locator('#ve-cant').fill(c);
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  }
+  const S = await page.evaluate(() => RutaApp._test.db().solOfertas.filter(s => s.id === 's1' || s.id === 's2'));
+  const s1 = S.find(s => s.id === 's1'), s2 = S.find(s => s.id === 's2');
+  expect([s1.vence, s1.uds, s1.reenviar, s1.venceAntes]).toEqual(['2027-02-10', 30, true, '2027-01-20']);
+  expect([s2.vence, s2.uds, s2.vencId]).toEqual(['2027-03-01', 5, 'v2']);
+  expect(s2.reenviar).toBeFalsy();
+  await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => d.open = true));
+  await expect(page.getByText('Actualizada · reenviar').first()).toBeVisible();
+});

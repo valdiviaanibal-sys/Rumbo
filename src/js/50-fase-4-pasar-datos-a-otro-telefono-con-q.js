@@ -1276,14 +1276,17 @@ document.addEventListener('submit', async e=>{
   if (f.id==='f-sol'){ const x = (DB.venc||[]).find(v=>v.id===f.dataset.id), p = x && prod(x.sku); if (!p) return;
     const uds = parseEntero($('#so-uds').value)||0, sug = parseEntero($('#so-sug').value)||0; if (sug && sug>=p.precio){ toast('El precio sugerido debe ser menor al de lista ('+clp(p.precio)+').'); return; }
     const u = yo(), n = (DB.solOfertas||[]).filter(s=>s.vid===DB.actual).length+1;
-    (DB.solOfertas ||= []).push({id:uid(), nro:'SO-'+(u.ruta||'X')+'-'+String(n).padStart(4,'0'), fecha:new Date().toISOString(), vid:DB.actual, sku:p.sku, desc:p.desc, uds, vence:x.fecha, precio:p.precio, sugerido:sug, nota:($('#so-nota').value||'').trim(), estado:'pendiente'});
+    (DB.solOfertas ||= []).push({id:uid(), nro:'SO-'+(u.ruta||'X')+'-'+String(n).padStart(4,'0'), fecha:new Date().toISOString(), vid:DB.actual, vencId:x.id, sku:p.sku, desc:p.desc, uds, vence:x.fecha, precio:p.precio, sugerido:sug, nota:($('#so-nota').value||'').trim(), estado:'pendiente'});
     solSt.vencId = null; guardar(); render(); toast('Solicitud creada. Toca «Enviar por WhatsApp» para mandarla al administrador.', 5000); return; }
   if (f.id==='f-venc-ed'){
     const x = (DB.venc||[]).find(v=>v.id===f.dataset.id); if (!x){ vencEd = null; render(); return; }
     const fecha = $('#ve-fecha').value, cant = parseInt(String($('#ve-cant').value).replace(/\D/g,''),10), nota = $('#ve-nota').value.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){ toast('Falta la fecha de vencimiento.'); $('#ve-fecha').focus(); return; }
+    const antes = {fecha:x.fecha, cant:x.cant||0};
     x.fecha = fecha; x.cant = cant>0 ? cant : 0; if (nota) x.nota = nota; else delete x.nota; x.editado = new Date().toISOString();
-    vencEd = null; guardar(); render(); toast(((prod(x.sku)||{}).desc||x.sku)+': '+txtVence(fecha)+'.'); return;
+    const nS = solActualizarPorVenc(x, antes);
+    vencEd = null; guardar(); render();
+    toast(((prod(x.sku)||{}).desc||x.sku)+': '+txtVence(fecha)+'.'+(nS?' '+(nS===1?'La solicitud de oferta también se actualizó':'Las '+nS+' solicitudes de oferta también se actualizaron')+(nS&&solReenviar(x.id)?': reenvíala al administrador.':'.'):''), 6000); return;
   }
   if (f.id==='f-venc'){
     const t = $('#vc-prod').value.trim(), fecha = $('#vc-fecha').value, cant = parseEntero ? parseEntero($('#vc-cant').value) : parseInt($('#vc-cant').value,10);

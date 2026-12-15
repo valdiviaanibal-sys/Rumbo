@@ -85,9 +85,30 @@ let solSt = {vencId:null, aprob:null};
 const SOL_EST = {pendiente:['warn','Pendiente'], aprobada:['ok','Aprobada'], rechazada:['bad','Rechazada'], anulada:['neutral','Anulada']};
 const solLista = () => (DB.solOfertas||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).filter(s=>esAdmin() || s.vid===DB.actual);
 const adminWa = () => { const a = DB.vendedores.find(v=>v.rol==='admin' && v.fono && esCelular(v.fono)); return a ? fonoDig(a.fono) : ''; };
+/* 2.142: solicitudes de oferta ligadas a su vencimiento. Al editar el vencimiento (fecha o unidades) se actualizan
+   las solicitudes pendientes o aprobadas de ese lote. Si ya se habían enviado, quedan marcadas «Actualizada · reenviar»
+   y el mensaje indica la fecha anterior. Las solicitudes antiguas (sin vínculo) se reconocen por producto, vendedor y fecha. */
+function solDeVenc(x, fechaAntes){
+  return (DB.solOfertas||[]).filter(s=>(s.estado==='pendiente'||s.estado==='aprobada') && (s.vencId ? s.vencId===x.id : (s.sku===x.sku && s.vid===(x.vid||DB.actual) && s.vence===fechaAntes)));
+}
+function solActualizarPorVenc(x, antes){
+  const L = solDeVenc(x, antes.fecha); let n = 0;
+  L.forEach(s=>{
+    const cambioF = s.vence!==x.fecha, ud0 = s.uds||0;
+    let uds = ud0; if (x.cant>0 && (ud0===antes.cant || ud0>x.cant || !ud0)) uds = x.cant;
+    if (!cambioF && uds===ud0){ s.vencId = x.id; return; }
+    if (cambioF && !s.venceAntes) s.venceAntes = s.vence;
+    if (uds!==ud0 && s.udsAntes==null) s.udsAntes = ud0;
+    s.vence = x.fecha; s.uds = uds; s.vencId = x.id; s.actualizada = new Date().toISOString();
+    if (s.envio && (s.envio.wa||s.envio.pdf||s.envio.correo)){ s.envioPrev = s.envio; s.envio = {}; s.reenviar = true; }
+    n++;
+  });
+  return n;
+}
+function solReenviar(vencId){ return (DB.solOfertas||[]).some(s=>s.vencId===vencId && s.reenviar); }
 function textoSolOferta(s){
   const u = vend(s.vid) || s.solicita || {}, p = prod(s.sku), d = vencDias(s.vence);
-  return ['*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'N°: '+s.nro, 'Fecha: '+fechaHoraCorta(s.fecha), 'Solicita: '+(u.nombre||s.solicita?.nombre||'—')+' (Ruta '+(u.ruta||s.solicita?.ruta||'—')+')', '', '*PRODUCTO*', 'SKU: '+s.sku, 'Descripción: '+s.desc, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—'), s.nota?'Nota: '+s.nota:'', '', 'Pega este mensaje en Rumbo (Mi stock › Solicitudes de oferta) para responder.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+  return ['*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'N°: '+s.nro, 'Fecha: '+fechaHoraCorta(s.fecha), 'Solicita: '+(u.nombre||s.solicita?.nombre||'—')+' (Ruta '+(u.ruta||s.solicita?.ruta||'—')+')', '', '*PRODUCTO*', 'SKU: '+s.sku, 'Descripción: '+s.desc, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—'), s.nota?'Nota: '+s.nota:'', '', 'Pega este mensaje en Rumbo (Mi stock › Solicitudes de oferta) para responder.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
 }
 function leerSolOferta(txt, cab){
   if (!/SOLICITUD PRECIO OFERTA|^\s*SKU\s*:/im.test(txt)) return null;
@@ -241,7 +262,7 @@ const solQuien = L => { const u = vend(L[0].vid) || L[0].solicita || yo() || {};
 function textoSolWa(L){
   const q = solQuien(L), P = [];
   P.push('*SOLICITUD PRECIO OFERTA POR VENCIMIENTO*', 'Hola, soy '+q.nombre+' (Ruta '+q.ruta+'). Solicito precio de oferta para '+(L.length===1?'este producto próximo':'estos '+L.length+' productos próximos')+' a vencer. A continuación envío el PDF con el detalle.');
-  L.forEach((s,i)=>{ const d = vencDias(s.vence); P.push('', '*'+(i+1)+'. '+s.desc+'*', 'N°: '+s.nro, 'SKU: '+s.sku, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—')); if (s.nota) P.push('Nota: '+s.nota); });
+  L.forEach((s,i)=>{ const d = vencDias(s.vence); P.push('', '*'+(i+1)+'. '+s.desc+'*', 'N°: '+s.nro, 'SKU: '+s.sku, 'Unidades: '+(s.uds||'—'), 'Vence: '+fechaDMA(s.vence)+(isNaN(d)?'':' ('+txtVence(s.vence)+')'), s.actualizada?'*ACTUALIZADA* el '+fechaHoraCorta(s.actualizada)+(s.venceAntes?' · antes vencía '+fechaDMA(s.venceAntes):'')+(s.udsAntes!=null?' · antes '+s.udsAntes+' un':''):'', 'Precio lista actual: '+clp(s.precio)+' c/u ('+lblIva()+')', 'Precio sugerido: '+(s.sugerido?clp(s.sugerido)+' c/u':'—')); if (s.nota) P.push('Nota: '+s.nota); });
   P.push('', 'Quedo atento a los precios asignados. Gracias.');
   return P.join('\n');
 }
@@ -255,13 +276,13 @@ const urlWaCentral = L => 'https://wa.me/'+(esCelular(centralCfg().wa)?fonoDig(c
 function enviarSolWa(L){
   if (!L.length) return;
   window.open(urlWaCentral(L), '_blank', 'noopener');
-  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {wa:new Date().toISOString()}); }); guardar(); render();
+  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {wa:new Date().toISOString()}); delete s.reenviar; }); guardar(); render();
   toast('Se abre WhatsApp con el mensaje. Envíalo y luego toca «WhatsApp: PDF» para mandar el respaldo.', 6000);
 }
 async function enviarSolPdf(L){
   if (!L.length) return;
   const pdf = pdfSolicitudes(L), nombre = nombreSolPdf(L);
-  const marcar = ()=>{ L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {pdf:new Date().toISOString()}); }); guardar(); render(); };
+  const marcar = ()=>{ L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {pdf:new Date().toISOString()}); delete s.reenviar; }); guardar(); render(); };
   await entregarArchivo(pdfBlob(pdf), nombre, {titulo:'La solicitud en PDF', listo: marcar});
 }
 function enviarSolCorreo(L){
@@ -270,7 +291,7 @@ function enviarSolCorreo(L){
   if (!correoListo()){ toast('El correo automático no está configurado. Pídele al administrador que lo active en Perfil.', 5000); return; }
   const u = yo()||{}, pdf = pdfSolicitudes(L);
   (DB.colaCorreo ||= []).push({id:uid(), asunto:'Solicitud de precio de oferta por vencimiento · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+plural(L.length,'producto'), cuerpo:textoSolCorreo(L), para:c.correo, creado:new Date().toISOString(), pdf:pdfBase64(pdf), nombre:nombreSolPdf(L)});
-  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {correo:new Date().toISOString()}); }); guardar(); render(); enviarCorreos().then(n=>toast(n?'Correo enviado a la central.':'Correo en cola: se envía al tener internet.', 4000)).catch(()=>toast('Correo en cola.'));
+  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {correo:new Date().toISOString()}); delete s.reenviar; }); guardar(); render(); enviarCorreos().then(n=>toast(n?'Correo enviado a la central.':'Correo en cola: se envía al tener internet.', 4000)).catch(()=>toast('Correo en cola.'));
 }
 /* 2.93: solicitudes de oferta plegables, con color por estado y filtros */
 let solF = 'todos';
@@ -285,7 +306,7 @@ function cardSolOfertas(){
     const urg = d<0 ? 'Vencido hace '+plural(-d,'día') : d===0 ? 'Vence hoy' : 'Vence en '+plural(d,'día');
     return `<li class="vx" style="--c:${e}">
       <div class="vx-top">${fotoHtml(s.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
-        <div class="vx-tit"><b>${esc(s.desc)}</b><div class="vx-chips"><span class="vx-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span>${s.estado==='pendiente'||s.estado==='aprobada'?`<span class="vx-urg ${d<=7?'alto':''}">⏱ ${urg}</span>`:''}</div></div></div>
+        <div class="vx-tit"><b>${esc(s.desc)}</b><div class="vx-chips"><span class="vx-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span>${s.actualizada?`<span class="vx-est" style="--c:#B45309">${s.reenviar?'Actualizada · reenviar':'Actualizada'}</span>`:''}${s.estado==='pendiente'||s.estado==='aprobada'?`<span class="vx-urg ${d<=7?'alto':''}">⏱ ${urg}</span>`:''}</div></div></div>
       <div class="vx-datos"><div><span>Unidades</span><b>${s.uds?s.uds.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(s.vence))}</b></div><div><span>Valor lista</span><b>${val?clp(val):'—'}</b></div></div>
       <div class="vx-precios"><div><span>Lista</span><b>${clp(s.precio)}</b></div>${s.sugerido?`<i aria-hidden="true">→</i><div><span>Sugerido</span><b>${clp(s.sugerido)}</b>${s.precio&&s.estado!=='aprobada'?`<em>−${Math.round((1-s.sugerido/s.precio)*100)}%</em>`:''}</div>`:''}${s.estado==='aprobada'?`<i aria-hidden="true">→</i><div class="ok"><span>Oferta</span><b>${clp(s.ofertaPrecio)}</b>${dcto>0?`<em>−${dcto}%</em>`:''}</div>`:''}</div>
       ${s.estado==='aprobada'?`<p class="vx-nota ok">✓ Válida hasta el ${esc(fechaDMA(s.hasta))}${s.respNota?' · '+esc(s.respNota):''}</p>`:s.estado==='rechazada'&&s.respNota?`<p class="vx-nota">${esc(s.respNota)}</p>`:''}${s.nota?`<p class="vx-nota">📝 ${esc(s.nota)}</p>`:''}
