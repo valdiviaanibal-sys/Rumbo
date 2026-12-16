@@ -368,7 +368,7 @@ test('vencimientos: al abrir la app se corrigen solicitudes que quedaron con má
 
 test('vencimientos: con fecha de elaboración calcula la vida útil y avisa solo cuándo pedir oferta', async ({ page }) => {
   await entrar(page);
-  const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  const f = d => { const x = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Punta_Arenas' })); x.setDate(x.getDate() + d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }; /* fecha de Chile, igual que la app */
   await page.evaluate(() => { location.hash = '#stock'; });
   const vc = page.locator('details#venc'); if (await vc.getAttribute('open') === null) await vc.locator(':scope > summary').click();
   const add = page.locator('[data-a="venc-add"]'); if (await add.count()) await add.click();
@@ -397,7 +397,7 @@ test('vencimientos: con fecha de elaboración calcula la vida útil y avisa solo
 
 test('productos y precios: cualquier producto puede registrar vencimiento y elaboración', async ({ page }) => {
   await entrar(page, 'admin', '1234');
-  const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  const f = d => { const x = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Punta_Arenas' })); x.setDate(x.getDate() + d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }; /* fecha de Chile, igual que la app */
   await page.evaluate(() => { location.hash = '#productos'; });
   const sku = await page.locator('[data-a="prod-venc"]').nth(5).getAttribute('data-sku');
   await page.locator(`[data-a="prod-venc"][data-sku="${sku}"]`).click();
@@ -406,4 +406,59 @@ test('productos y precios: cualquier producto puede registrar vencimiento y elab
   const x = await page.evaluate(s => RutaApp._test.db().venc.filter(v => v.sku === s).slice(-1)[0], sku);
   expect([x.elab, x.fecha, x.cant]).toEqual([f(-30), f(60), 18]);
   await expect(page.locator(`tr:has([data-sku="${sku}"]) .pv-tag`).first()).toContainText('vence');
+});
+
+/* llena todo el Check List (radios, listas, textos) salvo odómetro, patente y mantención */
+async function llenarCk(page, { pat, km, mant }) {
+  await page.evaluate(({ pat, km, mant }) => {
+    const f = document.getElementById('f-ck'), grupos = new Set();
+    f.querySelectorAll('input[type=radio]').forEach(r => { if (!grupos.has(r.name)) { grupos.add(r.name); r.checked = true; } });
+    f.querySelectorAll('select').forEach(s => { if (!s.value && s.options.length > 1) s.selectedIndex = 1; });
+    f.querySelectorAll('.q').forEach(q => { const l = (q.querySelector('.lbl') || {}).textContent || '', i = q.querySelector('input[type=text], textarea');
+      if (!i || i.id === 'ck-km-motivo') return;
+      if (/patente/i.test(l)) i.value = pat; else if (/mantenci/i.test(l)) i.value = mant; else if (/od[oó]metro|kilometraje/i.test(l)) i.value = km; else if (!i.value) i.value = 'Prueba';
+      i.dispatchEvent(new Event('input', { bubbles: true })); });
+  }, { pat, km, mant });
+}
+test('check list: el odómetro por patente no se repite ni baja, el salto pide motivo y la flota avisa la mantención', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(), hace = new Date(Date.now() - 7 * 864e5).toISOString();
+    D.ck.historial.unshift({ id:'ck0', fecha:hace, vendedorId:D.actual, respuestas:[{ id:'1688697648', titulo:'Patente (AAAA00)', valor:'ab-1234' }, { id:'1960008022', titulo:'Odómetro (KM)', valor:'10.000' }, { id:'282096457', titulo:'Próxima mantención (KM)', valor:'12000' }] });
+    RutaApp._test.guardar(); location.hash = '#checklist'; });
+  const n0 = await page.evaluate(() => RutaApp._test.db().ck.historial.length);
+  const enviar = () => page.locator('#f-ck button[type=submit]').click();
+  await llenarCk(page, { pat:'AB1234', km:'10000', mant:'12000' });
+  await expect(page.locator('#ck-km-info')).toContainText('Es el mismo kilometraje');
+  await enviar(); expect(await page.evaluate(() => RutaApp._test.db().ck.historial.length)).toBe(n0);
+  await llenarCk(page, { pat:'AB1234', km:'9000', mant:'12000' });
+  await expect(page.locator('#ck-km-info')).toContainText('menor que el último');
+  await enviar(); expect(await page.evaluate(() => RutaApp._test.db().ck.historial.length)).toBe(n0);
+  await llenarCk(page, { pat:'AB1234', km:'25000', mant:'12000' });
+  await expect(page.locator('#ck-km-info')).toContainText('más de lo normal');
+  await enviar(); expect(await page.evaluate(() => RutaApp._test.db().ck.historial.length)).toBe(n0);
+  await page.locator('#ck-km-motivo').fill('Viaje a Puerto Natales');
+  await enviar();
+  await expect.poll(() => page.evaluate(() => RutaApp._test.db().ck.historial.length)).toBe(n0 + 1);
+  const h = await page.evaluate(() => RutaApp._test.db().ck.historial[0]);
+  expect([h.patNorm, h.kmMotivo]).toEqual(['AB1234', 'Viaje a Puerto Natales']);
+  expect(h.respuestas.find(r => /observaci/i.test(r.titulo)).valor).toContain('Salto de odómetro: Viaje a Puerto Natales');
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#checklist'; });
+  await expect(page.locator('.fl-c').first()).toContainText('AB1234');
+  await expect(page.locator('.fl-c').first()).toContainText('Mantención atrasada');
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('Camión AB1234: mantención atrasada')).toBeVisible();
+});
+
+test('flota: el administrador corrige una lectura equivocada y queda registrado', async ({ page }) => {
+  await entrar(page, 'admin', '1234');
+  await page.evaluate(() => { const D = RutaApp._test.db(), v = D.vendedores.find(x => x.ruta) || D.vendedores[0];
+    D.ck.historial.unshift({ id:'ckx', fecha:new Date(Date.now() - 2 * 864e5).toISOString(), vendedorId:v.id, respuestas:[{ id:'1688697648', titulo:'Patente (AAAA00)', valor:'CD5678' }, { id:'1960008022', titulo:'Odómetro (KM)', valor:'1000000' }] });
+    RutaApp._test.guardar(); location.hash = '#checklist'; });
+  await page.locator('[data-a="fl-ver"][data-k="CD5678"]').click();
+  await page.locator('[data-a="fl-corr"][data-id="ckx"]').click();
+  await page.locator('#fl-km').fill('100000'); await page.locator('#fl-mot').fill('Se escribió un cero de más');
+  await page.getByRole('button', { name: 'Guardar corrección' }).click();
+  const c = await page.evaluate(() => RutaApp._test.db().ck.historial.find(x => x.id === 'ckx').kmCorr);
+  expect([c.km, c.motivo]).toEqual([100000, 'Se escribió un cero de más']);
+  await expect(page.locator('.fl-corr').first()).toContainText('Se escribió un cero de más');
 });

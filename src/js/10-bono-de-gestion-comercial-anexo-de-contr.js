@@ -290,6 +290,7 @@ function vInicio(){
   { const dr = diasSinRespaldo(); if (u && DB.pedidos.length && (dr===null || dr>=3)) tareas.push(['', dr===null ? 'Aún no has hecho un respaldo de tus datos. Si pierdes el teléfono, pierdes pedidos y clientes.' : 'Tu último respaldo fue hace '+plural(dr,'día')+'.', '#perfil', 'Respaldar']); }
   { const tc = u ? tareaCatalogo() : null; if (tc) tareas.push(tc); }
   { const to = u ? tareaOfertas() : null; if (to) tareas.push(to); }
+  { const tm = tareaMantencion(); if (tm) tareas.push(tm); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
   const cps = u ? cuponesPend(DB.actual) : []; if (cps.length) tareas.unshift(['', plural(cps.length,'cupón Unired','cupones Unired')+' por pagar ('+clp(cps.reduce((a,c)=>a+c.monto,0))+'). Muéstralo en caja y registra el comprobante.', '#caja', 'Ver']);
   if (esAdmin() && !sesionUser()?.recHash) tareas.push(['info', 'Genera tu código de recuperación por si olvidas la contraseña de administrador.', '#perfil', 'Generar']);

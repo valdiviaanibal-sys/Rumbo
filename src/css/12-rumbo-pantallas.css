@@ -244,3 +244,32 @@ html,body{overflow-x:clip}
 .pv-lotes{list-style:none;margin:0;padding:0;display:grid;gap:4px}.pv-lotes li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px}
 .ct-t tfoot td{background:none!important;border:0!important}
 .ct-t tfoot tr{background:var(--surface-2);border-radius:0 0 12px 12px}
+
+/* --- 2.146: kilometraje y flota --- */
+.q-odo .input{font-size:20px;font-weight:700;letter-spacing:.02em}
+.km-i{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;line-height:1.4}
+.km-i.ok{background:#ECFDF3;color:#05603A}.km-i.ok b{color:#05603A}
+.km-i.mal{background:#FEF3F2;color:#912018;border:1px solid #FECDCA}
+.km-i.salto{background:#FFF4E5;color:#7A4100;border:1px solid #F5C27A}
+.ck-odo-foto{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.odo-mini{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.flota summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fl-c{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:10px}
+.fl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}.fl-h>div{display:flex;flex-direction:column}
+.fl-pat{font-family:var(--f-display,inherit);font-size:20px;letter-spacing:.06em}
+.fl-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4em),1fr));gap:8px}
+.fl-k>div{background:var(--surface-2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.fl-k span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fl-k b{font-size:16px;white-space:nowrap}.fl-k small{font-size:11.5px;color:var(--muted)}
+.fl-bars{display:flex;align-items:flex-end;height:96px;gap:4px;padding-top:16px}
+.fl-bar{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.fl-bar i{display:block;width:70%;max-width:28px;background:var(--accent,#0B6E4F);border-radius:6px 6px 2px 2px}
+.fl-bar.alto i{background:#EA580C}
+.fl-v{font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:2px}.fl-f{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.fl-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fl-l li{display:grid;gap:6px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.fl-li{display:flex;flex-direction:column;gap:2px}.fl-la{display:flex;gap:6px;flex-wrap:wrap}
+.fl-corr{color:#7A4100}.fl-cf{display:grid;gap:6px}
+.fl-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}.fl-cfg .input{width:6.5em}
+.flota .te-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.flota summary{flex-wrap:nowrap}

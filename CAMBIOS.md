@@ -1,5 +1,20 @@
 # Rumbo — registro de cambios
 
+## 2.24 (versión interna 2.146.0 · 15-12-2026)
+- **Odómetro confiable en el Check List.** Se compara con el último registro **de la misma patente** (aunque lo haya
+  hecho otro vendedor):
+  - Igual o menor: **bloquea** («Es el mismo kilometraje de la vez anterior» / «Es menor que el último registrado»).
+  - Sube más de lo normal (2.000 km por semana, ajustable): pide **motivo obligatorio**; el motivo va también en
+    «Observaciones generales» del formulario oficial.
+  - Aviso en vivo mientras escribes: último km del camión, fecha, ruta y cuánto subió.
+  - **Foto del tablero** opcional (cámara), guardada en el teléfono y en los respaldos.
+- **Flota y kilometraje** (en Check List): por camión, odómetro actual, ritmo semanal, km entre cada check list
+  (barras; en naranja los saltos), próxima mantención (del campo del formulario) con km y días estimados.
+  - El **administrador corrige** una lectura equivocada con motivo; queda registrado quién y cuándo.
+  - Administrador ajusta el umbral del salto y el aviso de mantención.
+- **Aviso en Inicio**: «🔧 Camión HKLP21: mantención en 700 km (≈ 4 días)» o «mantención atrasada».
+- Pruebas en hora de Chile (America/Punta_Arenas). 2 pruebas nuevas (26 en total).
+
 ## 2.23 (versión interna 2.145.0 · 15-12-2026)
 - **Vencimiento desde Productos y precios**: cada producto tiene el botón «⏳ Vencimiento» para registrar elaboración,
   vencimiento y unidades de cualquier producto (no solo los que ya tenían vencimiento). Se guarda en el camión de quien

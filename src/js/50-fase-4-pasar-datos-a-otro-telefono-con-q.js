@@ -783,6 +783,10 @@ document.addEventListener('click', async e=>{
     case 'ab-excel': exportarAbast(DB.abast.find(x=>x.id===id)); break;
     /* checklist */
     case 'ck-leer': { try { const cfg = leerForm($('#ck-src').value); DB.ck.config = cfg; guardar(); render(); toast('Formulario conectado: '+plural(cfg.preguntas.length,'pregunta')+'.'); } catch(err){ toast(err.message); } break; }
+    case 'ck-odo-quitar': { ckOdoFoto = null; const b = el.closest('.ck-odo-foto'); if (b) b.outerHTML = campoOdoFotoHtml(); break; }
+    case 'fl-ver': flotaVer = flotaVer===el.dataset.k ? null : el.dataset.k; flotaCorr = null; render(); break;
+    case 'fl-corr': if (!esAdmin()) break; flotaCorr = el.dataset.id || null; render(); if (flotaCorr) setTimeout(()=>$('#fl-km')?.focus(), 50); break;
+    case 'fl-foto': { const d = await FOTOS.get(el.dataset.k).catch(()=>null); if (!d){ toast('La foto no está en este teléfono.'); break; } const w = window.open(); if (w){ w.document.write('<title>Odómetro</title><img src="'+d+'" style="max-width:100%">'); } else toast('Permite las ventanas emergentes para ver la foto.'); break; }
     case 'ck-copiar': copiar(JSON.stringify(DB.ck.config), el); break;
     case 'ck-desconectar': confirmar('Desconectar formulario','Los check list se guardarán solo en este teléfono hasta que lo conectes de nuevo.',()=>{ DB.ck.config=null; guardar(); render(); },'Desconectar'); break;
     case 'ck-reintentar': { const n = await enviarCola(); toast(n?plural(n,'check list enviado','check list enviados')+'.':'No se pudo enviar. Revisa la señal e inténtalo de nuevo.'); render(); break; }
@@ -1279,6 +1283,15 @@ document.addEventListener('submit', async e=>{
     const u = yo(), n = (DB.solOfertas||[]).filter(s=>s.vid===DB.actual).length+1;
     (DB.solOfertas ||= []).push({id:uid(), nro:'SO-'+(u.ruta||'X')+'-'+String(n).padStart(4,'0'), fecha:new Date().toISOString(), vid:DB.actual, vencId:x.id, sku:p.sku, desc:p.desc, uds, vence:x.fecha, ...(x.elab?{elab:x.elab}:{}), precio:p.precio, sugerido:sug, nota:($('#so-nota').value||'').trim(), estado:'pendiente'});
     solSt.vencId = null; guardar(); render(); toast('Solicitud creada. Toca «Enviar por WhatsApp» para mandarla al administrador.', 5000); return; }
+  if (f.id==='f-fl-corr'){
+    if (!esAdmin()) return;
+    const h = DB.ck.historial.find(x=>x.id===f.dataset.id); if (!h) return;
+    const km = kmDe($('#fl-km').value), mot = $('#fl-mot').value.trim();
+    if (!km){ toast('Escribe el kilometraje correcto.'); $('#fl-km').focus(); return; }
+    if (!mot){ toast('Escribe el motivo de la corrección (queda registrado).'); $('#fl-mot').focus(); return; }
+    h.kmCorr = { km, motivo:mot, por:DB.actual, fecha:new Date().toISOString() };
+    flotaCorr = null; guardar(); render(); toast('Kilometraje corregido a '+kmTxt(km)+'. Queda registrado.'); return;
+  }
   if (f.id==='f-venc-prod'){
     const p = prod(f.dataset.sku); if (!p) return;
     const fecha = $('#pv-fecha').value, elab = $('#pv-elab').value || '', cant = parseInt(String($('#pv-cant').value).replace(/\D/g,''),10);
@@ -1341,7 +1354,11 @@ document.addEventListener('submit', async e=>{
       resp.push({id:q.id, titulo:q.titulo, valor: Array.isArray(valor) ? valor.join(', ') : valor, lista: Array.isArray(valor) ? valor : null});
     });
     if (faltan.length){ toast('Falta responder: '+faltan.slice(0,2).join(', ')+(faltan.length>2?' y '+(faltan.length-2)+' más':'')+'.'); return; }
+    { const ek = ckValidarKm(f); if (ek){ toast(ek, 7000); return; } }
+    { const mot = ((f.querySelector('#ck-km-motivo')||{}).value||'').trim(), ro = resp.find(r=>/observaci/i.test(r.titulo||''));
+      if (mot && ro) ro.valor = (ro.valor ? ro.valor+' · ' : '')+'Salto de odómetro: '+mot; }
     const h = {id:uid(), fecha:new Date().toISOString(), vendedorId:DB.actual, respuestas:resp.map(({id,titulo,valor,lista})=>({id,titulo,valor,lista})), formId:(ckCfg()||{}).formId, fallas: resp.filter((r,i)=>(pregs[i].opciones||[]).length && CK_MALO.test(r.valor)).length, envio: ckCfg() ? 'pendiente' : 'local'};
+    await ckGuardarExtrasKm(h, f);
     DB.ck.historial.unshift(h); DB.ck.historial = DB.ck.historial.slice(0,200);
     if (ckCfg()){
       const params = []; resp.forEach(r=>{ if (r.lista) r.lista.forEach(v=>params.push(['entry.'+r.id, v])); else if (r.valor) params.push(['entry.'+r.id, r.valor]); });

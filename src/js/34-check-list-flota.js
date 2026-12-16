@@ -23,6 +23,7 @@ function previoCk(q){
 }
 const urlPrellenado = (formId, respuestas) => 'https://docs.google.com/forms/d/e/'+formId+'/viewform?usp=pp_url&'+respuestas.filter(r=>r.valor).flatMap(r=>(r.lista||[r.valor]).map(v=>'entry.'+encodeURIComponent(r.id)+'='+encodeURIComponent(v))).join('&');
 function campoCk(q){
+  if (esQOdo(q)) return campoOdo(q);
   const pv = previoCk(q);
   const id = 'ck-'+q.id, req = q.req?' <span class="muted xs">(obligatoria)</span>':'';
   if (q.tipo==='radio' && q.opciones.length<=4 && q.opciones.every(o=>o.length<16)) return `<fieldset class="q" style="border:0;margin:0;padding-left:0;padding-right:0"><legend class="lbl" style="padding:0;margin-bottom:8px">${esc(q.titulo)}${req}</legend><div class="okfalla">${q.opciones.map(o=>`<label><input type="radio" name="${id}" value="${esc(o)}" ${pv===o?'checked':''}>${esc(o)}</label>`).join('')}</div></fieldset>`;
@@ -42,6 +43,7 @@ function vChecklist(){
   return `<div><h1>Check List Flota</h1><p class="muted small">Revisión semanal del vehículo · ${cfg?'Conectado al formulario «'+esc(cfg.titulo)+'»':'Formulario oficial sin conectar'}</p></div>
   ${hecho?`<p class="notice ok">Hecho esta semana: ${esc(fechaCorta(hecho.fecha))} a las ${hora(hecho.fecha)}.</p>`:'<p class="notice">Falta el check list de esta semana.</p>'}
   ${DB.ck.cola.length?`<div class="tarea"><span>${plural(DB.ck.cola.length,'check list esperando','check list esperando')} enviarse al formulario oficial.</span><button class="btn sm" type="button" data-a="ck-reintentar">Enviar ahora</button></div>`:''}
+  ${cardFlota()}
   <section class="card"><h2>Nuevo check list</h2>
     <form id="f-ck">${preguntasCk().map(campoCk).join('')}
       <button class="btn primary block" type="submit" style="margin-top:12px">${cfg?'Guardar y enviar al formulario':'Guardar check list'}</button>
