@@ -462,3 +462,22 @@ test('flota: el administrador corrige una lectura equivocada y queda registrado'
   expect([c.km, c.motivo]).toEqual([100000, 'Se escribió un cero de más']);
   await expect(page.locator('.fl-corr').first()).toContainText('Se escribió un cero de más');
 });
+
+test('editar pedido: si el precio se corrigió después, avisa y permite usar el precio de hoy', async ({ page }) => {
+  await entrar(page, 'admin', '1234');
+  await checklistHecho(page);
+  const sku = await page.evaluate(() => { const D = RutaApp._test.db(), c = D.clientes[0], P = D.productos.filter(x => x.precio > 0).slice(0, 2);
+    const its = P.map((p, i) => ({ sku:p.sku, desc:p.desc, cant:2, modo:'unidad', disp:p.disp || 1, precio: i ? p.precio : 99999 }));
+    const tot = its.reduce((a, l) => a + l.cant * l.precio, 0);
+    D.pedidos.push({ id:'pedx', nro:10, seq:10, fecha:new Date().toISOString(), vendedorId:D.actual, clienteId:c.id, items:its, neto:Math.round(tot / 1.19), iva:tot - Math.round(tot / 1.19), total:tot, pago:'efectivo', doc:'boleta', pagado:true, pagoInfo:{ recibido:tot } });
+    D.productos.find(x => x.sku === P[0].sku).precio = 1500;   // corregido en Productos y precios
+    RutaApp._test.guardar(); return P[0].sku; });
+  await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="zz" data-a="ped-editar" data-id="pedx">x</button>'); });
+  await page.click('#zz');
+  await expect(page.locator('.pr-hoy')).toContainText('1 producto tiene otro precio hoy');
+  await page.locator(`[data-a="ped-precio-hoy"][data-sku="${sku}"]`).click();
+  await expect(page.locator('.pr-hoy')).toHaveCount(0);
+  await page.locator('[data-a="paso"][data-n="3"]').first().click();
+  await page.locator('[data-a="confirmar-pedido"]').first().click();
+  await expect.poll(() => page.evaluate(s => RutaApp._test.db().pedidos.find(x => x.id === 'pedx').items.find(l => l.sku === s).precio, sku)).toBe(1500);
+});

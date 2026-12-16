@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.25 (versión interna 2.147.0 · 16-12-2026)
+- **Editar pedido con precio corregido.** Al editar, el pedido conserva el precio con que se hizo (para que los
+  pedidos antiguos no cambien solos). Si después el precio se corrigió en Productos y precios, lista nueva o precio
+  especial, ahora aparece «⚠️ 1 producto tiene otro precio hoy: $99.999 → $1.500» con el botón «Usar $1.500»
+  (o «Usar los precios de hoy» para todos). Caso real: C89-0000010, Delia Paillan, Pepinillo Dill.
+- Cambiar el precio dentro del pedido («Precio de este pedido») ya funcionaba; queda cubierto por prueba.
+- Prueba automática nueva (27 en total).
+
 ## 2.24 (versión interna 2.146.0 · 15-12-2026)
 - **Odómetro confiable en el Check List.** Se compara con el último registro **de la misma patente** (aunque lo haya
   hecho otro vendedor):

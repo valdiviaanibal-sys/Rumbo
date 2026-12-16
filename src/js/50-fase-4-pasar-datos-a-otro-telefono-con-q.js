@@ -627,6 +627,10 @@ document.addEventListener('click', async e=>{
         p.fecha = p.fechaPedido; delete p.fechaPedido; if (p.visitaOrig){ (DB.visitas[p.visitaOrig.dia] ||= {})[p.clienteId] = p.visitaOrig.v; delete p.visitaOrig; } }
       (p.ediciones ||= []).push({fecha:new Date().toISOString(), por:DB.actual, antes, despues:snap(p), nota:'Se quitó el N° '+(fol||'')+'; vuelve a pendiente de facturar'});
       guardar(); render(); toast('Vuelve a pendiente de facturar.'); break; }
+    case 'ped-precio-hoy': case 'ped-precios-hoy': {
+      const L = preciosDesfasados().filter(x=>a==='ped-precios-hoy' || x.sku===el.dataset.sku);
+      L.forEach(x=>{ delete carro.precios[x.sku]; });
+      render(); toast(L.length===1 ? L[0].desc+': ahora '+clp(L[0].hoy)+' c/u. Confirma el pedido para guardar.' : plural(L.length,'precio actualizado','precios actualizados')+'. Confirma el pedido para guardar.', 5000); break; }
     case 'ped-edit-cancelar': { const eid = carro && carro.editId; carroNuevo(); if (eid){ docSel = eid; docAbrir = true; irA('documentos'); } else render(); toast('Edición cancelada. El pedido no cambió.'); break; }
     case 'ped-anular': {
       const p = DB.pedidos.find(x=>x.id===id); const ok = puedeEditar(p, true); if (ok!==true){ toast(ok); break; }

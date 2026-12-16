@@ -171,6 +171,31 @@ function editorPrecio(p, pcl, it){
   </div>`;
 }
 const ppTexto = (p, n) => !(n>0) ? '<span class="muted">Escribe un precio</span>' : n===p.precio ? '<span class="muted">Igual a lista</span>' : n<p.precio ? `<span class="pill ok">−${pctTxt(pctDesc(p.precio,n))} bajo lista</span>` : `<span class="pill warn">+${pctTxt(Math.round((n/p.precio-1)*1000)/10)} sobre lista</span>`;
+/* 2.147: al editar un pedido se conservan los precios con que se hizo (para que un pedido antiguo no cambie solo).
+   Si después se corrigió el precio (Productos y precios, lista nueva, precio especial del cliente), Rumbo lo avisa
+   y deja usar el precio de hoy con un toque, por producto o todos. */
+function precioHoy(p){
+  const s = carro.precios && carro.precios[p.sku], m = carro.manual && carro.manual[p.sku];
+  if (s) delete carro.precios[p.sku]; if (m) delete carro.manual[p.sku];
+  let r; try { r = precioLinea(p); } finally { if (s) carro.precios[p.sku] = s; if (m) carro.manual[p.sku] = m; }
+  return r;
+}
+function preciosDesfasados(){
+  if (!carro || !carro.editId || !carro.precios) return [];
+  return Object.entries(carro.items||{}).filter(([,i])=>i.cant>0).map(([sku])=>{
+    const p = prod(sku), o = carro.precios[sku];
+    if (!p || !o || o.manual || (carro.manual||{})[sku]) return null;
+    const h = precioHoy(p); return h.precio!==o.precio ? { sku, desc:p.desc, antes:o.precio, hoy:h.precio, tipo:h.tipo } : null;
+  }).filter(Boolean);
+}
+const TIPO_HOY = { lista:'lista', oferta:'oferta', especial:'precio especial', volumen:'precio por volumen' };
+function avisoPreciosHoy(){
+  const L = preciosDesfasados(); if (!L.length) return '';
+  return `<div class="pr-hoy" role="status"><b>⚠️ ${L.length===1?'1 producto tiene otro precio hoy':L.length+' productos tienen otro precio hoy'}</b>
+    <span class="xs">Este pedido conserva el precio con que se hizo. Si corregiste el precio (por ejemplo, en Productos y precios), actualízalo aquí.</span>
+    <ul>${L.map(x=>`<li><span class="ph-d">${esc(x.desc)}</span><span class="ph-p"><s>${clp(x.antes)}</s> → <b>${clp(x.hoy)}</b> <small>${esc(TIPO_HOY[x.tipo]||'hoy')}</small></span><button class="btn sm" type="button" data-a="ped-precio-hoy" data-sku="${esc(x.sku)}">Usar ${clp(x.hoy)}</button></li>`).join('')}</ul>
+    ${L.length>1?`<button class="btn sm primary" type="button" data-a="ped-precios-hoy">Usar los precios de hoy en los ${L.length}</button>`:''}</div>`;
+}
 function carroItems(){
   return Object.entries(carro.items).filter(([,i])=>i.cant>0).map(([sku,i])=>{
     const p = prod(sku), o = carro.precios && carro.precios[sku];
@@ -219,6 +244,7 @@ function vPedido(){
       ${(()=>{ const nP = enPedidoSkus().length; if (!nP && !carro.editId) { carro.soloPed = false; return chipsCat('ped', carro.cat||'', carro.fam||''); }
         return `<div class="seg pd-vista" role="group" aria-label="Qué productos ver"><button type="button" data-a="ped-vista" data-k="ped" aria-pressed="${!!carro.soloPed}">${carro.editId?'En el pedido':'En el carro'} <b class="tnum">${nP}</b></button><button type="button" data-a="ped-vista" data-k="todos" aria-pressed="${!carro.soloPed}">Todos los productos</button></div>${carro.soloPed?'':chipsCat('ped', carro.cat||'', carro.fam||'')}`; })()}
       <div class="pd-srow"><div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="buscar">Buscar producto</label><input id="buscar" type="search" value="${esc(carro.q)}" autocomplete="off" placeholder="Buscar por SKU, nombre o código de barras"></div><button class="icon-btn" type="button" data-a="scan" data-d="pedido" aria-label="Escanear código de barras" title="Escanear código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6v12M6.5 6v12M10 6v12M13 6v12M17 6v12M21 6v12"/></svg></button>${carro.editId?'':`<button class="icon-btn pd-catb" type="button" data-a="cat-toggle" aria-expanded="${!!carro.catOpen}" aria-label="Pegar pedido del catálogo" title="Pegar pedido del catálogo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>`}</div></div>${catPanel}${origenBanner()}${vencBannerPedido()}${eanPend?`<p class="notice small" role="status">El código <b>${esc(eanPend)}</b> no está asignado. Busca el producto y toca «Asignar código». <button class="btn sm ghost" type="button" data-a="ean-cancel">Cancelar</button></p>`:''}${alertaDeuda(carro.clienteId)}${sugerenciaPedido()}
+      ${avisoPreciosHoy()}
       <div id="lista-prod" class="pd-lista">${listaPedidoHtml()||`<div class="empty"><h3>Sin resultados para «${esc(carro.q)}»</h3><p>Prueba con el SKU o parte del nombre.</p></div>`}</div>
     </section>
     <div class="sticky-cart${its.length?'':' vacio'}"><button class="cartbar" type="button" data-a="paso" data-n="3" ${its.length?'':'disabled'}><span><b>${clp(t.total)}</b><span class="xs">${plural(its.length,'producto')} · neto ${clp(t.neto)}</span></span><span style="font-weight:600">Cerrar pedido →</span></button></div>`;
@@ -227,7 +253,7 @@ function vPedido(){
     const its = carroItems(); const t = totales(its); const c = cli(carro.clienteId);
     const dd = deudaInfo(carro.clienteId);
     const pickOn = !carro.editId, pf = pickOn ? pickFaltan(its) : 0;
-    cuerpo = `${alertaDeuda(carro.clienteId)}<div class="grid-2">
+    cuerpo = `${alertaDeuda(carro.clienteId)}${avisoPreciosHoy()}<div class="grid-2">
     ${pickOn ? pickingHtml(its) : `<section class="card"><div class="row between" style="align-items:center"><div><h2 style="margin:0">Picking</h2><p class="xs muted" style="margin:2px 0 0">Orden para separar los productos de este pedido.</p></div><button type="button" class="btn sm" data-a="pk-imprimir">🖨 Imprimir picking</button></div></section>`}
     <div class="card"><div class="row between"><h2>Detalle</h2><button class="btn sm ghost" type="button" data-a="paso" data-n="2">Editar productos</button></div>
       ${its.map(l=>`<div class="total-line"><span>${l.cant} × ${esc(l.desc)} <span class="muted xs">(SKU ${esc(l.sku)} · ${l.modo==='display'?envTit(prod(l.sku)).toLowerCase()+' x'+l.disp+' · '+clp(l.precio)+' c/u':'unidad · '+clp(l.precio)+' c/u'})</span></span><span class="num">${clp(lineaSubtotal(l))}</span></div>`).join('')}

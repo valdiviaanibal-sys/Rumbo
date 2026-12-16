@@ -273,3 +273,9 @@ html,body{overflow-x:clip}
 .fl-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}.fl-cfg .input{width:6.5em}
 .flota .te-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .flota summary{flex-wrap:nowrap}
+
+/* --- 2.147: precios de hoy al editar un pedido --- */
+.pr-hoy{display:grid;gap:6px;margin:8px 0 10px;padding:12px;border-radius:14px;background:#FFF4E5;border:1px solid #F5C27A;color:#7A4100}
+.pr-hoy ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.pr-hoy li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:8px 10px;border-radius:10px;background:var(--surface);color:var(--ink,#0B3B2C)}
+.ph-d{font-weight:700;flex:1 1 100%}.ph-p small{color:var(--muted)}.pr-hoy li .btn{flex:none}
