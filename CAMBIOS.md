@@ -1,5 +1,16 @@
 # Rumbo — registro de cambios
 
+## 2.26 (versión interna 2.148.0 · 16-12-2026)
+- **Íconos propios de Rumbo.** Set dibujado a medida (grilla de 24, trazo 1,8 redondeado) con tres capas: trazo,
+  tinte del color del ícono y un detalle naranja, la firma de la brújula del logo. 60 íconos.
+- **Cada pantalla con su ícono.** Merma, venta perdida, mapa, recorrido GPS, reparto, coberturas, competencia, QR,
+  documentos y panel tenían íconos repetidos; ahora cada una tiene el suyo.
+- **Barra inferior**: inactivos sobrios; el activo se eleva, toma tinte y el detalle se enciende en naranja.
+  Botón Pedido con el detalle en blanco.
+- **Pantalla Más**: chips con degradado suave, borde interior y sombra del color de cada sección.
+- **Emojis fuera de la interfaz.** Títulos, botones, chips y avisos usan los íconos de Rumbo (se ven igual en
+  cualquier marca de teléfono). Los mensajes de WhatsApp conservan sus emojis.
+
 ## 2.25 (versión interna 2.147.0 · 16-12-2026)
 - **Editar pedido con precio corregido.** Al editar, el pedido conserva el precio con que se hizo (para que los
   pedidos antiguos no cambien solos). Si después el precio se corrigió en Productos y precios, lista nueva o precio

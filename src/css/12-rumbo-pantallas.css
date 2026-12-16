@@ -279,3 +279,34 @@ html,body{overflow-x:clip}
 .pr-hoy ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
 .pr-hoy li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:8px 10px;border-radius:10px;background:var(--surface);color:var(--ink,#0B3B2C)}
 .ph-d{font-weight:700;flex:1 1 100%}.ph-p small{color:var(--muted)}.pr-hoy li .btn{flex:none}
+
+/* ===== 2.148 · Íconos Rumbo: trazo + tinte + detalle naranja ===== */
+.ri{flex:none;overflow:visible}
+.ri .t{fill:currentColor;stroke:none;opacity:.16}
+.ri .a{stroke:var(--cta,#F25C05)}
+.ri .af{fill:var(--cta,#F25C05);stroke:none}
+.ri-in{width:1.15em;height:1.15em;vertical-align:-.22em;margin:0 .12em 0 0;display:inline-block}
+/* barra inferior y menú lateral: inactivo sobrio, activo con más tinte y un punto de luz */
+.bottom a .ri{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.bottom a:not(.fab) .ri .t{opacity:0}
+.bottom a:not(.fab) .ri .a,.bottom a:not(.fab) .ri .af{stroke:currentColor}
+.bottom a:not(.fab) .ri .af{fill:currentColor;opacity:.55}
+.bottom a[aria-current="page"]:not(.fab) .ri,.bottom a.on:not(.fab) .ri,.bottom a.active:not(.fab) .ri{transform:translateY(-1px) scale(1.08)}
+.bottom a[aria-current="page"]:not(.fab) .ri .t,.bottom a.on:not(.fab) .ri .t,.bottom a.active:not(.fab) .ri .t{opacity:.22}
+.bottom a[aria-current="page"]:not(.fab) .ri .a,.bottom a.on:not(.fab) .ri .a,.bottom a.active:not(.fab) .ri .a{stroke:var(--cta)}
+.bottom a[aria-current="page"]:not(.fab) .ri .af,.bottom a.on:not(.fab) .ri .af,.bottom a.active:not(.fab) .ri .af{fill:var(--cta);opacity:1}
+/* botón naranja central: el detalle pasa a blanco */
+.bottom a.fab .ri .t{opacity:.28;fill:#fff}
+.bottom a.fab .ri .a{stroke:#fff}
+.bottom a.fab .ri .af{fill:#fff}
+.side a .ri .t{opacity:.12}
+.side a[aria-current="page"] .ri .t,.side a.on .ri .t,.side a.active .ri .t{opacity:.24}
+/* botones de color: el detalle naranja no se pierde sobre fondo naranja/verde */
+.btn.primary .ri .a,.btn.cta .ri .a,.btn.ok .ri .a{stroke:currentColor}
+.btn.primary .ri .af,.btn.cta .ri .af,.btn.ok .ri .af{fill:currentColor}
+.btn.primary .ri .t,.btn.cta .ri .t{opacity:.25}
+/* pantalla «Más»: chips con degradado suave, borde interior y sombra de color */
+.mas-ic{background:linear-gradient(145deg,color-mix(in srgb,var(--h) 20%,transparent),color-mix(in srgb,var(--h) 8%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 22%,transparent),0 6px 14px -10px var(--h)}
+.mas-ic .ri .t{opacity:.2}
+.mas-it:active .mas-ic .ri{transform:scale(.92)}
+.mas-ic .ri{transition:transform .15s}

@@ -381,7 +381,7 @@ test('vencimientos: con fecha de elaboración calcula la vida útil y avisa solo
   const x = await page.evaluate(() => RutaApp._test.db().venc.slice(-1)[0]);
   expect([x.elab, x.cant]).toEqual([f(-80), 24]);
   await expect(page.locator('.vu').first()).toContainText('20%');
-  await expect(page.getByText('🏷️ Pide oferta ya').first()).toBeVisible();
+  await expect(page.getByText('Pide oferta ya').first()).toBeVisible();
   await page.evaluate(() => { location.hash = '#inicio'; });
   await expect(page.getByText('necesita oferta: le queda poca vida útil')).toBeVisible();
   // pide la oferta → el aviso desaparece y la solicitud lleva la elaboración
@@ -480,4 +480,17 @@ test('editar pedido: si el precio se corrigió después, avisa y permite usar el
   await page.locator('[data-a="paso"][data-n="3"]').first().click();
   await page.locator('[data-a="confirmar-pedido"]').first().click();
   await expect.poll(() => page.evaluate(s => RutaApp._test.db().pedidos.find(x => x.id === 'pedx').items.find(l => l.sku === s).precio, sku)).toBe(1500);
+});
+
+test('íconos: cada pantalla de «Más» tiene su propio ícono y la interfaz no muestra emojis', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(()=>{ location.hash='#mas'; });
+  await expect(page.locator('.mas-it').first()).toBeVisible();
+  const clases = await page.locator('.mas-ic svg').evaluateAll(l => l.map(s => [...s.classList].find(c => c.startsWith('ri-') && c!=='ri-in')));
+  expect(clases.length).toBeGreaterThan(10);
+  expect(new Set(clases).size).toBe(clases.length);
+  await page.evaluate(()=>{ document.querySelector('#view').insertAdjacentHTML('beforeend','<h3 id="zz">📍 Ubicación ✅</h3>'); });
+  await expect(page.locator('#zz svg.ri-in')).toHaveCount(2);
+  await expect(page.locator('#zz')).toHaveText(/Ubicación/);
+  expect(await page.locator('#zz').innerText()).not.toMatch(/📍|✅/u);
 });
