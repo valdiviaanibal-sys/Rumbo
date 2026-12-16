@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.27 (versión interna 2.149.0 · 16-12-2026)
+- **Reparto de pendientes con ícono propio**: camión con reloj naranja (la metáfora estándar de «entrega pendiente»
+  en logística), distinto del camión de Abastecimiento. Si hay entregas, el reloj avanza y una burbuja naranja
+  muestra cuántas paradas faltan. Sin entregas, queda quieto y sin burbuja.
+
 ## 2.26 (versión interna 2.148.0 · 16-12-2026)
 - **Íconos propios de Rumbo.** Set dibujado a medida (grilla de 24, trazo 1,8 redondeado) con tres capas: trazo,
   tinte del color del ícono y un detalle naranja, la firma de la brújula del logo. 60 íconos.

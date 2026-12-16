@@ -310,3 +310,12 @@ html,body{overflow-x:clip}
 .mas-ic .ri .t{opacity:.2}
 .mas-it:active .mas-ic .ri{transform:scale(.92)}
 .mas-ic .ri{transition:transform .15s}
+
+/* 2.149 · Reparto de pendientes: camión con reloj; si hay entregas, el reloj corre y muestra cuántas paradas */
+.ri-reparto .rep-h{transform-origin:7.4px 7.6px}
+.mas-it.viva .ri-reparto .rep-h{animation:repTic 4s steps(12) infinite}
+@keyframes repTic{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mas-it.viva .ri-reparto .rep-h{animation:none}}
+.mas-ic{position:relative}
+.mas-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--cta,#F25C05);color:#fff;font:700 11px/20px var(--font,inherit);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--surface,#fff);font-variant-numeric:tabular-nums}
+.mas-ic .ri-reparto circle[fill]{fill:var(--surface,#fff)}

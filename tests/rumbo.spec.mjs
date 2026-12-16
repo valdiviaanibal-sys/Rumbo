@@ -494,3 +494,12 @@ test('íconos: cada pantalla de «Más» tiene su propio ícono y la interfaz no
   await expect(page.locator('#zz')).toHaveText(/Ubicación/);
   expect(await page.locator('#zz').innerText()).not.toMatch(/📍|✅/u);
 });
+
+test('reparto: con entregas pendientes el ícono muestra el reloj activo y la cantidad de paradas', async ({ page }) => {
+  await entrar(page);
+  await page.evaluate(()=>{ const D=RutaApp._test.db(); D.pedidos.slice(0,2).forEach(p=>{ p.vendedorId=D.actual; p.entrega={estado:'pendiente',fecha:new Date().toISOString().slice(0,10)}; }); RutaApp._test.guardar(); location.hash='#mas'; });
+  const t = page.locator('.mas-it[href="#reparto"]');
+  await expect(t).toHaveClass(/viva/);
+  await expect(t.locator('svg.ri-reparto')).toHaveCount(1);
+  await expect(t.locator('.mas-n')).toHaveText(/^[1-9]/);
+});
