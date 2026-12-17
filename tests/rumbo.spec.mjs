@@ -527,3 +527,22 @@ test('cierre: el saldo de días anteriores ya rendido se deja en $0 sin tocar lo
   await expect.poll(() => page.evaluate(() => RutaApp._test.saldo())).toBe(antes - (antes - 3000 - (antes - 2749017 - 3000)));
   await expect(page.getByText('Saldo que venía de días anteriores')).toHaveCount(0);
 });
+
+test('traspaso: Enviar por WhatsApp arma un comprobante en imagen con detalle y QR', async ({ page }) => {
+  await entrar(page);
+  const r = await page.evaluate(async () => {
+    const DB = RutaApp._test.db(); const otro = DB.vendedores.find(v => v.id !== DB.actual); const yo = DB.vendedores.find(v => v.id === DB.actual);
+    const t = { id: 'trimg', nro: 'C89-000123', fecha: new Date().toISOString(), origenId: yo.id, destinoId: otro.id, origen: { nombre: yo.nombre, ruta: yo.ruta || 'C89' }, destino: { nombre: otro.nombre, ruta: otro.ruta || 'C88' }, estado: 'enviado', motivo: 'Reposición de stock',
+      items: [{ sku: '1001', desc: 'Papas fritas corte americano 180 g', uds: 12, precio: 1290 }, { sku: '1002', desc: 'Pepinillos dill 450 g', uds: 5, precio: 2190 }] };
+    DB.traspasos = (DB.traspasos || []).concat([t]); RutaApp._test.guardar();
+    const { cv, url } = await RutaApp._test.trImagen(t); const txt = await RutaApp._test.trTextoCorto(t);
+    return { w: cv.width, h: cv.height, url, txt, png: cv.toDataURL('image/png').length };
+  });
+  expect(r.w).toBe(1080); expect(r.h).toBeGreaterThan(1500); expect(r.png).toBeGreaterThan(20000);
+  expect(r.url).toMatch(/#q=Z/);
+  expect(r.txt).toContain('Cargar en Rumbo'); expect(r.txt).not.toContain('Cargar con un toque');
+  await page.evaluate(() => { location.hash = '#traspasos'; });
+  await page.getByRole('button', { name: 'Historial', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Enviar por WhatsApp' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar imagen' }).first()).toBeVisible();
+});

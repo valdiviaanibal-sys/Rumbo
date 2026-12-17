@@ -343,6 +343,8 @@ document.addEventListener('click', async e=>{
     case 'rf-enviar': rfEnviar(el.dataset.k); break;
     case 'rf-recibir': rfRecibir(); break;
     case 'qr-llave-del': if (DB.llaves){ delete DB.llaves[id]; guardar(); render(); toast('Llave olvidada. Se registrará de nuevo con el próximo QR de ese teléfono.'); } break;
+    case 'tr-wa': { const t = trLista().find(x=>x.id===id); if (t) await trEnviarWa(t); break; }
+    case 'tr-img': { const t = trLista().find(x=>x.id===id); if (t) await trVerImagen(t); break; }
     case 'tr-qr': { const t = trLista().find(x=>x.id===id); if (t) qrMostrarTraspaso(t); break; }
     case 'tra-qr': { const t = trLista().find(x=>x.id===id); if (t) qrMostrarSolicitud(t); break; }
     case 'tr-acuse': { const t = trLista().find(x=>x.id===id); if (t) qrMostrarAcuse(t); break; }

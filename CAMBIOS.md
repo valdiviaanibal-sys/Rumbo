@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.30 (versión interna 2.152.0 · 17-12-2026)
+- **Traspaso como comprobante en imagen.** «Enviar por WhatsApp» comparte una imagen con el detalle completo
+  (origen, destino, productos, cantidades, totales) y el QR firmado para cargarlo con un toque, en vez del texto con
+  un enlace largo. El QR se lee aunque WhatsApp comprima la imagen. Nuevo botón «Guardar imagen».
+- Si el teléfono no puede compartir imágenes, se envía el texto de siempre con el enlace comprimido (más corto).
+
 ## 2.29 (versión interna 2.151.0 · 17-12-2026)
 - **Saldo de días anteriores en el cierre.** Si la caja arrastra efectivo de días en que no se registró la
   rendición (por ejemplo, datos traídos de Ruta App), el cierre ofrece «Ya lo rendí · dejar en $0»: registra una
