@@ -596,3 +596,20 @@ test('catálogo: las ofertas se destacan (chip con cantidad, vitrina y tarjetas 
   await page.locator('.chip.chof').click();
   await expect(page.locator('.vit')).toHaveCount(0);
 });
+
+test('catálogo: tocar la foto abre el visor con zoom, agregar y cierre con «atrás»', async ({ page }) => {
+  await entrar(page);
+  const html = await page.evaluate(() => RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null }));
+  await page.setContent(html);
+  const img = page.locator('#grid > .card .ph img').first();
+  if (!(await img.count())) test.skip(true, 'datos de ejemplo sin fotos');
+  await img.click();
+  await expect(page.locator('#vz')).toBeVisible();
+  const vi = page.locator('#vz .vz-st img'); const bb = await vi.boundingBox();
+  await page.mouse.dblclick(bb.x + bb.width/2, bb.y + bb.height/2);
+  await expect(vi).toHaveAttribute('style', /scale\(2\.5\)/);
+  await page.locator('#vz [data-vq="1"]').click();
+  await expect(page.locator('#ver')).toContainText('1 producto');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#vz')).toHaveCount(0);
+});

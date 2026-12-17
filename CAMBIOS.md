@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.34 (versión interna 2.156.0 · 17-12-2026)
+- **Visor de fotos en el catálogo.** Tocar la foto (lupa en la esquina) la abre a pantalla completa: pellizcar o
+  doble toque para acercar hasta 4x, arrastrar para mover, deslizar a los lados para ver el producto siguiente,
+  deslizar hacia abajo o «atrás» del teléfono para cerrar. Muestra precio, oferta y ahorro, y se agrega al
+  pedido desde ahí mismo.
+
 ## 2.33 (versión interna 2.155.0 · 17-12-2026)
 - **Catálogo al instante.** Con la cuenta de la nube, cada cambio de stock, precio, producto u oferta se publica
   solo unos 12 segundos después del último cambio (una carga de muchos productos sale en una sola publicación).
