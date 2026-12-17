@@ -12,7 +12,11 @@ function ghGuardarCfg(c){ try { if (c) localStorage.setItem(GH_SES, JSON.stringi
    usuario.github.io/Rumbo/catalogo/ → repositorio Rumbo, archivo src/static/catalogo/index.html */
 function ghDestino(url){
   const m = String(url||'').match(/^https:\/\/([^./]+)\.github\.io\/([^/]+)\/?(catalogo\/?)?$/i);
-  if (!m) return null;
+  if (!m){
+    /* 2.150 · dominio propio: rumbo.avaldiviai.cl/catalogo/ sigue publicando en el repositorio Rumbo */
+    const d = String(url||'').match(/^https:\/\/([^/]+)\/(catalogo\/?)?$/i);
+    return d && SITIO.dominios.includes(d[1].toLowerCase()) ? { owner:SITIO.gh.owner, repo:SITIO.gh.repo, path: d[2] ? 'src/static/catalogo/index.html' : 'index.html' } : null;
+  }
   const owner = m[1], repo = m[2];
   return m[3] ? { owner, repo, path:'src/static/catalogo/index.html' } : { owner, repo, path:'index.html' };
 }

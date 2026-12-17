@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.28 (versión interna 2.150.0 · 16-12-2026)
+- **Lista para el dominio propio rumbo.avaldiviai.cl.** La app y el catálogo reconocen el dominio nuevo; publicar el
+  catálogo con un toque sigue apuntando al repositorio Rumbo. El dominio se activa agregando el archivo DOMINIO
+  (el build crea el CNAME para GitHub Pages) cuando el DNS ya responde.
+
 ## 2.27 (versión interna 2.149.0 · 16-12-2026)
 - **Reparto de pendientes con ícono propio**: camión con reloj naranja (la metáfora estándar de «entrega pendiente»
   en logística), distinto del camión de Abastecimiento. Si hay entregas, el reloj avanza y una burbuja naranja

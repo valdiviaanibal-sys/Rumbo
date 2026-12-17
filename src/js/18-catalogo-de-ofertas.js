@@ -87,9 +87,9 @@ function cardOfertasCat(ofAll, st){
    El archivo del catálogo se sube a una dirección fija (GitHub Pages: carpeta catalogo/ del repositorio).
    El QR apunta siempre a esa dirección; al cambiar precios se sube el archivo nuevo y el QR impreso sigue sirviendo.
    Va sin precios por cliente: es público. */
-function catWebBase(){ return /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/,'') : 'https://valdiviaanibal-sys.github.io/Rumbo/'; }
+function catWebBase(){ return (/\.github\.io$/.test(location.hostname) || SITIO.dominios.includes(location.hostname)) ? location.origin + location.pathname.replace(/[^/]*$/,'') : 'https://valdiviaanibal-sys.github.io/Rumbo/'; }
 function catWebUrl(){ return (DB.catWeb && DB.catWeb.url) || catWebBase()+'catalogo/'; }
-function catWebSubir(){ const m = catWebUrl().match(/^https:\/\/([^./]+)\.github\.io\/([^/]+)\/catalogo\/?$/); return m ? 'https://github.com/'+m[1]+'/'+m[2]+'/upload/main/src/static/catalogo' : ''; }
+function catWebSubir(){ const d = ghDestino(catWebUrl()); if (d && d.path.startsWith('src/')) return 'https://github.com/'+d.owner+'/'+d.repo+'/upload/main/src/static/catalogo'; const m = catWebUrl().match(/^https:\/\/([^./]+)\.github\.io\/([^/]+)\/catalogo\/?$/); return m ? 'https://github.com/'+m[1]+'/'+m[2]+'/upload/main/src/static/catalogo' : ''; }
 function catWebHtml(sel, waOk){
   const url = catWebUrl(), sub = catWebSubir(), w = DB.catWeb || {};
   return `<div class="cat-web"><div class="cw-h"><span class="cw-ic" aria-hidden="true">🌐</span><div><b>Catálogo en la web · QR fijo</b><span class="xs muted">Como la carta de un local: el cliente escanea el QR y ve el catálogo completo con carrito, sin recibir ningún archivo.</span></div></div>

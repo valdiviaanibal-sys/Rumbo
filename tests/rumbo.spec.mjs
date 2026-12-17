@@ -503,3 +503,10 @@ test('reparto: con entregas pendientes el ícono muestra el reloj activo y la ca
   await expect(t.locator('svg.ri-reparto')).toHaveCount(1);
   await expect(t.locator('.mas-n')).toHaveText(/^[1-9]/);
 });
+
+test('dominio propio: el catálogo en rumbo.avaldiviai.cl publica en el repositorio Rumbo', async ({ page }) => {
+  await entrar(page);
+  const d = await page.evaluate(() => RutaApp._test.ghDestino('https://rumbo.avaldiviai.cl/catalogo/'));
+  expect(d).toEqual({ owner:'valdiviaanibal-sys', repo:'Rumbo', path:'src/static/catalogo/index.html' });
+  expect(await page.evaluate(() => RutaApp._test.ghDestino('https://otro.cl/catalogo/'))).toBeNull();
+});
