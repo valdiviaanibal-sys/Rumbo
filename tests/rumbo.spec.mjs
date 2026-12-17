@@ -578,3 +578,21 @@ test('catálogo: con cuenta de nube se publica sin clave de GitHub', async ({ pa
   expect(subido).toMatch(/^\s*<!DOCTYPE html/i);
   expect(await page.evaluate(() => RutaApp._test.db().catWeb.slug)).toBe('avaldivia');
 });
+
+test('catálogo: las ofertas se destacan (chip con cantidad, vitrina y tarjetas de oferta)', async ({ page }) => {
+  await entrar(page);
+  const html = await page.evaluate(() => {
+    const DB = RutaApp._test.db(); const p = DB.productos.find(x => x.precio > 0);
+    p.oferta = Math.round(p.precio * 0.7); p.ofertaHasta = new Date(Date.now() + 5*864e5).toISOString().slice(0,10);
+    (DB.stock[DB.actual] ||= {})[p.sku] = { fisico: 50 };
+    return RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null });
+  });
+  await page.setContent(html);
+  await expect(page.locator('.chip.chof .n')).toHaveText(/^[1-9]/);
+  await expect(page.locator('.vit')).toBeVisible();
+  await expect(page.locator('.card.of').first()).toBeVisible();
+  await page.locator('.vc .add').first().click();
+  await expect(page.locator('#ver')).toContainText('1 producto');
+  await page.locator('.chip.chof').click();
+  await expect(page.locator('.vit')).toHaveCount(0);
+});

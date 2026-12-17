@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.32 (versión interna 2.154.0 · 17-12-2026)
+- **Ofertas que se notan en el catálogo.** Chip «Ofertas» con llama, degradado naranja-rojo, cantidad y punto
+  animado. Al inicio, «Ofertas de la semana»: carrusel con % de descuento, precio antes/ahora, «Ahorras $X c/u»,
+  cuenta regresiva de días y botón para agregar directo. En la grilla, las ofertas llevan borde naranja, cinta
+  «OFERTA», precio rebajado grande y el ahorro por unidad. Las promociones «Lleva N paga M» también cuentan.
+
 ## 2.31 (versión interna 2.153.0 · 17-12-2026)
 - **El catálogo web se publica solo, sin claves de GitHub.** Usa la cuenta de la nube (la misma del respaldo):
   «Publicar catálogo» lo sube a la nube de Rumbo y, desde ahí, cada cambio de precios, stock u ofertas se publica

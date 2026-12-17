@@ -65,7 +65,45 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10p
 .btn{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:12px;padding:12px;font:700 15px inherit;font-family:inherit;text-align:center;text-decoration:none}
 .btn.wa{background:#25D366;border-color:#25D366;color:#06301A}
 .pie{padding:8px 16px 24px;text-align:center;color:var(--muted);font-size:12px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.sheet{align-items:center;justify-content:center}.sheet>div{max-width:520px;border-radius:20px}}
+
+/* 2.154 · Ofertas que se notan: chip con fuego, vitrina con cuenta regresiva y tarjetas de oferta */
+.chip.chof{position:relative;border:0;color:#fff;background:linear-gradient(135deg,#DC2626,#EA580C 55%,#F59E0B);box-shadow:0 6px 16px -8px rgba(234,88,12,.9);padding-left:30px;font-weight:800}
+.chip.chof::before{content:"";position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 22c-4 0-7-2.8-7-6.6 0-4 3.3-5.9 4-10.4 2.7 1.5 4.5 3.9 4.8 6.5 1-.6 1.7-1.7 1.9-3.1C17.6 10.2 19 12.7 19 15.4 19 19.2 16 22 12 22z'/%3E%3C/svg%3E") center/contain no-repeat}
+.chip.chof .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.25);font-variant-numeric:tabular-nums}
+.chip.chof[aria-pressed=true]{background:linear-gradient(135deg,#991B1B,#C2410C);box-shadow:inset 0 0 0 2px #fff,0 6px 16px -8px rgba(234,88,12,.9)}
+.chip.chof::after{content:"";position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:#FDE047;box-shadow:0 0 0 0 rgba(253,224,71,.8);animation:chpulse 1.8s infinite}
+@keyframes chpulse{70%{box-shadow:0 0 0 8px rgba(253,224,71,0)}100%{box-shadow:0 0 0 0 rgba(253,224,71,0)}}
+.vit{grid-column:1/-1;margin:-12px calc(-1*max(16px,env(safe-area-inset-left))) 6px;padding:16px max(16px,env(safe-area-inset-left)) 18px;background:linear-gradient(160deg,#7F1D1D 0%,#C2410C 55%,#F59E0B 130%);color:#fff;position:relative;overflow:hidden}
+.vit::before{content:"";position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%)}
+.vit-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;position:relative}
+.vit-h small{display:block;font:800 11px inherit;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;color:#FED7AA}
+.vit-h h2{margin:2px 0 0;font-size:21px;line-height:1.1;letter-spacing:-.01em}
+.cnt{flex:none;text-align:center;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 10px;line-height:1.05}
+.cnt b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.cnt span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#FED7AA}
+.cnt.urg{background:#FDE047;color:#7C2D12;border-color:#FDE047}.cnt.urg span{color:#7C2D12}
+.vit-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px calc(-1*max(16px,env(safe-area-inset-left))) 0;padding:2px max(16px,env(safe-area-inset-left)) 6px;scrollbar-width:none}.vit-l::-webkit-scrollbar{display:none}
+.vc{flex:0 0 150px;scroll-snap-align:start;background:#fff;color:#0E1726;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 26px -16px rgba(0,0,0,.6);position:relative}
+.vc .ph{aspect-ratio:1.1}
+.vc .pct{position:absolute;top:8px;left:8px;background:#DC2626;color:#fff;font:900 15px inherit;font-family:inherit;padding:4px 8px;border-radius:9px;transform:rotate(-4deg);box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}
+.vc .pct.esp{background:#7C3AED;font-size:11px;transform:none}
+.vc .in2{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.vc .d{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc .np{color:#C2410C;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.vc .an{color:#6B7280;font-size:11.5px}.an s{color:inherit}.card.of .pr .an{order:-1;font-size:12.5px;color:var(--muted)}
+.ah{display:inline-block;align-self:flex-start;margin-top:2px;padding:2px 7px;border-radius:999px;background:#DCFCE7;color:#166534;font-size:11px;font-weight:800}
+.vc .add,.vc .step{margin-top:auto}
+.vc .add{background:#C2410C;color:#fff;padding:8px;font-size:13px}
+.vit-ver{position:relative;margin-top:12px;width:100%;border:0;border-radius:12px;padding:11px;background:rgba(255,255,255,.16);color:#fff;font:800 14px inherit;font-family:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.card.of{border:2px solid #F97316;box-shadow:0 10px 24px -16px rgba(234,88,12,.9)}
+.card.of .ph::after{content:"OFERTA";position:absolute;top:14px;right:-30px;width:110px;transform:rotate(45deg);background:#DC2626;color:#fff;text-align:center;font:900 10px inherit;font-family:inherit;letter-spacing:.12em;padding:3px 0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.card.of .badge{font-size:15px;font-weight:900;padding:5px 9px;border-radius:10px;background:linear-gradient(135deg,#DC2626,#EA580C);transform:rotate(-4deg);box-shadow:0 6px 12px -6px rgba(220,38,38,.9)}
+.card.of .pr b{color:#C2410C;font-size:20px;font-weight:900}
+.card.of .pr s{order:-1;font-size:12.5px}
+.card.of .add{background:#C2410C}
+.card.of .pm{background:linear-gradient(135deg,#FEF3C7,#FFEDD5);color:#9A3412;border:1px solid #FDBA74}
+@media (prefers-color-scheme:dark){.vc{background:#131C2E;color:#E8EDF6}.vc s{color:#97A3B8}.vc .np,.card.of .pr b{color:#FF9B52}.ah{background:#0F3324;color:#7EE2A8}.card.of .pm{background:#3A1F0B;color:#FDBA74;border-color:#7C2D12}}
+@media (prefers-reduced-motion:reduce){.chip.chof::after{animation:none}}
+@media (min-width:700px){.vc{flex-basis:180px}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.sheet{align-items:center;justify-content:center}.sheet>div{max-width:520px;border-radius:20px}}
 `;
 const CAT_JS = String.raw`
 (function(){
@@ -85,15 +123,36 @@ function sub(p,c,m){ return uds(p,c,m)*p.p; }
 function items(){ return Object.keys(C).filter(function(s){ return C[s]>0 && P[s]; }); }
 function total(){ return items().reduce(function(a,s){ return a+sub(P[s],C[s],md(P[s])); },0); }
 var $ = function(s){ return document.querySelector(s); };
+function esOf(p){ return !!(p.o || p.pm); }
+function ahorro(p){ return p.l && p.l>p.p ? p.l-p.p : 0; }
+function diasRest(){ var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(D.vence||''); if (!m) return null; var f = new Date(+m[3], +m[2]-1, +m[1], 23, 59, 59); return Math.ceil((f - Date.now())/864e5); }
+function nOf(){ return D.p.filter(function(p){ return esOf(p) && !p.a; }).length; }
+function tarjetaV(p){
+  var c = C[p.s]||0, m = md(p), a = ahorro(p);
+  return '<article class="card vc" data-s="'+esc(p.s)+'"><div class="ph">'+(p.i?'<img loading="lazy" alt="" src="'+p.i+'">':'<span class="sin">Sin foto</span>')+
+    (p.o?'<span class="pct'+(p.o.charAt(0)==='−'?'':' esp')+'">'+esc(p.o)+'</span>':'')+'</div>'+
+    '<div class="in2"><div class="d">'+esc(p.d)+'</div>'+(p.l?'<span class="an">Antes <s>'+clp(p.l)+'</s></span>':'')+'<div class="np">'+clp(p.p)+' <small style="font-size:11px;font-weight:600;color:#6B7280">c/u</small></div>'+
+    (a?'<span class="ah">Ahorras '+clp(a)+' c/u</span>':p.pm?'<span class="ah" style="background:#FEF3C7;color:#9A3412">'+esc(p.pm)+'</span>':'')+
+    (c?'<div class="step"><button data-q="-1" aria-label="Quitar uno">−</button><b>'+c+' '+(m==='d'?(p.e==='c'?(c===1?'caja':'cajas'):p.e==='t'?(c===1?'tira':'tiras'):'disp'):'un')+'</b><button data-q="1" aria-label="Agregar uno">+</button></div>':'<button class="add" data-q="1">Agregar</button>')+
+    '</div></article>';
+}
+function vitrina(){
+  var l = D.p.filter(function(p){ return esOf(p) && !p.a; }).sort(function(a,b){ return (b.l?(b.l-b.p)/b.l:0)-(a.l?(a.l-a.p)/a.l:0); });
+  if (!l.length) return '';
+  var d = diasRest(), cnt = d==null ? '' : '<div class="cnt'+(d<=2?' urg':'')+'"><b>'+(d<=0?'Hoy':d)+'</b><span>'+(d<=0?'último día':d===1?'día':'días')+'</span></div>';
+  return '<section class="vit" aria-label="Ofertas de la semana"><div class="vit-h"><div><small>🔥 Ofertas de la semana</small><h2>'+l.length+' producto'+(l.length>1?'s':'')+' con precio rebajado</h2></div>'+cnt+'</div>'+
+    '<div class="vit-l">'+l.slice(0,12).map(tarjetaV).join('')+'</div>'+
+    '<button class="vit-ver" data-f="of">Ver todas las ofertas →</button></section>';
+}
 function tarjeta(p){
   var m = md(p), c = C[p.s]||0, ag = p.a;
   var eN = envN(p), env = p.x>1 && p.v!=='u' && m==='d';
   /* primero el precio por unidad; debajo el total del envase */
   var prDisp = p.x>1 && p.v!=='u' ? '<span>'+eN+' x'+p.x+': <b style="font-size:14px;color:var(--fg)">'+clp(p.x*p.p)+'</b>'+(p.v==='e'?' · solo por '+eN.toLowerCase():'')+'</span>' : '';
-  return '<article class="card'+(ag?' ag':'')+'" data-s="'+esc(p.s)+'">'+
+  return '<article class="card'+(ag?' ag':'')+(esOf(p)&&!ag?' of':'')+'" data-s="'+esc(p.s)+'">'+
     '<div class="ph">'+(p.i?'<img loading="lazy" alt="" src="'+p.i+'">':'<span class="sin">Sin foto</span>')+(p.o&&!ag?'<span class="badge">'+esc(p.o)+'</span>':'')+(ag?'<span class="cinta">'+(ag===2?'En camino':'Agotado')+'</span>':'')+'</div>'+
     '<div class="info"><div class="d">'+esc(p.d)+'</div><div class="sku">SKU '+esc(p.s)+'</div>'+(p.pm?'<div class="pm">'+esc(p.pm)+'</div>':'')+
-    '<div class="pr">'+(p.l?'<s>'+clp(p.l)+' c/u</s>':'')+'<b>'+clp(p.p)+' <small style="font-size:12px;font-weight:500;color:var(--muted)">c/u</small></b>'+prDisp+'</div>'+
+    '<div class="pr">'+(p.l?'<span class="an">Antes <s>'+clp(p.l)+' c/u</s></span>':'')+'<b>'+clp(p.p)+' <small style="font-size:12px;font-weight:500;color:var(--muted)">c/u</small></b>'+(ahorro(p)&&!ag?'<span class="ah">Ahorras '+clp(ahorro(p))+' c/u</span>':'')+prDisp+'</div>'+
     (ag===2?'<div class="trx">🚚 '+esc(D.ta||'Producto en tránsito a la sucursal')+'. Puedes pedirlo igual.</div>':ag?'<div class="trx ago">Sin stock por ahora. Puedes pedirlo y te confirmamos.</div>':'')+
     ((p.x>1&&!p.v?'<div class="seg"><button data-m="d" aria-pressed="'+(m==='d')+'">'+eN+' x'+p.x+'</button><button data-m="u" aria-pressed="'+(m==='u')+'">Unidad</button></div>':(p.x>1?'<div class="seg"><span style="padding:6px 10px;font-size:12px;color:var(--muted)">Solo '+(p.v==='u'?'por unidad':(p.e==='c'?'por caja':p.e==='t'?'por tira':'por display')+' x'+p.x)+'</span></div>':''))+
       (c?'<div class="step"><button data-q="-1" aria-label="Quitar uno">−</button><b>'+c+' '+(m==='d'?(p.e==='c'?(c===1?'caja':'cajas'):p.e==='t'?(c===1?'tira':'tiras'):'disp'):'un')+'</b><button data-q="1" aria-label="Agregar uno">+</button></div>':'<button class="add" data-q="1">'+(ag?'Pedir igual':'Agregar')+'</button>'))+
@@ -101,7 +160,7 @@ function tarjeta(p){
 }
 function lista(){
   var n = norm(q);
-  return D.p.filter(function(p){ return (!n || norm(p.d+' '+p.s+' '+p.f+' '+p.c).indexOf(n)>=0) && (!cat || p.c===cat) && (!fam || p.f===fam) && (filtro!=='of' || p.o) && (filtro!=='car' || C[p.s]>0); });
+  return D.p.filter(function(p){ return (!n || norm(p.d+' '+p.s+' '+p.f+' '+p.c).indexOf(n)>=0) && (!cat || p.c===cat) && (!fam || p.f===fam) && (filtro!=='of' || esOf(p)) && (filtro!=='car' || C[p.s]>0); });
 }
 function pintar(){
   var l = lista();
@@ -109,6 +168,8 @@ function pintar(){
   if (cat) D.p.forEach(function(p){ if (p.c===cat && p.f && fs.indexOf(p.f)<0) fs.push(p.f); });
   if (fe){ fe.innerHTML = fs.length>1 ? fs.map(function(x){ return '<button class="chip" data-g="'+esc(x)+'">'+esc(x)+'</button>'; }).join('') : ''; fe.hidden = !(fs.length>1); }
   var h = '', ult = null, ultF = null;
+  if (!q && !cat && !filtro) h += vitrina();
+  if (filtro==='of') l = l.slice().sort(function(a,b){ return (a.a?1:0)-(b.a?1:0); });
   l.forEach(function(p){ if (p.c!==ult){ ult = p.c; ultF = null; h += '<h2 class="gt">'+esc(p.c)+'</h2>'; } if (p.f && p.f!==ultF){ h += '<h3 class="gf">'+esc(p.f)+'</h3>'; } ultF = p.f; h += tarjeta(p); });
   $('#grid').innerHTML = l.length ? h : '<div class="vacio">No hay productos que coincidan.</div>';
   barra();
@@ -120,15 +181,15 @@ function barra(){
   b.innerHTML = its.length ? '<span>Ver pedido · '+its.length+' producto'+(its.length>1?'s':'')+'</span><span>'+clp(t)+'</span>' : '<span>Tu pedido está vacío</span><span></span>';
   [].forEach.call(document.querySelectorAll('.chip'), function(x){ var c = x.getAttribute('data-c'), f = x.getAttribute('data-f'), g = x.getAttribute('data-g'); x.setAttribute('aria-pressed', g!==null ? g===fam : c!==null ? c===cat : (f==='' ? (filtro==='' && !cat) : f===filtro)); });
 }
-function cambiar(s, d){ var c = (C[s]||0)+d; if (c<=0) delete C[s]; else C[s]=c; guardar(); var el = document.querySelector('.card[data-s="'+CSS.escape(s)+'"]'); if (el) el.outerHTML = tarjeta(P[s]); barra(); }
+function cambiar(s, d){ var c = (C[s]||0)+d; if (c<=0) delete C[s]; else C[s]=c; guardar(); [].forEach.call(document.querySelectorAll('.card[data-s="'+CSS.escape(s)+'"]'), function(el){ el.outerHTML = el.classList.contains('vc') ? tarjetaV(P[s]) : tarjeta(P[s]); }); barra(); }
 document.addEventListener('click', function(e){
   var t = e.target.closest('button,[data-f]'); if (!t) return;
   var card = t.closest('.card');
   if (card && t.hasAttribute('data-q')) return cambiar(card.getAttribute('data-s'), +t.getAttribute('data-q'));
-  if (card && t.hasAttribute('data-m')){ var s = card.getAttribute('data-s'); modo[s] = t.getAttribute('data-m'); guardar(); card.outerHTML = tarjeta(P[s]); barra(); return; }
+  if (card && t.hasAttribute('data-m')){ var s = card.getAttribute('data-s'); modo[s] = t.getAttribute('data-m'); guardar(); card.outerHTML = card.classList.contains('vc') ? tarjetaV(P[s]) : tarjeta(P[s]); barra(); return; }
   if (t.hasAttribute('data-g')){ fam = fam===t.getAttribute('data-g') ? '' : t.getAttribute('data-g'); pintar(); return; }
   if (t.hasAttribute('data-c')){ cat = cat===t.getAttribute('data-c') ? '' : t.getAttribute('data-c'); fam = ''; pintar(); return; }
-  if (t.hasAttribute('data-f')){ if (t.getAttribute('data-f')==='') { cat = ''; fam = ''; } filtro = filtro===t.getAttribute('data-f') ? '' : t.getAttribute('data-f'); pintar(); return; }
+  if (t.hasAttribute('data-f')){ if (t.getAttribute('data-f')==='') { cat = ''; fam = ''; } filtro = filtro===t.getAttribute('data-f') ? '' : t.getAttribute('data-f'); pintar(); if (t.classList.contains('vit-ver')) window.scrollTo({top:0, behavior:'smooth'}); return; }
   if (t.id==='ver') return abrir();
   if (t.hasAttribute('data-cerrar')) return cerrar();
   if (t.hasAttribute('data-lq')){ cambiar(t.getAttribute('data-ls'), +t.getAttribute('data-lq')); return abrir(); }
@@ -275,7 +336,7 @@ function htmlCatalogo(o){
   const OFM = o.modo==='ofertas';
   if (OFM){ datos.p.sort((a,b)=>{ const ia = ofertaInfo(prod(a.s), c?.id), ib = ofertaInfo(prod(b.s), c?.id); return ib.ahorroPct-ia.ahorroPct || a.d.localeCompare(b.d,'es'); }); }
   const titulo = OFM ? (o.ofTitulo||'Ofertas')+' · '+(e.razon||'') : (e.razon||'Catálogo')+' · Catálogo';
-  const conOf = datos.p.some(x=>x.o);
+  const conOf = datos.p.some(x=>(x.o||x.pm)&&!x.a);
   const maxAh = OFM ? Math.max(0, ...prods.map(x=>ofertaInfo(x.p, c?.id).ahorroPct)) : 0, dRest = Math.round((Date.parse(o.vence+'T23:59:59')-Date.now())/DIA_MS);
   const json = JSON.stringify(datos).replace(/</g,'\\u003c');
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title><style>'+CAT_CSS+'</style></head><body'+(OFM?' class="ofm"':'')+'>'+
@@ -284,7 +345,7 @@ function htmlCatalogo(o){
     : '<header class="top"><small>Catálogo de productos'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(e.razon||'Nuestros productos')+'</h1>')+
     '<p>'+[u.nombre?'Vendedor: '+esc(u.nombre):'', OFM?'':'Precios válidos hasta el '+esc(fechaDMA(o.vence))].filter(Boolean).join(' · ')+'</p>'+
     (o.mensaje||c ? '<p class="saludo">'+(c?'Hola <b>'+esc(c.nombre)+'</b>. ':'')+esc(o.mensaje||'')+'</p>' : '')+'</header>'+
-    '<div class="bar"><input id="q" type="search" placeholder="Buscar producto o SKU" aria-label="Buscar producto"><div class="chips"><button class="chip" data-f="">Todos · '+datos.p.length+'</button>'+(conOf?'<button class="chip" data-f="of">Ofertas</button>':'')+'<button class="chip" data-f="car">En mi pedido</button></div>'+
+    '<div class="bar"><input id="q" type="search" placeholder="Buscar producto o SKU" aria-label="Buscar producto"><div class="chips"><button class="chip" data-f="">Todos · '+datos.p.length+'</button>'+(conOf?'<button class="chip chof" data-f="of">Ofertas<span class="n">'+datos.p.filter(x=>(x.o||x.pm)&&!x.a).length+'</span></button>':'')+'<button class="chip" data-f="car">En mi pedido</button></div>'+
       (Object.keys(nCat).length>1 ? '<div class="chips">'+ordC.filter(c=>nCat[c]).map(c=>'<button class="chip" data-c="'+esc(c)+'">'+esc(c)+' · '+nCat[c]+'</button>').join('')+'</div><div class="chips" id="fams" hidden></div>' : '')+'</div>'+
     '<main id="grid" class="grid"></main><p class="pie">Elige productos con «Agregar» y envía tu pedido por WhatsApp. '+(datos.iva?'Precios con IVA incluido.':'Precios netos.')+'<br>Generado el '+fechaHoraCorta(new Date())+'</p>'+
     '<div class="cart"><button id="ver" type="button" disabled></button></div><div id="sheet" class="sheet" hidden></div>'+
