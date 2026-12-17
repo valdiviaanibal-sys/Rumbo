@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.29 (versión interna 2.151.0 · 17-12-2026)
+- **Saldo de días anteriores en el cierre.** Si la caja arrastra efectivo de días en que no se registró la
+  rendición (por ejemplo, datos traídos de Ruta App), el cierre ofrece «Ya lo rendí · dejar en $0»: registra una
+  rendición con fecha de ayer, marcada como ajuste, y la caja parte en $0 sin tocar lo vendido hoy.
+
 ## 2.28 (versión interna 2.150.0 · 16-12-2026)
 - **Lista para el dominio propio rumbo.avaldiviai.cl.** La app y el catálogo reconocen el dominio nuevo; publicar el
   catálogo con un toque sigue apuntando al repositorio Rumbo. El dominio se activa agregando el archivo DOMINIO

@@ -73,7 +73,7 @@ function vCierre(){
     ${linea('Efectivo recibido hoy (ventas y abonos)', clp(D.cajaDia.ventas))}
     ${D.cajaDia.ent?linea('Traspasos recibidos hoy', clp(D.cajaDia.ent)):''}
     ${linea('Depósitos y gastos de hoy ('+D.movs.length+')', '− '+clp(D.cajaDia.sal))}
-    ${(()=>{ const ant = D.cajaTot.saldo - (D.cajaDia.ventas + D.cajaDia.ent - D.cajaDia.sal); return ant ? linea('Saldo que venía de días anteriores', clp(ant), ant>0?'':'') : ''; })()}
+    ${(()=>{ const ant = D.cajaTot.saldo - (D.cajaDia.ventas + D.cajaDia.ent - D.cajaDia.sal); return ant ? linea('Saldo que venía de días anteriores', clp(ant), ant>0?'':'') + (ant>0 ? `<div class="saldo-ant"><p class="small"><b>¿Ese saldo ya lo entregaste antes?</b> Viene de días en que no se registró la rendición. Si ya no lo tienes, déjalo rendido y la caja parte en $0.</p><button type="button" class="btn sm" data-a="caja-saldo-cero" data-v="${ant}">Ya lo rendí · dejar en $0</button></div>` : '') : ''; })()}
     ${linea('<b>Efectivo que debes tener</b>', '<b>'+clp(D.cajaTot.saldo)+'</b>')}
     <div class="field"><label for="cierre-efectivo">Efectivo contado</label><input class="input num" id="cierre-efectivo" inputmode="numeric" placeholder="$0" value="${esc(cierreSt.efectivo)}"></div>
     <p class="small" id="cierre-dif" role="status">${dif===null?'Cuenta los billetes y monedas y escribe el total.':dif===0?'✅ La caja cuadra.':(dif>0?'Sobran ':'Faltan ')+'<b>'+clp(Math.abs(dif))+'</b>. Revisa depósitos, gastos o cobros sin registrar.'}</p>

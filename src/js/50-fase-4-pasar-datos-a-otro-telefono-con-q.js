@@ -310,6 +310,12 @@ document.addEventListener('click', async e=>{
     case 'respaldo-hacer': await hacerRespaldo(); if (['perfil','cierre'].includes(vistaActual())) render(); break;
     case 'cierre-copiar': copiar(textoCierre(datosCierre()), el); break;
     case 'cierre-confirmar': await confirmarCierre(); break;
+    case 'caja-saldo-cero': { const monto = +el.dataset.v||0; if (!monto) break;
+      confirmar('Dejar en $0 el saldo anterior', 'Se registra una rendición de '+clp(monto)+' con fecha de ayer, marcada como saldo de días anteriores. Lo vendido hoy no cambia. Queda en el historial de caja y se puede anular.', () => {
+        const h = new Date(); h.setHours(0,0,0,0); h.setMinutes(-1);
+        DB.caja.push({id:uid(), fecha:h.toISOString(), vendedorId:DB.actual, tipo:'rendicion', monto, numero:'', terminal:'', nota:'Saldo de días anteriores ya rendido (ajuste desde el cierre)'});
+        guardar(); cierreSt.efectivo = ''; render(); toast('Listo: el saldo anterior quedó rendido. La caja parte en $0.');
+      }, 'Dejar en $0'); break; }
     case 'cierre-rendir': cierreSt.rendir = el.dataset.v==='1'; render(); break;
     case 'cat-compartir': await compartirCatalogo(false); break;
     case 'cat-qr': catQrMostrar(false); break;

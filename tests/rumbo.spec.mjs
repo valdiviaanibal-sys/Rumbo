@@ -510,3 +510,20 @@ test('dominio propio: el catálogo en rumbo.avaldiviai.cl publica en el reposito
   expect(d).toEqual({ owner:'valdiviaanibal-sys', repo:'Rumbo', path:'src/static/catalogo/index.html' });
   expect(await page.evaluate(() => RutaApp._test.ghDestino('https://otro.cl/catalogo/'))).toBeNull();
 });
+
+test('cierre: el saldo de días anteriores ya rendido se deja en $0 sin tocar lo de hoy', async ({ page }) => {
+  await entrar(page);
+  await checklistHecho(page);
+  await page.evaluate(() => { location.hash = '#jornada'; });
+  await page.getByText('Abrir jornada').last().click();
+  for (const n of ['Abrir', 'Confirmar', 'Aceptar', 'Sí']) { const b = page.getByRole('button', { name: n, exact: true }); if (await b.count()) await b.first().click(); }
+  await page.evaluate(() => { const DB = RutaApp._test.db(); const otro = DB.vendedores.find(v => v.id !== DB.actual);
+    DB.caja.push({ id: 'viejo', fecha: new Date(Date.now() - 5*864e5).toISOString(), vendedorId: otro.id, tipo: 'traspaso', destinoId: DB.actual, monto: 2749017, numero: '', nota: 'histórico' });
+    DB.caja.push({ id: 'hoy', fecha: new Date().toISOString(), vendedorId: otro.id, tipo: 'traspaso', destinoId: DB.actual, monto: 3000, numero: '', nota: 'hoy' }); RutaApp._test.guardar(); });
+  const antes = await page.evaluate(() => RutaApp._test.saldo());
+  await page.evaluate(() => { location.hash = '#cierre'; });
+  await page.getByRole('button', { name: 'Ya lo rendí · dejar en $0' }).click();
+  await page.locator('#modal-si').click();
+  await expect.poll(() => page.evaluate(() => RutaApp._test.saldo())).toBe(antes - (antes - 3000 - (antes - 2749017 - 3000)));
+  await expect(page.getByText('Saldo que venía de días anteriores')).toHaveCount(0);
+});

@@ -319,3 +319,6 @@ html,body{overflow-x:clip}
 .mas-ic{position:relative}
 .mas-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--cta,#F25C05);color:#fff;font:700 11px/20px var(--font,inherit);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--surface,#fff);font-variant-numeric:tabular-nums}
 .mas-ic .ri-reparto circle[fill]{fill:var(--surface,#fff)}
+/* 2.151 · saldo arrastrado: aviso para dejarlo rendido */
+.saldo-ant{margin:.4rem 0 .8rem;padding:.75rem .85rem;border-radius:14px;background:color-mix(in srgb,var(--cta,#F25C05) 9%,transparent);border:1px solid color-mix(in srgb,var(--cta,#F25C05) 25%,transparent);display:grid;gap:.5rem}
+.saldo-ant .btn{justify-self:start}
