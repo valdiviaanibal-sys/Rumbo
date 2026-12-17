@@ -1,5 +1,9 @@
 # Rumbo — registro de cambios
 
+## 2.33 (versión interna 2.155.0 · 17-12-2026)
+- **Catálogo al instante.** Con la cuenta de la nube, cada cambio de stock, precio, producto u oferta se publica
+  solo unos 12 segundos después del último cambio (una carga de muchos productos sale en una sola publicación).
+
 ## 2.32 (versión interna 2.154.0 · 17-12-2026)
 - **Ofertas que se notan en el catálogo.** Chip «Ofertas» con llama, degradado naranja-rojo, cantidad y punto
   animado. Al inicio, «Ofertas de la semana»: carrusel con % de descuento, precio antes/ahora, «Ahorras $X c/u»,

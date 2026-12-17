@@ -2,9 +2,10 @@
    Sin claves de GitHub: el catálogo se sube a la nube de Rumbo (Supabase, espacio público «catalogos») con la misma
    cuenta del respaldo. Solo el dueño del catálogo puede publicar en su carpeta (regla del servidor).
    rumbo.avaldiviai.cl/catalogo/ lee siempre la última versión, con el mismo QR.
-   Se publica solo cuando cambian precios, stock u ofertas (espera 2 minutos sin cambios para no subir a cada toque),
+   2.155: se publica solo apenas cambian precios, stock u ofertas (12 segundos después del último cambio, para juntar
+   una carga de varios productos en una sola subida),
    y también con el botón «Publicar catálogo». */
-const CATNUBE = { bucket:'catalogos', archivo:'catalogo.txt', espera:2*60*1000, revisar:60*1000 };
+const CATNUBE = { bucket:'catalogos', archivo:'catalogo.txt', espera:12*1000, revisar:6*1000 };
 let catNubeSt = { ocupado:false, error:'', ok:'', ultimoIntento:0 };
 async function catNubeSlug(s){
   if (DB.catWeb?.slug && DB.catWeb.slugUid === s.uid) return DB.catWeb.slug;
@@ -60,7 +61,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function catNubeHtml(sel, waOk){
   const s = nubeSes(), r = catWebCambios();
   if (r && r.total && catNubeSt.ok && !/solo/.test(catNubeSt.ok)) catNubeSt.ok = '';
-  const aviso = r && r.total ? `<div class="cw-av" role="status"><b>Tu catálogo web está desactualizado</b><span class="xs">${esc(catWebCambiosTxt(r))} desde la última publicación.${s&&DB.catWeb?.foto?' Se publicará solo en unos minutos.':''}</span></div>` : (DB.catWeb&&DB.catWeb.foto ? `<p class="cw-ok xs">✓ Al día con tu stock y precios${DB.catWeb.subido?' · publicado '+esc(fechaHoraCorta(DB.catWeb.subido)):''}.</p>` : '');
+  const aviso = r && r.total ? `<div class="cw-av" role="status"><b>Tu catálogo web está desactualizado</b><span class="xs">${esc(catWebCambiosTxt(r))} desde la última publicación.${s&&DB.catWeb?.foto?' Se publica solo en segundos.':''}</span></div>` : (DB.catWeb&&DB.catWeb.foto ? `<p class="cw-ok xs">✓ Al día con tu stock y precios${DB.catWeb.subido?' · publicado '+esc(fechaHoraCorta(DB.catWeb.subido)):''}.</p>` : '');
   if (!s) return `<div class="cw-pubw"><div class="cw-nube-in"><b>Publica tu catálogo sin claves</b><p class="xs muted">Entra a tu cuenta de la nube (la misma del respaldo) y el catálogo web se actualizará solo cada vez que cambien precios o stock.</p><a class="btn sm" href="#perfil">Ir a Respaldo en la nube</a></div></div>`;
   const btn = `<button class="btn primary cw-pub" type="button" data-a="cat-publicar-nube" ${sel.length&&waOk&&!catNubeSt.ocupado?'':'disabled'}>${catNubeSt.ocupado?'Publicando…':'Publicar catálogo'}</button>`;
   return `<div class="cw-pubw">${aviso}${btn}<p class="xs muted" style="margin:.4rem 0 0">☁️ Se publica con tu cuenta ${esc(s.email||'')}. Después de la primera vez, se actualiza solo.</p>${catNubeSt.error?`<p class="nb-err small" role="alert">${esc(catNubeSt.error)}</p>`:''}${catNubeSt.ok?`<p class="notice small" role="status">${esc(catNubeSt.ok)}</p>`:''}</div>`;
