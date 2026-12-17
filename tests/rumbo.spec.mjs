@@ -546,3 +546,35 @@ test('traspaso: Enviar por WhatsApp arma un comprobante en imagen con detalle y 
   await expect(page.getByRole('button', { name: 'Enviar por WhatsApp' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guardar imagen' }).first()).toBeVisible();
 });
+
+test('catálogo web: carga la versión de la nube y, si falla, la copia guardada', async ({ page, context }) => {
+  let modo = 'ok';
+  await context.route('https://oefyzfggniaqpxyftbyh.supabase.co/storage/v1/object/public/catalogos/**', r =>
+    modo === 'ok' ? r.fulfill({ status: 200, contentType: 'text/plain', body: '<!DOCTYPE html><html><head><title>Nube</title></head><body><h1 id="nube">Precios de hoy</h1></body></html>' }) : r.fulfill({ status: 404, body: '{}' }));
+  await page.goto('/catalogo/');
+  await expect(page.locator('#nube')).toHaveText('Precios de hoy');
+  modo = 'falla';
+  await page.goto('/catalogo/');
+  await expect(page).toHaveURL(/respaldo\.html/);
+  await expect(page).toHaveTitle(/Catálogo/);
+});
+
+test('catálogo: con cuenta de nube se publica sin clave de GitHub', async ({ page, context }) => {
+  let subido = null;
+  await context.route('https://oefyzfggniaqpxyftbyh.supabase.co/**', async r => {
+    const u = r.request().url();
+    if (u.includes('/rest/v1/catalogo_publico?select=slug')) return r.fulfill({ status: 200, contentType: 'application/json', body: '[{"slug":"avaldivia"}]' });
+    if (u.includes('/storage/v1/object/catalogos/avaldivia/catalogo.txt')) { subido = r.request().postData(); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"catalogos/avaldivia/catalogo.txt"}' }); }
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await entrar(page);
+  await page.evaluate(() => localStorage.setItem('rumbo_nube', JSON.stringify({ email: 'prueba@rumbo.cl', uid: 'u1', at: 'tok', rt: 'r', exp: Date.now() + 3600e3 })));
+  await page.evaluate(() => { location.hash = '#catalogo'; });
+  await page.locator('#cat-wa').fill('+56 9 1234 5678'); await page.locator('#cat-wa').blur();
+  const pub = page.getByRole('button', { name: 'Publicar catálogo' });
+  await expect(pub).toBeEnabled();
+  await pub.click();
+  await expect(page.getByText('Catálogo publicado. Tus clientes ya ven la versión nueva')).toBeVisible();
+  expect(subido).toMatch(/^\s*<!DOCTYPE html/i);
+  expect(await page.evaluate(() => RutaApp._test.db().catWeb.slug)).toBe('avaldivia');
+});

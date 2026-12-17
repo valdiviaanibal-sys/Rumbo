@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--META-->
+<meta name="theme-color" content="#0B4A39">
+<style>
+html,body{margin:0;height:100%;background:#F6F8F7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0E1A16}
+.c{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+.r{width:46px;height:46px;border-radius:50%;border:4px solid #CFE6DC;border-top-color:#0F6B52;margin:0 auto 18px;animation:g .9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+p{margin:0;color:#5A6B65}
+@media (prefers-reduced-motion:reduce){.r{animation:none}}
+</style>
+</head>
+<body>
+<div class="c" role="status" aria-live="polite"><div><div class="r" aria-hidden="true"></div><p>Cargando el catálogo con los precios de hoy…</p></div></div>
+<script>
+/* Carga la última versión publicada desde Rumbo (nube). Si no hay conexión o falla, muestra la copia guardada. */
+(function(){
+  var URL_NUBE = '__URL__';
+  var listo = false, t = setTimeout(respaldo, 10000);
+  function respaldo(){ if (listo) return; listo = true; location.replace('respaldo.html' + location.hash); }
+  fetch(URL_NUBE + '?v=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : null; }).then(function(h){
+    if (listo) return;
+    if (!h || !/^\s*<!doctype html|^\s*<html/i.test(h)) return respaldo();
+    listo = true; clearTimeout(t); document.open('text/html', 'replace'); document.write(h); document.close();
+  }).catch(respaldo);
+})();
+</script>
+</body>
+</html>

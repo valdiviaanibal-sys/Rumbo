@@ -322,3 +322,6 @@ html,body{overflow-x:clip}
 /* 2.151 · saldo arrastrado: aviso para dejarlo rendido */
 .saldo-ant{margin:.4rem 0 .8rem;padding:.75rem .85rem;border-radius:14px;background:color-mix(in srgb,var(--cta,#F25C05) 9%,transparent);border:1px solid color-mix(in srgb,var(--cta,#F25C05) 25%,transparent);display:grid;gap:.5rem}
 .saldo-ant .btn{justify-self:start}
+/* 2.153 · catálogo que se publica solo */
+.cw-nube-in{display:grid;gap:.45rem;padding:.85rem;border-radius:14px;background:color-mix(in srgb,var(--primary,#0F6B52) 7%,transparent);border:1px dashed color-mix(in srgb,var(--primary,#0F6B52) 35%,transparent)}
+.cw-nube-in .btn{justify-self:start}

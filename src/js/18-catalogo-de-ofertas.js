@@ -94,7 +94,7 @@ function catWebHtml(sel, waOk){
   const url = catWebUrl(), sub = catWebSubir(), w = DB.catWeb || {};
   return `<div class="cat-web"><div class="cw-h"><span class="cw-ic" aria-hidden="true">🌐</span><div><b>Catálogo en la web · QR fijo</b><span class="xs muted">Como la carta de un local: el cliente escanea el QR y ve el catálogo completo con carrito, sin recibir ningún archivo.</span></div></div>
     <div class="field" style="margin:10px 0 6px"><label for="cat-web-url">Dirección del catálogo</label><input class="input" id="cat-web-url" type="url" inputmode="url" value="${esc(url)}"></div>
-    ${catPublicarHtml(sel, waOk)}
+    ${nubeSes() ? catNubeHtml(sel, waOk) : catNubeHtml(sel, waOk) + catPublicarHtml(sel, waOk)}
     ${ghCfg()&&ghCfg().token ? `<div class="cw-qr"><span><b>Comparte el QR</b>: imprímelo o pégalo en el local. Sirve siempre, aunque actualices el catálogo.</span><span class="row" style="gap:8px"><button class="btn" type="button" data-a="cat-web-qr">Mostrar QR</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Ver catálogo</a></span></div>
     <details class="cw-mand"><summary class="xs"><span><b>O hacerlo a mano</b> · descargar y subir a GitHub</span></summary><ol class="cw-pasos">
       <li><span><b>Prepara el archivo</b> con los productos elegidos arriba (sin precios de cliente).</span><button class="btn primary" type="button" data-a="cat-web-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo para la web</button></li>

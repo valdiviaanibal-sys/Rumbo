@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.31 (versión interna 2.153.0 · 17-12-2026)
+- **El catálogo web se publica solo, sin claves de GitHub.** Usa la cuenta de la nube (la misma del respaldo):
+  «Publicar catálogo» lo sube a la nube de Rumbo y, desde ahí, cada cambio de precios, stock u ofertas se publica
+  solo (espera 2 minutos sin cambios para no subir a cada toque).
+- rumbo.avaldiviai.cl/catalogo/ abre siempre la última versión publicada (mismo QR). Si no hay conexión o la nube
+  falla, muestra la última copia guardada.
+- La publicación con clave de GitHub sigue disponible para quien no use la nube.
+
 ## 2.30 (versión interna 2.152.0 · 17-12-2026)
 - **Traspaso como comprobante en imagen.** «Enviar por WhatsApp» comparte una imagen con el detalle completo
   (origen, destino, productos, cantidades, totales) y el QR firmado para cargarlo con un toque, en vez del texto con

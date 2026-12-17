@@ -321,6 +321,7 @@ document.addEventListener('click', async e=>{
     case 'cat-qr': catQrMostrar(false); break;
     case 'cat-web-qr': catQrMostrar(true); break;
     case 'cat-publicar': await catPublicar(); break;
+    case 'cat-publicar-nube': await catNubePublicar({...catOpciones(), clienteId:null}); break;
     case 'gh-guardar': { const v = ($('#gh-token')||{}).value?.trim() || '';
       if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){ ghSt = {ocupado:false,paso:'',error:'Esa no parece una clave de GitHub (empieza con github_pat_).',ok:''}; render(); break; }
       const d = ghDestino(catWebUrl()); ghSt = {ocupado:true,paso:'Revisando la clave…',error:'',ok:''}; render();

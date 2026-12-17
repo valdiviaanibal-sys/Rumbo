@@ -36,6 +36,17 @@ cpSync(`${S}/static`, D, { recursive: true });
     L.filter(f => f !== 'index.html').forEach(f => rmSync(`${D}/catalogo/${f}`, { force: true }));
     console.log('Catálogo web publicado desde:', orden[0].f);
   }
+  /* 2.153: index.html pasa a ser un cargador que trae la última versión publicada en la nube;
+     la copia de git queda como respaldo.html (sin conexión o si la nube falla). */
+  if (existsSync(`${D}/catalogo/index.html`) && existsSync(`${S}/plantillas/catalogo-cargador.html`)) {
+    const snap = readFileSync(`${D}/catalogo/index.html`, 'utf8');
+    writeFileSync(`${D}/catalogo/respaldo.html`, snap);
+    const head = (snap.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || [, ''])[1];
+    const meta = [...head.matchAll(/<title>[\s\S]*?<\/title>|<meta\s+(?:property|name)="(?:og:[^"]+|twitter:[^"]+|description)"[^>]*>|<link\s+rel="(?:icon|apple-touch-icon)"[^>]*>/gi)].map(m => m[0]).join('\n');
+    const url = 'https://oefyzfggniaqpxyftbyh.supabase.co/storage/v1/object/public/catalogos/avaldivia/catalogo.txt';
+    writeFileSync(`${D}/catalogo/index.html`, readFileSync(`${S}/plantillas/catalogo-cargador.html`, 'utf8').replace('<!--META-->', meta).replace('__URL__', url));
+    console.log('Catálogo web: cargador desde la nube + respaldo.html');
+  }
 }
 const base = ['./', 'index.html', 'manifest.webmanifest', 'iconos/brujula-192.png', 'iconos/brujula-512.png', 'iconos/brujula-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr];
 const version = huella(html + js + css);
