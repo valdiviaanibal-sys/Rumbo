@@ -592,7 +592,7 @@ test('catálogo: las ofertas se destacan (chip con cantidad, vitrina y tarjetas 
   await expect(page.locator('.vit')).toBeVisible();
   await expect(page.locator('.card.of').first()).toBeVisible();
   await page.locator('.vc .add').first().click();
-  await expect(page.locator('#ver')).toContainText('1 producto');
+  await expect(page.locator('#ver .vb-n')).toHaveText('1');
   await page.locator('.chip.chof').click();
   await expect(page.locator('.vit')).toHaveCount(0);
 });
@@ -609,7 +609,7 @@ test('catálogo: tocar la foto abre el visor con zoom, agregar y cierre con «at
   await page.mouse.dblclick(bb.x + bb.width/2, bb.y + bb.height/2);
   await expect(vi).toHaveAttribute('style', /scale\(2\.5\)/);
   await page.locator('#vz [data-vq="1"]').click();
-  await expect(page.locator('#ver')).toContainText('1 producto');
+  await expect(page.locator('#ver .vb-n')).toHaveText('1');
   await page.keyboard.press('Escape');
   await expect(page.locator('#vz')).toHaveCount(0);
 });
@@ -658,7 +658,7 @@ test('catálogo: WhatsApp manda solo detalle y cliente (sin enlace ni #RA) y Rum
   const cards = cat.locator('#grid > .card'); 
   for (const i of [0, 1, 2]) { await cards.nth(i).locator('button').last().click(); }
   await cards.nth(0).locator('[data-q="1"]').click();
-  await cat.locator('#ver').click();
+  await cat.locator('#ver').click(); await cat.locator('.cx-go').click();
   await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96');
   await cat.locator('#enviar').click();
   await expect.poll(() => wa).toContain('wa.me');
@@ -680,10 +680,42 @@ test('catálogo: «Enviar QR» comparte solo la imagen del QR, sin texto, y el Q
   await cat.setContent(html);
   await cat.evaluate(() => { window.__sh = null; navigator.canShare = () => true; navigator.share = o => { window.__sh = { files: (o.files||[]).map(f => f.name + ':' + f.type), text: o.text || '', url: o.url || '' }; return Promise.resolve(); }; });
   await cat.locator('#grid > .card').nth(0).locator('button').last().click();
-  await cat.locator('#ver').click();
+  await cat.locator('#ver').click(); await cat.locator('.cx-go').click();
   await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96');
   await cat.locator('#enviarqr').click();
   await expect.poll(() => cat.evaluate(() => window.__sh)).not.toBeNull();
   const sh = await cat.evaluate(() => window.__sh);
   expect(sh.files).toEqual(['pedido-qr.png:image/png']); expect(sh.text).toBe(''); expect(sh.url).toBe('');
+});
+
+test('catálogo: carrito profesional — cantidad escrita, quitar y deshacer, ofertas sugeridas, pasos y datos guardados', async ({ page, context }) => {
+  await entrar(page);
+  const html = await page.evaluate(() => RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null }));
+  const cat = await context.newPage(); await cat.route('https://wa.me/**', r => r.fulfill({ body: 'ok' }));
+  await cat.route('https://catalogo.prueba/**', r => r.fulfill({ body: html, contentType: 'text/html' }));
+  await cat.goto('https://catalogo.prueba/');
+  const cards = cat.locator('#grid > .card');
+  await cards.nth(0).locator('button').last().click(); await cards.nth(1).locator('button').last().click();
+  await expect(cat.locator('#ver .vb-n')).toHaveText('2');
+  await cat.locator('#ver').click();
+  await expect(cat.locator('.cx')).toBeVisible(); await expect(cat.locator('.cl')).toHaveCount(2);
+  await expect(cat.locator('.cx-st li.on')).toContainText('Pedido');
+  /* cantidad escrita a mano */
+  const qn = cat.locator('.cl').first().locator('.qn'); await qn.fill('7'); await qn.press('Enter');
+  await expect(cat.locator('.cl').first().locator('.qn')).toHaveValue('7');
+  /* quitar y deshacer */
+  await cat.locator('.cl').nth(1).locator('.cl-x').click();
+  await expect(cat.locator('.cl')).toHaveCount(1); await expect(cat.locator('.cx-undo')).toBeVisible();
+  await cat.locator('[data-cx="deshacer"]').click(); await expect(cat.locator('.cl')).toHaveCount(2);
+  /* ofertas sugeridas (si hay) */
+  const sg = cat.locator('[data-sa]'); if (await sg.count()) { await sg.first().click(); await expect(cat.locator('.cl')).toHaveCount(3); }
+  /* paso 2, datos y regreso */
+  await cat.locator('.cx-go').click(); await expect(cat.locator('.cx-st li.on')).toContainText('Entrega');
+  await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96');
+  await cat.locator('#enviar').click(); await cat.waitForURL(/wa\.me/);
+  await cat.goto('https://catalogo.prueba/');
+  await cat.locator('#ver').click(); await cat.locator('.cx-go').click();
+  await expect(cat.locator('.cx-dg')).toContainText('Vibemarket'); await expect(cat.locator('#cx-datos')).toBeHidden();
+  /* atrás del teléfono cierra el carrito */
+  await cat.goBack().catch(()=>{}); await cat.evaluate(() => history.back()); await expect(cat.locator('#sheet')).toBeHidden();
 });

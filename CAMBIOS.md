@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.39 (versión interna 2.161.0 · 18-12-2026)
+- **Carrito del catálogo rediseñado**, en dos pasos (Pedido → Entrega y envío):
+  - Barra inferior con fotos de los últimos productos, cantidad, ahorro y total; se anima al agregar.
+  - Cada línea con foto, SKU, etiquetas (oferta, promoción, en camino), precio antes/ahora, cambio caja/unidad, cantidad con botones grandes o **escrita a mano**, subtotal, unidades y ahorro.
+  - **Quitar con «Deshacer»**, vaciar con confirmación, aviso de productos que llegan después.
+  - **Ahorro total** destacado y **resumen** (precio normal, descuentos, total, vigencia de precios).
+  - **Ofertas sugeridas** que no están en el pedido, para agregar con un toque.
+  - Paso 2: resumen del pedido, **datos del cliente guardados** («Enviar a … · Cambiar»), observaciones que se recuerdan y botones de envío fijos (WhatsApp, Enviar QR, Mostrar QR).
+  - El botón «atrás» del teléfono y la tecla Esc cierran el carrito.
+
 ## 2.38 (versión interna 2.160.0 · 18-12-2026)
 - **Pedidos del catálogo, como estaban acordados:**
   - **Enviar pedido por WhatsApp**: solo el detalle del pedido y los datos del cliente. Sin enlace largo ni código #RA.
