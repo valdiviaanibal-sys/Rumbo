@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.37 (versión interna 2.159.0 · 18-12-2026)
+- **Lector de código de barras nuevo**, hecho para códigos chicos:
+  - Cámara en alta resolución, enfoque continuo y **zoom que parte en 2×** (alejas el teléfono para que enfoque y el zoom agranda el código). Botones 1×/2×/3×/5× y pellizcar para zoom; recuerda el último zoom.
+  - **Dos lectores**: el del teléfono y ZXing (también funciona en iPhone, que antes no podía). Cada cuadro se prueba entero, recortado a la franja y ampliado 2× con contraste.
+  - **Foto nítida**: toma una foto de alta resolución y busca el código ahí. **Linterna**, **tocar para enfocar** y consejos en vivo (luz, reflejo, imagen borrosa).
+  - Indicadores de **Enfoque** y **Luz**, recuadro verde sobre el código detectado, pitido y vibración al leer.
+  - Valida el **dígito verificador** EAN/UPC (sin lecturas falsas) y en los otros formatos exige dos lecturas iguales.
+  - **Escribir el código** a mano con revisión del dígito verificador.
+  - Un UPC de 12 dígitos y su EAN-13 con 0 adelante se reconocen como el mismo producto.
+
 ## 2.36 (versión interna 2.158.0 · 18-12-2026)
 - **Buscar sin saltos** en Mi stock, Clientes y Documentos: al escribir se redibuja solo la tarjeta de resultados
   (el campo no se toca) y la tarjeta conserva su alto mientras escribes, así la página no se encoge ni salta.

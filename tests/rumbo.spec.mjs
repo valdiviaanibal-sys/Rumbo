@@ -626,3 +626,25 @@ test('buscar en Mi stock no mueve la pantalla ni pierde el foco', async ({ page 
   await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace');
   expect(await inp.evaluate(e => Math.round(e.getBoundingClientRect().top))).toBe(antes);
 });
+
+test('lector de barras: dígito verificador, UPC/EAN equivalentes y ZXing lee un código chico', async ({ page }) => {
+  await entrar(page); await checklistHecho(page);
+  const r = await page.evaluate(async () => {
+    const T = RutaApp._test;
+    const ok = [T.gtinOk('7802820005455'), T.gtinOk('7802820005454'), T.gtinOk('036000291452'), T.gtinOk('96385074')];
+    const p = T.db().productos[0]; const ean0 = p.ean; p.ean = '0036000291452';
+    const mismo = T.prodPorEan('036000291452')?.sku === p.sku; p.ean = ean0;
+    /* EAN-13 dibujado a 1,5 px por barra (código de ~140 px de ancho) y algo borroso */
+    const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'], G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'], R=['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'], P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+    const c = '7802820005455'; let b = '101'; for (let i=1;i<7;i++) b += (P[+c[0]][i-1]==='L'?L:G)[+c[i]]; b += '01010'; for (let i=7;i<13;i++) b += R[+c[i]]; b += '101';
+    const m = 1.5, cv = document.createElement('canvas'); cv.width = 640; cv.height = 240; const x = cv.getContext('2d');
+    x.fillStyle = '#ccc'; x.fillRect(0,0,640,240); x.fillStyle = '#fff'; x.fillRect(250,80,b.length*m+40,80); x.fillStyle = '#000';
+    [...b].forEach((k,i)=>{ if (k==='1') x.fillRect(270+i*m, 88, m, 64); });
+    const c2 = document.createElement('canvas'); c2.width = 640; c2.height = 240; const y = c2.getContext('2d'); y.filter = 'blur(0.5px)'; y.drawImage(cv,0,0);
+    const res = await T.zxLeer(y.getImageData(0,0,640,240), true);
+    return {ok, mismo, code: res && res.code};
+  });
+  expect(r.ok).toEqual([true, false, true, true]);
+  expect(r.mismo).toBe(true);
+  expect(r.code).toBe('7802820005455');
+});

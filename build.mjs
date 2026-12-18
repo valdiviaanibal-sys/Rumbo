@@ -48,7 +48,7 @@ cpSync(`${S}/static`, D, { recursive: true });
     console.log('Catálogo web: cargador desde la nube + respaldo.html');
   }
 }
-const base = ['./', 'index.html', 'manifest.webmanifest', 'iconos/brujula-192.png', 'iconos/brujula-512.png', 'iconos/brujula-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr];
+const base = ['./', 'index.html', 'manifest.webmanifest', 'iconos/brujula-192.png', 'iconos/brujula-512.png', 'iconos/brujula-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr, 'vendor/zxing-3.1.9/zxing-reader.js', 'vendor/zxing-3.1.9/zxing_reader.wasm'];
 const version = huella(html + js + css);
 writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));
 console.log('Rumbo compilado:', { index_kb: Math.round(html.length / 1024), app_kb: Math.round(js.length / 1024), css_kb: Math.round(css.length / 1024), modulos_js: readdirSync(`${S}/js`).length, modulos_css: readdirSync(`${S}/css`).length, version });

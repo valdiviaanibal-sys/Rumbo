@@ -46,8 +46,10 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.153)', 'inicio', false,
-    AY_LISTA('<b>Catálogo web automático</b>: con tu cuenta de la nube, el catálogo de tus clientes se actualiza solo cuando cambian precios o stock. Sin claves de GitHub.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.159)', 'inicio', false,
+    AY_LISTA('<b>Lector de código de barras nuevo</b>: lee códigos chicos. Parte con zoom 2×: aleja el teléfono unos 20 cm para que enfoque. Si cuesta, usa «Foto nítida», la linterna o toca la pantalla para enfocar. Ahora también funciona en iPhone.',
+      '<b>Buscar sin saltos</b> en Mi stock, Clientes y Documentos.',
+      '<b>Catálogo web automático</b>: con tu cuenta de la nube, el catálogo de tus clientes se actualiza solo cuando cambian precios o stock. Sin claves de GitHub.',
       '<b>Traspasos en imagen</b>: «Enviar por WhatsApp» manda un comprobante con el detalle y un QR. Quien recibe lo carga en Más → Códigos QR → «Leer desde una imagen».',
       '<b>Íconos nuevos</b>: Rumbo tiene su propio set de íconos, con un detalle naranja como la brújula del logo. Cada pantalla tiene el suyo y se ven igual en cualquier teléfono.',
       '<b>Respaldo en la nube</b>: en Perfil y respaldo crea tu cuenta con correo y clave; tus datos se respaldan solos y los recuperas en cualquier teléfono.',
