@@ -2,7 +2,8 @@
    Formato: «#q=<carga>» donde carga = "Z"+base64url(deflate-raw(JSON)) o "J"+base64url(JSON).
    Sobre: {k:tipo, v:1, id, ts, de:{id,n,r,rol}, d:datos, pk?:llave pública, s?:firma}
    Tipos: tr traspaso · ac acuse de recibo · sa solicitud de autorización · au autorización · pe pedido */
-const APP_URL = /^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://valdiviaanibal-sys.github.io/';
+/* Enlaces y QR siempre apuntan al dominio oficial de Rumbo (no al sitio viejo ni a una copia local) */
+const APP_URL = (SITIO.dominios||[]).includes(location.hostname) ? location.origin + location.pathname : 'https://'+SITIO.dominios[0]+'/';
 const QR_MAX = 2200;
 const u8 = s => new TextEncoder().encode(s), de8 = b => new TextDecoder().decode(b);
 function b64u(b){ let s = ''; for (let i=0;i<b.length;i+=0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
@@ -161,7 +162,7 @@ async function qrProcesar(txt){
   const mr = txt.match(/[#&?]ra=([^\s&]+)/);
   if (mq){ let e; try { e = await qrDecodificar(mq[1]); } catch(_){ return toast('El código está incompleto o dañado. Pide que lo generen de nuevo.', 7000); } return qrAbrirSobre(e); }
   if (mr) return qrPedidoTexto('#RA:'+decodeURIComponent(mr[1]));
-  if (/#RA:|#RL:/.test(txt)) return qrPedidoTexto(txt);
+  if (/#RA:|#RL:/.test(txt) || detalleARa(txt)) return qrPedidoTexto(txt);
   if (/#RTA:/.test(txt)){ if (!esAdmin()) return toast('Esta solicitud la debe abrir el administrador.', 6000); trSolSt = trLeerSolicitud(txt); irA('traspasos'); trSt.tab = 'recibir'; render(); return; }
   if (/TRASPASO\s+N/i.test(txt) || /#RT:/.test(txt)){ const r = recibirPegado(txt); if (r.error) return toast(r.error, 8000); trSt.tab = 'historial'; trSt.ultimo = r.ok.id; irA('traspasos'); render(); return toast('Traspaso '+r.ok.nro+' recibido.'); }
   if (/^https?:\/\//i.test(txt)) return toast('Ese QR es un enlace a otra página: '+txt.slice(0,60), 7000);

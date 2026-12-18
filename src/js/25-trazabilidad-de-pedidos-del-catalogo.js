@@ -52,6 +52,7 @@ function crearCliPed(ide){
   const c = Object.assign({id:uid()}, d); DB.clientes.push(c); guardar(); return c;
 }
 function recibirPedCat(txt, forzar){
+  txt = conRa(txt);
   const ide = pedIdent(txt), m = String(txt).match(/#RA:(?:([^:\s~]+):)?/), cr = m?.[1] || (String(txt).match(/#RL:(\S+)/)?.[1]), cod = cr && cr!=='-' ? cr : '';
   if (ide?.id && !forzar){ const dp = DB.pedidos.find(p=>p.origen?.id===ide.id && !p.anulado);
     if (dp) return qrAviso('Este pedido ya se ingresó', `<div class="notice">El pedido N° <b>${esc(ide.id)}</b> se ingresó el ${esc(fechaHoraCorta(dp.origen.recibido||dp.fecha))} como <b>${esc(nroDoc(dp))}</b> de <b>${esc(cli(dp.clienteId)?.nombre||'')}</b> (${clp(dp.total)}).</div><p class="small muted">Si el cliente lo mandó dos veces (texto y QR), no hagas nada.</p>`,

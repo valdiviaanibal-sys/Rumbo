@@ -361,8 +361,31 @@ async function compartirCatalogoPdf(modo){
   bajar(blob, nombre);
 }
 
+/* 2.160: el mensaje de WhatsApp del catálogo ya no trae código: solo el detalle y los datos del cliente.
+   Se reconstruye el código #RA desde las líneas «(SKU …)» y sus cantidades, así se carga igual con un toque. */
+function detalleARa(txt){
+  txt = String(txt||''); if (/#RA:/.test(txt) || !/PEDIDO/i.test(txt) || !/SKU\s+\S/.test(txt)) return '';
+  const L = txt.split(/\r?\n/), its = [];
+  for (let i = 0; i < L.length; i++){
+    const m = L[i].match(/SKU\s+([^\s)_*]+)/); if (!m) continue;
+    for (let j = i+1; j < Math.min(L.length, i+5); j++){
+      if (/SKU\s+\S/.test(L[j])) break;
+      const d = L[j].match(/^[\s*_]*(\d+)\s+\S+\s+x\s*\d+\s*\(/), u = L[j].match(/^[\s*_]*(\d+)\s+unidad/i);
+      if (d){ its.push(m[1]+'*'+d[1]+'d'); break; } if (u){ its.push(m[1]+'*'+u[1]+'u'); break; }
+    }
+  }
+  if (!its.length) return '';
+  const g = re => (txt.match(re)||[])[1] || '', cliL = g(/Cliente:\*?\s*([^\n]+)/).replace(/[*_]/g,'').trim(), cod = (cliL.match(/\(C[oó]d\.\s*([^)]+)\)/)||[])[1] || '';
+  const ide = {id:g(/N°\s*de\s*pedido:\s*([A-Za-z0-9-]+)/), t:Date.now(), n:cliL.replace(/\s*\(C[oó]d\.[^)]*\)/,'').trim(), r:g(/RUT:\*?\s*([0-9.kK-]+)/).trim(), d:g(/Direcci[oó]n:\*?\s*([^\n]+)/).replace(/[*_]/g,'').trim()};
+  const o = g(/Observaciones:\*?\s*([^\n]+)/).replace(/[*_]/g,'').trim(); if (o) ide.o = o.slice(0,140);
+  if (!ide.id) delete ide.id;
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify(ide)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return '#RA:'+(cod?cod.trim()+':':'')+its.join(',')+'~'+b;
+}
+const conRa = txt => { const r = detalleARa(txt); return r ? String(txt)+'\n'+r : String(txt||''); };
 /* Pedido recibido desde el catálogo: la última línea del mensaje trae "#RA:código:SKU*cantidad d|u,..." */
 function importarPedidoCatalogo(txt, como){
+  txt = conRa(txt);
   if (/#RL:/.test(String(txt||'')) && !/#RA:/.test(String(txt||''))){
     const cm = String(txt).match(/#RL:(\S+)/), cliMsg = cm && cm[1]!=='-' ? cm[1] : '', c = cli(carro.clienteId); let ok = 0; const no = [], trn = [], vistos = new Set();
     String(txt).split(/\n/).forEach(ln=>{ const x = ln.match(/\[([^\]\s]+)\][^\n\d]*?(\d+)\s*(display|displays|disp|cajas?|tiras?|unidades|unidad|un)\b/i); if (!x) return;

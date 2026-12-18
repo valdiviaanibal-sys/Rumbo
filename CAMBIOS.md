@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.38 (versión interna 2.160.0 · 18-12-2026)
+- **Pedidos del catálogo, como estaban acordados:**
+  - **Enviar pedido por WhatsApp**: solo el detalle del pedido y los datos del cliente. Sin enlace largo ni código #RA.
+  - **Enviar QR por WhatsApp**: se comparte solo la imagen del QR, sin texto. Si el teléfono no deja compartir la imagen, se muestra para guardarla y adjuntarla.
+- Rumbo carga igual el pedido desde el mensaje de detalle (lee los SKU y cantidades): pegarlo en Nuevo pedido o compartirlo a Rumbo.
+- El QR y los enlaces apuntan siempre a rumbo.avaldiviai.cl (ya no al sitio viejo).
+
 ## 2.37 (versión interna 2.159.0 · 18-12-2026)
 - **Lector de código de barras nuevo**, hecho para códigos chicos:
   - Cámara en alta resolución, enfoque continuo y **zoom que parte en 2×** (alejas el teléfono para que enfoque y el zoom agranda el código). Botones 1×/2×/3×/5× y pellizcar para zoom; recuerda el último zoom.

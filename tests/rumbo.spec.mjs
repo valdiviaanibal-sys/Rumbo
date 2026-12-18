@@ -648,3 +648,42 @@ test('lector de barras: dígito verificador, UPC/EAN equivalentes y ZXing lee un
   expect(r.mismo).toBe(true);
   expect(r.code).toBe('7802820005455');
 });
+
+test('catálogo: WhatsApp manda solo detalle y cliente (sin enlace ni #RA) y Rumbo lo carga igual', async ({ page, context }) => {
+  await entrar(page);
+  const html = await page.evaluate(() => RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null }));
+  const cat = await context.newPage(); let wa = '';
+  await cat.route('https://wa.me/**', r => { wa = r.request().url(); r.fulfill({ body: 'ok' }); });
+  await cat.setContent(html);
+  const cards = cat.locator('#grid > .card'); 
+  for (const i of [0, 1, 2]) { await cards.nth(i).locator('button').last().click(); }
+  await cards.nth(0).locator('[data-q="1"]').click();
+  await cat.locator('#ver').click();
+  await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96');
+  await cat.locator('#enviar').click();
+  await expect.poll(() => wa).toContain('wa.me');
+  const msg = decodeURIComponent(new URL(wa).searchParams.get('text'));
+  expect(msg).toContain('*Cliente:* Vibemarket'); expect(msg).toContain('*RUT:* 78.071.616-9'); expect(msg).toContain('*DETALLE*');
+  expect(msg).not.toContain('#RA'); expect(msg).not.toMatch(/https?:\/\//); expect(msg).not.toContain('#ra=');
+  const r = await page.evaluate(t => RutaApp._test.detalleARa(t), msg);
+  expect(r).toMatch(/^#RA:[^~]+\*\d+[du],[^~]+~[A-Za-z0-9_-]+$/);
+  expect(r.split('~')[0].split(',').length).toBe(3);
+  const ide = JSON.parse(Buffer.from(r.split('~')[1].replace(/-/g,'+').replace(/_/g,'/'), 'base64').toString());
+  expect(ide.n).toBe('Vibemarket'); expect(ide.r).toBe('78.071.616-9'); expect(ide.d).toBe('Hornillas #96'); expect(ide.id).toMatch(/^C/);
+});
+
+test('catálogo: «Enviar QR» comparte solo la imagen del QR, sin texto, y el QR apunta al dominio oficial', async ({ page, context }) => {
+  await entrar(page);
+  const html = await page.evaluate(() => RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null }));
+  expect(html).toContain('https://rumbo.avaldiviai.cl/'); expect(html).not.toContain('valdiviaanibal-sys.github.io/"');
+  const cat = await context.newPage();
+  await cat.setContent(html);
+  await cat.evaluate(() => { window.__sh = null; navigator.canShare = () => true; navigator.share = o => { window.__sh = { files: (o.files||[]).map(f => f.name + ':' + f.type), text: o.text || '', url: o.url || '' }; return Promise.resolve(); }; });
+  await cat.locator('#grid > .card').nth(0).locator('button').last().click();
+  await cat.locator('#ver').click();
+  await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96');
+  await cat.locator('#enviarqr').click();
+  await expect.poll(() => cat.evaluate(() => window.__sh)).not.toBeNull();
+  const sh = await cat.evaluate(() => window.__sh);
+  expect(sh.files).toEqual(['pedido-qr.png:image/png']); expect(sh.text).toBe(''); expect(sh.url).toBe('');
+});
