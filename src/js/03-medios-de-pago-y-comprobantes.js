@@ -206,7 +206,7 @@ function formPago(st, total, ctx, conCredito){
 function celdaPago(p){
   if (!p.pagado) return (p.abonos?.length?`<span class="pill info">Abonado ${clp(abonado(p))}</span><div class="xs muted">Saldo ${clp(saldoPed(p))}</div>`:'')+`<button class="btn sm" type="button" data-a="cobrar" data-id="${esc(p.id)}">${p.abonos?.length?'Abonar / cobrar':'Crédito · cobrar'}</button>`;
   const m = p.cobro?.pago || p.pago; const info = p.cobro || p.pagoInfo || {};
-  return `<span class="pill ok">${esc(MEDIOS[m]||'Pagado')}</span>${info.numero?`<div class="xs muted">N° ${esc(info.numero)}</div>`:''}${txtPagador(info)?`<div class="xs muted">${esc(txtPagador(info))}</div>`:''}${info.fotoId?`<button class="btn sm" type="button" style="margin-top:4px" data-a="ver-comp" data-f="${esc(info.fotoId)}" data-t="${esc((cli(p.clienteId)?.nombre||'')+' · '+(MEDIOS[m]||'')+(info.numero?' · N° '+info.numero:'')+' · '+clp(p.total))}">Ver comprobante</button>`:''}`;
+  return `${fpEsEvento(p)?fpSello(p,true)+' ':''}<span class="pill ok">${esc(m==='manual'?'Pagado':MEDIOS[m]||'Pagado')}</span>${info.numero?`<div class="xs muted">N° ${esc(info.numero)}</div>`:''}${txtPagador(info)?`<div class="xs muted">${esc(txtPagador(info))}</div>`:''}${info.fotoId?`<button class="btn sm" type="button" style="margin-top:4px" data-a="ver-comp" data-f="${esc(info.fotoId)}" data-t="${esc((cli(p.clienteId)?.nombre||'')+' · '+(MEDIOS[m]||'')+(info.numero?' · N° '+info.numero:'')+' · '+clp(p.total))}">Ver comprobante</button>`:''}`;
 }
 function cobrosHoy(vid){
   const r = {efectivo:0,debito:0,tarjeta:0,transferencia:0,cajavecina:0};

@@ -308,6 +308,110 @@ function filaTraspaso(t){
       ${t.estado==='enviado'&&(sale||esAdmin())?`<button class="btn sm ghost" type="button" data-a="tr-anular" data-id="${esc(t.id)}">Anular y devolver stock</button>`:''}</div>
   </li>`;
 }
+/* ===== Historial de traspasos por día (2.162) =====
+   Días plegables con su resumen (cantidad, unidades, valor, enviados/recibidos, por recibir), filas compactas que se
+   expanden con un toque, filtros, buscador, período, «Contraer todo / Expandir» y resumen del día por WhatsApp.
+   Lo que eliges (días abiertos, filtros, vista) queda guardado en este teléfono. */
+let trH = (()=>{ const d = {f:'todos', per:'30', q:'', det:false}; try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY+'_trh')||'{}'), {q:''}); } catch(_){ return d; } })();
+const trHGuardar = () => { try { localStorage.setItem(KEY+'_trh', JSON.stringify({f:trH.f, per:trH.per, det:trH.det})); } catch(_){} };
+let trDiasAb = (()=>{ try { return JSON.parse(localStorage.getItem(KEY+'_trdia')||'{}'); } catch(_){ return {}; } })();
+const trDiasGuardar = () => { try { const k = Object.keys(trDiasAb).sort().slice(-120), o = {}; k.forEach(x=>o[x]=trDiasAb[x]); trDiasAb = o; localStorage.setItem(KEY+'_trdia', JSON.stringify(o)); } catch(_){} };
+const trExp = new Set();
+const trDir = t => t.origenId===DB.actual ? 'sal' : t.destinoId===DB.actual ? 'ent' : 'otro';
+const trOff = t => t.estado==='anulado' || t.estado==='rechazado';
+const trPendT = t => t.estado==='enviado' || t.estado==='porautorizar';
+const trUds = t => t.items.reduce((a,x)=>a+x.uds,0);
+const TRH_F = [['todos','Todos'],['sal','Enviados'],['ent','Recibidos'],['pend','Por recibir'],['off','Anulados']];
+const trHFiltro = (t, f) => f==='sal' ? trDir(t)==='sal' : f==='ent' ? trDir(t)==='ent' : f==='pend' ? trPendT(t) : f==='off' ? trOff(t) : true;
+function trDiaEtq(d){
+  const h = hoy(), ay = fechaLocal(new Date(Date.now()-864e5).toISOString());
+  if (d===h) return ['Hoy', fechaDMA(d)]; if (d===ay) return ['Ayer', fechaDMA(d)];
+  const f = new Date(d+'T12:00:00'), w = f.toLocaleDateString('es-CL',{weekday:'long'});
+  return [w.charAt(0).toUpperCase()+w.slice(1)+' '+f.getDate(), f.toLocaleDateString('es-CL',{day:'numeric',month:'long'})+(f.getFullYear()!==new Date().getFullYear()?' de '+f.getFullYear():'')];
+}
+function trDiaStats(L){
+  const v = L.filter(t=>!trOff(t));
+  return {n:L.length, uds:v.reduce((a,t)=>a+trUds(t),0), val:v.reduce((a,t)=>a+trTot(t).total,0),
+    sal:v.filter(t=>trDir(t)==='sal'), ent:v.filter(t=>trDir(t)==='ent'), pend:L.filter(trPendT).length, off:L.filter(trOff).length};
+}
+function trMini(t){
+  const off = trOff(t), d = trDir(t), [, lbl] = TR_EST[t.estado], nuevo = !off && trEsNuevo(t);
+  const flecha = d==='sal' ? '↑' : d==='ent' ? '↓' : '⇄', dtx = d==='sal' ? 'Enviado' : d==='ent' ? 'Recibido' : 'Entre rutas';
+  return `<li class="trmini ${off?'off':''} ${nuevo?'nuevo':''}" style="--e:${TR_COLOR[t.estado]||'#9a988f'}"><button type="button" class="trmini-b" data-a="tr-exp" data-id="${esc(t.id)}" aria-expanded="false" aria-label="${esc(t.nro)}, ${dtx}, ${lbl}. Ver detalle">
+    <span class="trmini-d ${d}" aria-hidden="true">${flecha}</span>
+    <span class="trmini-m"><span class="trmini-l1"><b>${esc(t.nro)}</b><span class="trmini-h">${hora(t.fecha)}</span>${nuevo?'<span class="trx-tag">NUEVO</span>':''}</span><span class="trmini-l2">${trChip(t.origen.ruta)}<span aria-hidden="true">→</span>${trChip(t.destino.ruta)}<span class="trmini-n">${esc(d==='sal'?t.destino.nombre:d==='ent'?t.origen.nombre:(t.origen.nombre+' → '+t.destino.nombre))}</span></span></span>
+    <span class="trmini-v"><b>${clp(trTot(t).total)}</b><small>${trUds(t).toLocaleString('es-CL')} un · ${plural(t.items.length,'prod.','prod.')}</small><span class="trmini-e">${lbl}</span></span></button></li>`;
+}
+function trFila(t){
+  /* abiertos: el recién enviado (para mandar QR o WhatsApp), el que estás recibiendo con diferencias y los que abriste */
+  const fresco = t.estado==='enviado' && trEsNuevo(t) && !trH.cerrados?.has(t.id);
+  if (!trH.det && !trExp.has(t.id) && !fresco && t.id!==trSt.ultimo && t.id!==trSt.recDif) return trMini(t);
+  return filaTraspaso(t).replace(/(<span class="trx-est">[^<]*<\/span>)/, `$1<button type="button" class="trx-min" data-a="tr-exp" data-id="${esc(t.id)}" aria-expanded="true" aria-label="Minimizar ${esc(t.nro)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>`);
+}
+function trDiaAbierto(d, L){
+  if (L.some(t=>t.id===trSt.ultimo)) return true;
+  if (trH.q) return true;
+  if (trDiasAb[d]!=null) return trDiasAb[d]===1;
+  return d===hoy() || L.some(trPendT);
+}
+function trDiaHtml(d, L){
+  const [t1, t2] = trDiaEtq(d), s = trDiaStats(L), ab = trDiaAbierto(d, L);
+  const sal = s.sal.reduce((a,t)=>a+trUds(t),0), ent = s.ent.reduce((a,t)=>a+trUds(t),0);
+  return `<details class="trd ${d===hoy()?'hoy':''}" data-trd="${d}" ${ab?'open':''}><summary>
+    <span class="trd-f"><b>${esc(t1)}</b><small>${esc(t2)}</small></span>
+    <span class="trd-s"><span class="trd-n">${plural(s.n,'traspaso')}</span>${s.sal.length?`<span class="trd-io sal" title="Enviado">↑ ${sal.toLocaleString('es-CL')} un</span>`:''}${s.ent.length?`<span class="trd-io ent" title="Recibido">↓ ${ent.toLocaleString('es-CL')} un</span>`:''}${s.pend?`<span class="trd-p">${s.pend} por recibir</span>`:''}${s.off?`<span class="trd-o">${s.off} anulado${s.off>1?'s':''}</span>`:''}</span>
+    <span class="trd-v"><b>${clp(s.val)}</b><small>${s.uds.toLocaleString('es-CL')} un</small></span>
+    <span class="trd-ch" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+    <ul class="cob-lista trd-ls">${L.map(trFila).join('')}</ul>
+    <div class="trd-acc"><button class="btn sm ghost" type="button" data-a="trd-wa" data-d="${d}">${WA_ICO}Resumen del día por WhatsApp</button>${L.length>1?`<button class="btn sm ghost" type="button" data-a="trd-exp" data-d="${d}">${L.every(t=>trExp.has(t.id))?'Minimizar todos':'Ver todos en detalle'}</button>`:''}</div></details>`;
+}
+function trHistorial(){
+  const desde = trH.per==='todo' ? 0 : Date.now() - Number(trH.per)*864e5, q = norm(trH.q);
+  const base = trVisibles().filter(t=>new Date(t.fecha).getTime()>=desde).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const bq = q ? base.filter(t=>norm([t.nro, t.origen.nombre, t.destino.nombre, t.origen.ruta, t.destino.ruta, t.motivo, t.nota, ...t.items.map(x=>x.desc+' '+x.sku)].join(' ')).includes(q)) : base;
+  const lista = bq.filter(t=>trHFiltro(t, trH.f)), S = trDiaStats(lista);
+  const dias = {}; lista.forEach(t=>{ (dias[fechaLocal(t.fecha)] ||= []).push(t); });
+  const keys = Object.keys(dias).sort().reverse(), lim = fechaLocal(new Date(Date.now()-31*864e5).toISOString());
+  const recientes = keys.filter(d=>d>=lim), viejos = keys.filter(d=>d<lim), meses = {};
+  viejos.forEach(d=>(meses[d.slice(0,7)] ||= []).push(d));
+  const salU = S.sal.reduce((a,t)=>a+trUds(t),0), entU = S.ent.reduce((a,t)=>a+trUds(t),0);
+  return `<section class="trh">
+    <div class="trh-bus"><label class="sr-only" for="trh-q">Buscar traspaso</label><input class="input" id="trh-q" type="search" value="${esc(trH.q)}" placeholder="Buscar N°, vendedor, ruta o producto" autocomplete="off"></div>
+    <div class="trh-bar">
+      <div class="chips trh-f" role="group" aria-label="Filtrar">${TRH_F.map(([k,t])=>{ const n = bq.filter(x=>trHFiltro(x,k)).length; return `<button class="chip" type="button" data-a="trh-f" data-v="${k}" aria-pressed="${trH.f===k}">${t}${k!=='todos'&&n?` · ${n}`:''}</button>`; }).join('')}</div>
+      <div class="seg trh-per" role="group" aria-label="Período">${[['7','7 días'],['30','30 días'],['90','90 días'],['todo','Todo']].map(([k,t])=>`<button type="button" data-a="trh-per" data-v="${k}" aria-pressed="${trH.per===k}">${t}</button>`).join('')}</div>
+      <div class="trh-kpi"><div><small>Traspasos</small><b>${S.n}</b></div><div><small>↑ Enviado</small><b>${salU.toLocaleString('es-CL')} un</b></div><div><small>↓ Recibido</small><b>${entU.toLocaleString('es-CL')} un</b></div><div><small>Valor</small><b>${clp(S.val)}</b></div></div>
+      <div class="row between trh-ctl"><span class="xs muted">${plural(keys.length,'día')}${S.pend?' · <b style="color:var(--warn-strong)">'+S.pend+' por recibir</b>':''}</span><span class="row" style="gap:6px"><button class="btn sm" type="button" data-a="trh-todo" data-v="0">Contraer todo</button><button class="btn sm" type="button" data-a="trh-todo" data-v="1">Expandir días</button><button class="btn sm ${trH.det?'primary':''}" type="button" data-a="trh-det" aria-pressed="${trH.det}">${trH.det?'Vista compacta':'Vista detallada'}</button></span></div>
+    </div>
+    <div class="trh-ls">${keys.length ? recientes.map(d=>trDiaHtml(d, dias[d])).join('') + Object.keys(meses).sort().reverse().map(m=>{ const ds = meses[m], todos = ds.flatMap(d=>dias[d]), st = trDiaStats(todos), f = new Date(m+'-15T12:00:00'), nm = f.toLocaleDateString('es-CL',{month:'long',year:'numeric'});
+        return `<details class="trd trmes" data-trd="m-${m}" ${trDiasAb['m-'+m]===1||trH.q?'open':''}><summary><span class="trd-f"><b>${esc(nm.charAt(0).toUpperCase()+nm.slice(1))}</b><small>${plural(ds.length,'día')}</small></span><span class="trd-s"><span class="trd-n">${plural(st.n,'traspaso')}</span></span><span class="trd-v"><b>${clp(st.val)}</b><small>${st.uds.toLocaleString('es-CL')} un</small></span><span class="trd-ch" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="trmes-c">${ds.map(d=>trDiaHtml(d, dias[d])).join('')}</div></details>`; }).join('')
+      : `<div class="card"><div class="empty"><h3>${base.length?'Sin resultados':'Sin traspasos'}</h3><p>${base.length?'Prueba con otro filtro, período o búsqueda.':'Los traspasos que envíes o recibas aparecen aquí.'}</p></div></div>`}</div>
+  </section>`;
+}
+function trTextoDia(d){
+  const L = trVisibles().filter(t=>fechaLocal(t.fecha)===d).sort((a,b)=>a.fecha.localeCompare(b.fecha)), s = trDiaStats(L), [t1, t2] = trDiaEtq(d), u = yo();
+  const R = ['*TRASPASOS · '+t1.toUpperCase()+(t1===t2?'':' ('+t2+')')+'*', (u?.ruta?'Ruta '+u.ruta+' · ':'')+(u?.nombre||''), ''];
+  L.forEach(t=>{ const [, lbl] = TR_EST[t.estado]; R.push((trDir(t)==='sal'?'↑ ':trDir(t)==='ent'?'↓ ':'⇄ ')+'*'+t.nro+'* '+hora(t.fecha)+' · '+(t.origen.ruta||'')+' → '+(t.destino.ruta||'')+' · '+trUds(t).toLocaleString('es-CL')+' un · '+clp(trTot(t).total)+' · '+lbl); });
+  R.push('', 'Total: *'+plural(s.n,'traspaso')+'* · '+s.uds.toLocaleString('es-CL')+' un · *'+clp(s.val)+'*');
+  if (s.sal.length) R.push('Enviado: '+s.sal.reduce((a,t)=>a+trUds(t),0).toLocaleString('es-CL')+' un'); if (s.ent.length) R.push('Recibido: '+s.ent.reduce((a,t)=>a+trUds(t),0).toLocaleString('es-CL')+' un');
+  if (s.pend) R.push('⚠ '+s.pend+' por recibir');
+  return R.join('\n');
+}
+/* el día queda como lo dejaste (se guarda al tocar el título, no al redibujar) */
+document.addEventListener('click', e=>{ const sm = e.target.closest && e.target.closest('details.trd > summary'); if (!sm) return; const d = sm.parentElement; trDiasAb[d.dataset.trd] = d.open ? 0 : 1; trDiasGuardar(); }, true);
+function trHAccion(a, el){
+  switch (a){
+    case 'tr-exp': { const id = el.dataset.id; if (el.getAttribute('aria-expanded')==='true'){ trExp.delete(id); (trH.cerrados ||= new Set()).add(id); } else { trExp.add(id); trH.cerrados?.delete(id); } if (trSt.ultimo===id && !trExp.has(id)) trSt.ultimo = null; render(); return true; }
+    case 'trh-f': trH.f = el.dataset.v; trHGuardar(); render(); return true;
+    case 'trh-per': trH.per = el.dataset.v; trHGuardar(); render(); return true;
+    case 'trh-det': trH.det = !trH.det; if (!trH.det){ trExp.clear(); trSt.ultimo = null; } trHGuardar(); render(); return true;
+    case 'trh-todo': { const v = +el.dataset.v; document.querySelectorAll('details.trd').forEach(d=>{ trDiasAb[d.dataset.trd] = v; }); if (!v){ trExp.clear(); trSt.ultimo = null; trH.cerrados = new Set(trVisibles().map(t=>t.id)); } trDiasGuardar(); render(); return true; }
+    case 'trd-exp': { const L = trVisibles().filter(t=>fechaLocal(t.fecha)===el.dataset.d), todos = L.every(t=>trExp.has(t.id)); L.forEach(t=>todos ? trExp.delete(t.id) : trExp.add(t.id)); render(); return true; }
+    case 'trd-wa': window.open('https://wa.me/?text='+encodeURIComponent(trTextoDia(el.dataset.d)), '_blank', 'noopener'); return true;
+  }
+  return false;
+}
+
 function vTraspasos(){
   const u = yo(); if (!u) return sinVendedor();
   const otros = DB.vendedores.filter(v=>v.id!==trOri() && (v.activo!==false || v.id===trSt.destino));
@@ -351,10 +455,7 @@ function vTraspasos(){
       <div class="field"><label for="tr-pegar">Mensaje</label><textarea class="input" id="tr-pegar" rows="4" placeholder="*TRASPASO N° TR-…* … *TOTAL UNIDADES: …*"></textarea></div>
       <button class="btn primary" type="button" data-a="tr-pegar">Revisar y recibir</button><div id="tr-prev"></div></section>`;
   } else {
-    const todos = trVisibles().slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)), h = hoy();
-    const gH = todos.filter(t=>fechaLocal(t.fecha)===h), gA = todos.filter(t=>fechaLocal(t.fecha)!==h);
-    const grupo = (tit,L) => L.length ? `<div class="trx-grp">${tit} · ${L.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${L.map(filaTraspaso).join('')}</ul>` : '';
-    cuerpo = todos.length ? `<section>${grupo('Hoy',gH)}${grupo('Ayer y anteriores',gA)}</section>` : '<section class="card"><div class="empty"><h3>Sin traspasos</h3><p>Los traspasos que envíes o recibas aparecen aquí.</p></div></section>';
+    cuerpo = trHistorial();
   }
   return `<section class="trx-h"><div><h1><span aria-hidden="true">⇄</span> Traspasos de stock</h1><p>Pasa productos entre camiones, en unidades. El efectivo se traspasa en Caja → Transferencia de vendedor.</p></div>${trResumen()}</section>
   ${trBorrador()}

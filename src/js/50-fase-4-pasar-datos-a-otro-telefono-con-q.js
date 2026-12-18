@@ -139,7 +139,7 @@ function refrescoBusqueda(inp){
   nuevos.slice(0,iN).forEach(k=>sec.insertBefore(k, caja));
   let ref = caja.nextSibling; nuevos.slice(iN+1).forEach(k=>sec.insertBefore(k, ref));
 }
-document.addEventListener('focusout', e=>{ const s = e.target && e.target.closest && e.target.closest('[data-alto-fijo]'); if (s && ['stk-q','doc-q','q-cli'].includes(e.target.id)){ s.style.minHeight = ''; delete s.dataset.altoFijo; } });
+document.addEventListener('focusout', e=>{ const s = e.target && e.target.closest && e.target.closest('[data-alto-fijo]'); if (s && ['stk-q','doc-q','q-cli','trh-q'].includes(e.target.id)){ s.style.minHeight = ''; delete s.dataset.altoFijo; } });
 function render(){ if (!DB) return; return render_(); }
 function render_(){
   document.body.classList.toggle('ui-grande', !!DB.uiGrande);
@@ -210,6 +210,7 @@ document.addEventListener('click', async e=>{
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
+  if ((a.startsWith('trh-') || a.startsWith('trd-') || a==='tr-exp') && trHAccion(a, el)) return;
   if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
     case 'caja-tipo': cajSt.tipo = el.dataset.k; cajSt.numero = ''; cajSt.terminal = ''; cajSt.foto = null; cajSt.cuponId = null; render(); break;
@@ -408,7 +409,7 @@ document.addEventListener('click', async e=>{
     case 'borrar-ejemplo':
       confirmar('Borrar datos de ejemplo','Se eliminan productos, clientes, vendedores, pedidos y registros de ejemplo. Lo que hayas agregado tú también se borra.',()=>{DB=migrar({rutas:['C88','C89','C90'],ck:{config:DB.ck.config,historial:[],cola:[]}});SES=null;guardarSes();guardar();carro=null;imp=null;render();toast('Datos de ejemplo borrados. Crea el administrador.');},'Borrar');
       break;
-    case 'marcar-pagado': { const p = DB.pedidos.find(x=>x.id===id); if (p){ p.pagado=true; guardar(); render(); toast('Pedido marcado como pagado.'); } break; }
+    case 'marcar-pagado': { const p = DB.pedidos.find(x=>x.id===id); if (p){ if (p.pagado){ fpYaPagada(p); break; } p.pagado=true; if (!p.cobro) p.cobro = {fecha:new Date().toISOString(), pago:'manual', numero:'', vendedorId:DB.actual, manual:true}; guardar(); render(); fpAviso([p], 'Marcada como pagada a mano.'); } break; }
     case 'exportar': exportarPedidos(); break;
     case 'plantilla': descargarPlantilla(el.dataset.k); break;
     case 'exp-prod': exportarProductos(); break;
@@ -574,7 +575,12 @@ document.addEventListener('click', async e=>{
       el.closest('.prod').outerHTML = filaProd(p); refrescarCarro(); break; }
     case 'pago': { const st = estadoPago(el.dataset.ctx); st.pago = el.dataset.k; if (el.dataset.ctx==='cb') renderCobro(); else render(); break; }
     case 'quitar-foto': { const st = estadoPago(el.dataset.ctx); st.foto = null; if (el.dataset.ctx==='cb') renderCobro(); else render(); break; }
-    case 'cobrar': cobroSt = {id, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break;
+    case 'cobrar': { const pc = DB.pedidos.find(x=>x.id===id); if (pc && (pc.pagado || saldoPed(pc)<=0)){ fpYaPagada(pc); break; } cobroSt = {id, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break; }
+    case 'fp-wa': { const pw = DB.pedidos.find(x=>x.id===id); if (pw) window.open(fpUrlWa([pw]), '_blank', 'noopener'); break; }
+    case 'fp-ver': $('#panel').hidden = true; cobroSt = null; docSel = id; docVolver = vistaActual(); docAbrir = true; irA('documentos'); window.scrollTo(0,0); break;
+    case 'fp-visto': fpMarcarVisto(); render(); toast('Listo. Te avisaremos de las próximas facturas pagadas.'); break;
+    case 'doc-pag': docPag = !docPag; render(); break;
+    case 'doc-pagadas': docPag = true; docSel = null; docRango = '7'; break;
     case 'panel-cerrar': if (camSt) camCerrar(); $('#panel').hidden = true; cobroSt = null; break;
     case 'cb-parte': { const p = cobroObj(cobroSt); const sal = saldoPed(p); cobroSt.monto = el.dataset.k==='1' ? '' : String(Math.round(sal*Number(el.dataset.k))); renderCobro(); break; }
     case 'confirmar-cobro': {
@@ -584,13 +590,14 @@ document.addEventListener('click', async e=>{
         const conComp = MEDIOS_COMP.includes(cobroSt.pago); const lote = 'ab_'+Date.now().toString(36); const fotoId = conComp ? 'c_'+lote : null;
         if (fotoId) await FOTOS.put(fotoId, cobroSt.foto);
         const fecha = new Date().toISOString(), num = conComp ? String(cobroSt.numero).trim() : '';
-        let resto = m, n = 0, k = 0;
+        let resto = m, n = 0, k = 0; const pagadas = [];
         DB.pedidos.filter(q=>vigente(q)&&q.clienteId===cobroSt.cliente&&!q.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(q=>{
           if (resto<=0) return; const sal = saldoPed(q), t = Math.min(resto, sal); resto -= t; n++;
           (q.abonos ||= []).push(Object.assign({id:lote+'_'+(k++), lote, fecha, monto:t, pago:cobroSt.pago, numero:num, fotoId, vendedorId:DB.actual}, pagDatos(cobroSt)));
-          if (t>=sal){ q.pagado = true; q.cobro = Object.assign({fecha, pago:cobroSt.pago, numero:num, fotoId, vendedorId:DB.actual, porAbonos:true}, pagDatos(cobroSt)); }
+          if (t>=sal){ q.pagado = true; q.cobro = Object.assign({fecha, pago:cobroSt.pago, numero:num, fotoId, vendedorId:DB.actual, porAbonos:true}, pagDatos(cobroSt)); pagadas.push(q); }
         });
         const cid = cobroSt.cliente, rest = deudaCliente(cid); guardar(); $('#panel').hidden = true; cobroSt = null; render();
+        if (pagadas.length){ fpAviso(pagadas, 'Abono de '+clp(m)+' aplicado a '+plural(n,'factura')+'.'+(n>pagadas.length?' Una quedó con abono parcial.':'')); break; }
         toast('Abono de '+clp(m)+' aplicado a '+plural(n,'factura')+'.'+(rest?' Deuda restante: '+clp(rest)+'.':' El cliente quedó al día.')); break; }
       const p = cobroObj(cobroSt); const r = resumenCobro(p, cobroSt); if (!r.ok){ toast(r.txt); return; }
       const m = montoCobro(p, cobroSt), sal = saldoPed(p);
@@ -606,6 +613,7 @@ document.addEventListener('click', async e=>{
         else p.cobro = {fecha:ab.fecha, pago:ab.pago, numero:ab.numero, rut:ab.rut, banco:ab.banco, fotoId, vendedorId:ab.vendedorId};
       }
       const medio = MEDIOS[cobroSt.pago]; guardar(); $('#panel').hidden = true; cobroSt = null; render(); evento('c', p.clienteId);
+      if (completo && fpEsEvento(p)){ fpAviso([p]); break; }
       toast(completo ? (p.abonos?.length ? 'Último abono registrado: '+clp(m)+'. Pedido pagado completo.' : 'Cobro registrado: '+clp(m)+' con '+medio.toLowerCase()+'.') : 'Abono registrado: '+clp(m)+' con '+medio.toLowerCase()+'. Saldo: '+clp(sal-m)+'.'); break; }
     case 'ver-comp': { const f = el.dataset.f ? await FOTOS.get(el.dataset.f) : el.querySelector('img')?.src; let i = {}; try{ i = JSON.parse(el.dataset.i||'{}'); }catch(e){} abrirVisor(f, el.dataset.t||i.titulo||'Comprobante', i); break; }
     case 'cv': cvAccion(el.dataset.k); break;
@@ -907,6 +915,7 @@ document.addEventListener('input', e=>{
   if (t.id==='q-prod'){ qProd = t.value; $('#tabla-prod').innerHTML = filasCatalogo(listaCatalogo()); }
   if (t.closest && t.closest('#f-prod') && ['pe-precio','pe-oferta','pe-disp'].includes(t.id)){ $('#pe-calc').innerHTML = calcOferta(parsePrecio($('#pe-precio').value), parsePrecio($('#pe-oferta').value), parsePrecio($('#pe-disp').value)); }
   if (t.id==='doc-q'){ docQ = t.value; refrescoBusqueda(t); }
+  if (t.id==='trh-q'){ trH.q = t.value; refrescoBusqueda(t); }
   if (t.id==='ab-q'){ abQ = t.value; $('#ab-res').innerHTML = resultadosAbast(); }
   if (t.id==='q-cli'){ qCli = t.value; refrescoBusqueda(t); }
   if (t.dataset && t.dataset.monto==='cb' && cobroSt){

@@ -719,3 +719,85 @@ test('catálogo: carrito profesional — cantidad escrita, quitar y deshacer, of
   /* atrás del teléfono cierra el carrito */
   await cat.goBack().catch(()=>{}); await cat.evaluate(() => history.back()); await expect(cat.locator('#sheet')).toBeHidden();
 });
+
+test('facturas pagadas: aviso al completar el pago, sello, bandeja en Inicio y bloqueo de cobro doble', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page); await checklistHecho(page);
+  await page.evaluate(() => {
+    const D = RutaApp._test.db(), c = D.clientes.find(x => x.ruta === RutaApp._test.db().vendedores.find(v=>v.id===D.actual).ruta) || D.clientes[0];
+    const f = new Date(Date.now() - 10*864e5).toISOString();
+    D.pedidos.push({ id: 'fp1', nro: 9901, fecha: f, vendedorId: D.actual, clienteId: c.id, items: [], neto: 84034, iva: 15966, total: 100000, pago: 'credito', doc: 'factura', pagado: false });
+    RutaApp._test.guardar();
+  });
+  await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('tr', { hasText: 'C89-009901' }).locator('[data-a="doc-ver"]').click();
+  await page.locator('[data-a="cobrar"][data-id="fp1"]').first().click();
+  await expect(page.locator('#panel')).toBeVisible();
+  const rec = page.locator('#cb-recibido, #panel input[data-monto="cbr"]'); if (await rec.count()) await rec.first().fill('100000');
+  await page.locator('#cb-ok').click();
+  await expect(page.locator('.fp-av')).toBeVisible();
+  await expect(page.locator('.fp-av h2')).toContainText('Pago completo');
+  await expect(page.locator('.fp-deuda')).toBeVisible();
+  await expect(page.locator('.fp-av a.btn.wa')).toHaveAttribute('href', /wa\.me\/.*text=.*PAGADA/);
+  await page.locator('.fp-av [data-a="panel-cerrar"]').click();
+  await expect(page.locator('.fp-card')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#documentos'; });
+  /* sello y filtro en Documentos */
+  await expect(page.locator('.fp-sello.sm').first()).toBeVisible();
+  await page.locator('[data-a="doc-pag"]').click();
+  await expect(page.locator('#doc-lista tbody tr')).toHaveCount(1);
+  /* intentar cobrarla otra vez */
+  await page.evaluate(() => { const b = document.createElement('button'); b.dataset.a = 'cobrar'; b.dataset.id = 'fp1'; document.body.appendChild(b); b.click(); });
+  await expect(page.locator('.fp-ya h2')).toContainText('ya está pagada');
+  await page.locator('.fp-ya [data-a="panel-cerrar"]').click();
+  /* bandeja en Inicio */
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.locator('.fp-in')).toBeVisible(); await expect(page.locator('.fp-nv')).toContainText('1 nueva');
+  await page.locator('[data-a="fp-visto"]').click(); await expect(page.locator('.fp-nv')).toHaveCount(0);
+  await page.locator('.fp-in [data-a="fp-ver"]').first().click();
+  await expect(page.locator('.fp-card')).toBeVisible();
+  expect(e).toEqual([]);
+});
+
+test('traspasos: historial por día plegable, filas minimizadas, filtros y meses', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page); await checklistHecho(page);
+  await page.evaluate(() => {
+    const D = RutaApp._test.db(), yo = D.vendedores.find(v => v.id === D.actual), otro = D.vendedores.find(v => v.id !== D.actual && v.ruta);
+    const p = D.productos[0], mk = (id, dias, sale, estado) => ({ id, nro: 'TR-' + id, fecha: new Date(Date.now() - dias*864e5).toISOString(),
+      origenId: sale ? yo.id : otro.id, destinoId: sale ? otro.id : yo.id, origen: { nombre: sale ? yo.nombre : otro.nombre, ruta: sale ? yo.ruta : otro.ruta },
+      destino: { nombre: sale ? otro.nombre : yo.nombre, ruta: sale ? otro.ruta : yo.ruta }, items: [{ sku: p.sku, desc: p.desc, uds: 12, precio: 1000 }], estado, motivo: 'Préstamo' });
+    D.traspasos = [mk('h1', 0, true, 'recibido'), mk('h2', 0, false, 'recibido'), mk('a1', 1, true, 'recibido'), mk('a2', 1, true, 'anulado'), mk('d3', 3, false, 'recibido'), mk('m1', 45, true, 'recibido')];
+    RutaApp._test.guardar();
+  });
+  await page.evaluate(() => { location.hash = '#traspasos'; });
+  await page.locator('[data-a="tr-tab"][data-v="historial"]').click();
+  await page.locator('[data-a="trh-per"][data-v="30"]').click();
+  const dias = page.locator('.trh-ls > details.trd');
+  await expect(dias).toHaveCount(3);
+  await expect(dias.nth(0)).toHaveAttribute('open', ''); await expect(dias.nth(1)).not.toHaveAttribute('open', '');
+  await expect(dias.nth(0).locator('.trmini')).toHaveCount(2);
+  await expect(dias.nth(1).locator('.trd-o')).toContainText('1 anulado');
+  /* expandir y minimizar una fila */
+  await dias.nth(0).locator('.trmini-b').first().click();
+  await expect(page.locator('.trx-min')).toHaveCount(1);
+  await page.locator('.trx-min').click(); await expect(page.locator('.trx-min')).toHaveCount(0);
+  /* abrir un día queda guardado */
+  await dias.nth(1).locator('summary').click(); await expect(dias.nth(1)).toHaveAttribute('open', '');
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#traspasos'; });
+  await page.locator('[data-a="tr-tab"][data-v="historial"]').click();
+  await expect(page.locator('.trh-ls > details.trd').nth(1)).toHaveAttribute('open', '');
+  /* contraer todo */
+  await page.locator('[data-a="trh-todo"][data-v="0"]').click();
+  await expect(page.locator('.trh-ls > details.trd[open]')).toHaveCount(0);
+  /* filtro enviados y período todo con mes agrupado */
+  await page.locator('[data-a="trh-f"][data-v="sal"]').click();
+  await page.locator('[data-a="trh-per"][data-v="todo"]').click();
+  await expect(page.locator('details.trmes')).toHaveCount(1);
+  await expect(page.locator('.trmini')).toHaveCount(4);
+  /* búsqueda */
+  await page.locator('#trh-q').fill('TR-m1');
+  await expect(page.locator('.trmini')).toHaveCount(1);
+  await expect(page.locator('#trh-q')).toBeFocused();
+  expect(e).toEqual([]);
+});

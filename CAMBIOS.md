@@ -1,5 +1,20 @@
 # Rumbo — registro de cambios
 
+## 2.40 (versión interna 2.162.0 · 18-12-2026)
+- **Aviso de facturas pagadas:**
+  - Al completar el pago de una factura (cobro o último abono, también al abonar a la cuenta del cliente) aparece un aviso grande: «Pago completo · PAGADA», en cuántos días pagó, si fue a tiempo o con atraso, y cuánto le queda debiendo al cliente (o «quedó al día»).
+  - Botón **Avisar al cliente por WhatsApp** con la confirmación del pago lista para enviar.
+  - Sello **PAGADA** en Documentos y una ficha de pago en la factura (fecha, medio, quién cobró, plazo y puntualidad).
+  - Filtro **✓ Pagadas** en Documentos.
+  - Bandeja **Facturas pagadas** en Inicio con las nuevas desde la última revisión, totales de hoy y de 7 días, y % pagadas a tiempo.
+  - Si alguien intenta cobrar una factura que ya está pagada, la app lo avisa con el detalle del pago y no deja registrar un cobro doble.
+- **Traspasos: historial por día**
+  - Cada día se pliega y despliega, con su resumen: cantidad, unidades enviadas ↑ y recibidas ↓, por recibir, anulados y valor.
+  - Los traspasos aparecen **minimizados** en una fila; se tocan para ver el detalle y se vuelven a minimizar.
+  - Filtros (enviados, recibidos, por recibir, anulados), buscador, período (7, 30, 90 días o todo) y totales del período.
+  - **Contraer todo / Expandir días**, vista compacta o detallada, y los meses anteriores agrupados.
+  - **Resumen del día por WhatsApp.** Lo que dejas abierto o cerrado queda guardado.
+
 ## 2.39 (versión interna 2.161.0 · 18-12-2026)
 - **Carrito del catálogo rediseñado**, en dos pasos (Pedido → Entrega y envío):
   - Barra inferior con fotos de los últimos productos, cantidad, ahorro y total; se anima al agregar.

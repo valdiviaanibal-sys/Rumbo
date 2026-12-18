@@ -329,6 +329,7 @@ function vInicio(){
     const urg = tareas.filter(t=>!t[0]), inf = tareas.filter(t=>t[0]);
     return `<section class="in-tareas" aria-labelledby="in-pend"><h2 id="in-pend" class="eyebrow">${urg.length?'Requiere atención · '+urg.length:'Pendientes · '+inf.length}</h2>${urg.map(fila).join('')}
     ${inf.length?(urg.length?`<details class="in-info" data-pl="avisos" ${plegAbierto('avisos')?'open':''}><summary>${plural(inf.length,'aviso informativo','avisos informativos')} ›</summary>${inf.map(fila).join('')}</details>`:inf.map(fila).join('')):''}</section>`; })():''}
+  ${cardFacturasPagadas()}
   ${u?`
   ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.auto.efect?r.A.efAcum:r.efect,1)+'% (como ICB) · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}
   ${(()=>{ const r = cobrosHoy(DB.actual); const tot = Object.values(r).reduce((a,b)=>a+b,0);
