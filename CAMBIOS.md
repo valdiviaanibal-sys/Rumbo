@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.41 (versión interna 2.163.0 · 18-12-2026)
+- **Precio por display y precio unitario en todos los documentos:** comprobante térmico, PDF de factura/boleta, mensaje por WhatsApp, detalle en pantalla y confirmación al cliente. Cada línea por display o caja muestra «Caja x12: $6.248 · Unitario: $521».
+- Las líneas antiguas vendidas en «display x1» cuyo nombre dice «12 Uds» calculan el unitario desde el nombre (marcado «según el nombre»).
+- **Asistente «Corregir display x1»** en Productos (y aviso en Inicio para el administrador): detecta productos con «N Uds» en el nombre configurados en display x1 y, con un toque:
+  - deja el display con N unidades y pasa el precio, la oferta, el precio por volumen, el costo y los precios especiales de clientes a precio por unidad (el precio del display no cambia);
+  - pregunta cómo está contado el stock: si está en cajas, lo convierte a unidades (también vencimientos); si ya está en unidades, no lo toca;
+  - «Está bien así» para los que de verdad son de 1 unidad. Los pedidos ya emitidos no se modifican.
+
 ## 2.40 (versión interna 2.162.0 · 18-12-2026)
 - **Aviso de facturas pagadas:**
   - Al completar el pago de una factura (cobro o último abono, también al abonar a la cuenta del cliente) aparece un aviso grande: «Pago completo · PAGADA», en cuántos días pagó, si fue a tiempo o con atraso, y cuánto le queda debiendo al cliente (o «quedó al día»).

@@ -293,6 +293,7 @@ function vInicio(){
   { const tm = tareaMantencion(); if (tm) tareas.push(tm); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
   const cps = u ? cuponesPend(DB.actual) : []; if (cps.length) tareas.unshift(['', plural(cps.length,'cupón Unired','cupones Unired')+' por pagar ('+clp(cps.reduce((a,c)=>a+c.monto,0))+'). Muéstralo en caja y registra el comprobante.', '#caja', 'Ver']);
+  { const dx = esAdmin() ? dcSospechosos() : []; if (dx.length) tareas.unshift(['', plural(dx.length,'producto','productos')+' en display x1 aunque el nombre dice cuántas unidades trae'+(dx.length<=2?' ('+dx.map(p=>p.desc).join(', ')+')':'')+'. La factura no muestra el precio unitario.', '#productos', 'Corregir', 'dc-abrir']); }
   if (esAdmin() && !sesionUser()?.recHash) tareas.push(['info', 'Genera tu código de recuperación por si olvidas la contraseña de administrador.', '#perfil', 'Generar']);
   if (ckPrueba) tareas.push(['info', 'Check List Flota de esta semana sin hacer (modo pruebas: no bloquea la ruta).', '#checklist', 'Hacer']);
   if (DB.ck.cola.length) tareas.push(['', plural(DB.ck.cola.length,'check list esperando','check list esperando')+' para enviarse al formulario.', '#checklist', 'Revisar']);

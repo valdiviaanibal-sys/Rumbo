@@ -801,3 +801,33 @@ test('traspasos: historial por día plegable, filas minimizadas, filtros y meses
   await expect(page.locator('#trh-q')).toBeFocused();
   expect(e).toEqual([]);
 });
+
+test('precio por display y unitario en documentos + asistente para corregir display x1', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const r = await page.evaluate(() => {
+    const T = RutaApp._test, D = T.db(), c = D.clientes[0];
+    D.productos.push({ sku: '990023', desc: 'Tic Tac Diversion Frutas 12 Uds. 16 G', disp: 1, precio: 6248, oferta: 5188, ofertaHasta: '2099-12-31', env: 'caja', venta: 'ambos', cat: 'Ferrero' });
+    D.productos.push({ sku: '900002', desc: 'Galletas surtidas 200 g', disp: 12, precio: 500, env: 'display', venta: 'ambos' });
+    (D.stock[D.actual] ||= {})['990023'] = { fisico: 10, transito: 0 };
+    c.precios = Object.assign(c.precios || {}, { '990023': 6000 });
+    D.pedidos.push({ id: 'pd1', nro: 9950, fecha: new Date().toISOString(), vendedorId: D.actual, clienteId: c.id, doc: 'factura', pago: 'efectivo', pagado: true,
+      items: [{ sku: '990023', desc: 'Tic Tac Diversion Frutas 12 Uds. 16 G', cant: 3, modo: 'display', disp: 1, precio: 3526, precioLista: 6248 },
+              { sku: '900002', desc: 'Galletas surtidas 200 g', cant: 2, modo: 'display', disp: 12, precio: 500 }], neto: 0, iva: 0, total: 22578 });
+    T.guardar();
+    return { tic: T.preciosLinea(D.pedidos.at(-1).items[0]), gal: T.preciosLinea(D.pedidos.at(-1).items[1]), txt: T.textoTicket(D.pedidos.at(-1)) };
+  });
+  expect(r.tic).toMatchObject({ disp: 12, pDisp: 3526, inferido: true }); expect(Math.round(r.tic.pUnit)).toBe(294);
+  expect(r.gal).toMatchObject({ disp: 12, pDisp: 6000, pUnit: 500, inferido: false });
+  expect(r.txt).toContain('Valor unitario: $294'); expect(r.txt).toMatch(/x12: \$3\.526/); expect(r.txt).toContain('Valor unitario: $500');
+  /* asistente en Productos */
+  await page.evaluate(() => { location.hash = '#productos'; });
+  await page.locator('[data-a="dc-abrir"]').first().click();
+  const it = page.locator('.dc-it', { hasText: 'Tic Tac' });
+  await expect(it).toContainText('$521 c/u'); await expect(it).toContainText('quedará en');
+  await it.locator('[data-a="dc-aplicar"]').click();
+  const p = await page.evaluate(() => { const D = RutaApp._test.db(); const p = D.productos.find(x => x.sku === '990023'); return { disp: p.disp, precio: p.precio, oferta: p.oferta, st: D.stock[D.actual]['990023'].fisico, esp: D.clientes[0].precios['990023'] }; });
+  expect(p).toEqual({ disp: 12, precio: 521, oferta: 432, st: 120, esp: 500 });
+  await expect(page.locator('.dc-it', { hasText: 'Tic Tac' })).toHaveCount(0);
+  expect(e).toEqual([]);
+});

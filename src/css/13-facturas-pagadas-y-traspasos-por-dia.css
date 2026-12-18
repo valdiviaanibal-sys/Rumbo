@@ -79,3 +79,15 @@
 .trh-per{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
 .fp-in .fp-kpi b{font-size:.86rem}
 .fp-av .fp-sello{font-size:1.05rem;padding:4px 14px}
+
+/* ===== Corregir display x1 (2.163) ===== */
+.dc{display:grid;gap:10px}
+.dc-ls{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dc-it{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--surface)}
+.dc-cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.dc-cmp>div{background:var(--surface-2,var(--bg));border-radius:10px;padding:8px 10px;display:grid;gap:2px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.dc-cmp>div.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.dc-cmp small{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;font-weight:800;opacity:.8}
+.dc-fl{align-self:center;font-weight:900;color:var(--muted)}
+.dc-st{border:0;margin:0;padding:0;display:grid;gap:6px}.dc-st legend{margin-bottom:4px}
+.dc-st label{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;cursor:pointer}.dc-st input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}

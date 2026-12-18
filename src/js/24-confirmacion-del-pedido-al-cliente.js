@@ -12,7 +12,7 @@ function textoConfirma(p){
   const c = cli(p.clienteId)||{}, u = vend(p.vendedorId)||{}, P = partesConfirma(p), L = [];
   const n = p.origen?.id ? 'N° '+p.origen.id : nroDoc(p), saludo = c.contacto ? c.contacto.split(' ')[0] : c.nombre;
   L.push('*✅ Pedido confirmado · '+n+'*', '', 'Hola '+(saludo||'')+', recibimos tu pedido'+(p.origen?.t?' del '+fechaDMA(fechaLocal(new Date(p.origen.t).toISOString())):'')+'. Así queda:');
-  const lin = l => '• '+P.cantTx(l)+' '+l.desc+' — '+clp(lineaSubtotal(l));
+  const lin = l => { const x = preciosLinea(l); return '• '+P.cantTx(l)+' '+l.desc+' — '+clp(lineaSubtotal(l))+(x?' _('+x.env+' '+clp(x.pDisp)+' · '+clpU(x.pUnit)+' c/u)_':''); };
   if (P.va.length){ L.push('', '*📦 Va en esta entrega ('+P.va.length+')*'); P.va.forEach(l=>L.push(lin(l))); }
   if (P.otro.length){ L.push('', '*⏳ Te lo llevamos '+(P.en.prometida?'el '+new Date(P.en.prometida+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'en la próxima visita')+' ('+P.otro.length+')*'); P.otro.forEach(l=>L.push(lin(l))); }
   if (P.menos.length){ L.push('', '*⚠️ Va menos de lo pedido*'); P.menos.forEach(x=>L.push('• '+x.desc+': faltaron '+x.n.toLocaleString('es-CL')+' un')); }

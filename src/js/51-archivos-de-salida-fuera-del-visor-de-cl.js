@@ -92,8 +92,10 @@ function pdfDoc(p){
     dL.forEach((t,k)=>tx(t,C.desc,yb+k*10.5,{s:8.5,b:k===0&&false}));
     if (notas) tx(cortar(notas,C.cant-C.desc-62,false,7),C.desc,yb+dL.length*10.5,{s:7,c:'#c2410c'});
     const cTxt = l.modo==='display' ? l.cant+' '+envAb(envDe(pr),l.cant)+' x'+l.disp : uds.toLocaleString('es-CL')+' un';
-    tx(cTxt,C.cant,yb,{s:8.5,b:1,al:'r'}); if (l.modo==='display') tx(uds.toLocaleString('es-CL')+' un',C.cant,yb+10,{s:7,c:'#6b7589',al:'r'});
-    tx(clp(l.precio),C.pu,yb,{s:8.5,al:'r'}); tx('c/u',C.pu,yb+10,{s:7,c:'#6b7589',al:'r'});
+    const xp = preciosLinea(l);
+    tx(xp&&xp.inferido ? l.cant+' '+envAb(envDe(pr),l.cant)+' x'+xp.disp : cTxt,C.cant,yb,{s:8.5,b:1,al:'r'}); if (l.modo==='display') tx((xp&&xp.inferido ? l.cant*xp.disp : uds).toLocaleString('es-CL')+' un',C.cant,yb+10,{s:7,c:'#6b7589',al:'r'});
+    if (xp){ tx(clpU(xp.pUnit)+' c/u',C.pu,yb,{s:8.5,al:'r'}); tx(xp.env+' '+clp(xp.pDisp),C.pu,yb+10,{s:7,c:'#6b7589',al:'r'}); }
+    else { tx(clp(l.precio),C.pu,yb,{s:8.5,al:'r'}); tx('c/u',C.pu,yb+10,{s:7,c:'#6b7589',al:'r'}); }
     tx(clp(lineaSubtotal(l)),C.tot,yb,{s:8.5,b:1,al:'r'});
     if (!anterior) pill(pend?'PENDIENTE':'ENTREGADO',C.est,yb-3,pend?'#fde7c7':'#d8f2e2',pend?'#9a4a06':'#13703f');
     y += hF; hl(M,W-M,y,'#e3e8f2',0.5);

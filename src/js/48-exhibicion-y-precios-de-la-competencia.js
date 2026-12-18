@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.162)', 'inicio', false,
-    AY_LISTA('<b>Facturas pagadas</b>: al completar un pago aparece el aviso «PAGADA» con botón para avisar al cliente por WhatsApp; en Inicio ves las facturas pagadas recientes y la app no deja cobrar dos veces.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.163)', 'inicio', false,
+    AY_LISTA('<b>Precio por display y unitario</b> en factura, boleta, PDF y WhatsApp. En Productos, el asistente «Corregir display x1» arregla los productos cuyo nombre dice «12 Uds» pero estaban como 1 unidad.',
+      '<b>Facturas pagadas</b>: al completar un pago aparece el aviso «PAGADA» con botón para avisar al cliente por WhatsApp; en Inicio ves las facturas pagadas recientes y la app no deja cobrar dos veces.',
       '<b>Traspasos por día</b>: en Historial cada día se minimiza con su resumen, y cada traspaso queda en una fila que se abre con un toque.',
       '<b>Carrito del catálogo nuevo</b>: tus clientes ven su ahorro, cambian cantidades escribiéndolas, quitan con «Deshacer», ven ofertas sugeridas y envían en 2 pasos con sus datos guardados.',
       '<b>Pedidos del catálogo más limpios</b>: por WhatsApp llega solo el detalle y los datos del cliente; por QR llega solo la imagen. Para cargarlo, pega el mensaje en Nuevo pedido o escanea el QR.',

@@ -35,8 +35,8 @@ function ticket(p){
     if (l.promo) L.push({t:'  Promo: lleva '+l.promo.n+', paga '+l.promo.m});
     if (l.volumen) L.push({t:'  Precio por volumen'});
     if (!p.anterior && lineaPend(p,l) && nPendLineas(p)<p.items.length) L.push({t:'  ** PENDIENTE DE ENTREGA **'});
-    L.push({t: dos('  '+l.cant+' '+(l.modo==='display'?envAb(envDe(prod(l.sku)),l.cant)+' x'+l.disp:'un')+' x '+clp(l.modo==='display'?l.disp*l.precio:l.precio), clp(lineaSubtotal(l)), W)});
-    if (l.modo==='display' && l.disp>1) add('  Valor unitario: '+clp(l.precio)+' c/u');
+    { const xi = preciosLinea(l); L.push({t: dos('  '+l.cant+' '+(l.modo==='display'?envAb(envDe(prod(l.sku)),l.cant)+' x'+(xi?xi.disp:l.disp):'un')+' x '+clp(l.modo==='display'?(xi?xi.pDisp:l.disp*l.precio):l.precio), clp(lineaSubtotal(l)), W)}); }
+    { const x = preciosLinea(l); if (x){ add('  '+(x.env.charAt(0).toUpperCase()+x.env.slice(1))+' x'+x.disp+': '+clp(x.pDisp)); add('  Valor unitario: '+clpU(x.pUnit)+' c/u'+(x.inferido?' (segun nombre)':'')); } }
     if (l.precioLista>l.precio) add('  Oferta -'+pctTxt(pctDesc(l.precioLista,l.precio))+' (antes '+clp(l.modo==='display'?l.disp*l.precioLista:l.precioLista)+')');
   });
   raya('-');
@@ -95,7 +95,8 @@ function textoWhatsApp(p){
   let uds = 0;
   p.items.forEach((l,i)=>{
     const un = unidadesItem(l.cant,l.modo,l.disp); uds += un;
-    L.push('', '*'+(i+1)+'. '+M(l.desc)+'*', 'SKU: '+l.sku, un.toLocaleString('es-CL')+' und x '+clp(l.precio)+(l.promo?' (promo lleva '+l.promo.n+' paga '+l.promo.m+')':'')+' = *'+clp(lineaSubtotal(l))+'*', 'Estado: '+estado);
+    const xp = preciosLinea(l);
+    L.push('', '*'+(i+1)+'. '+M(l.desc)+'*', 'SKU: '+l.sku, ...(xp?[l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+(xp.env.charAt(0).toUpperCase()+xp.env.slice(1))+': '+clp(xp.pDisp)+' · Unitario: '+clpU(xp.pUnit)]:[]), (xp&&xp.inferido?(l.cant*xp.disp).toLocaleString('es-CL'):un.toLocaleString('es-CL'))+' und x '+(xp?clpU(xp.pUnit):clp(l.precio))+(l.promo?' (promo lleva '+l.promo.n+' paga '+l.promo.m+')':'')+' = *'+clp(lineaSubtotal(l))+'*', 'Estado: '+estado);
   });
   L.push('', SEP, 'Total Unidades: '+uds.toLocaleString('es-CL'), '*TOTAL: '+clp(p.total)+'*', SEP);
   if (marca) L.push('', '_'+marca+'_');

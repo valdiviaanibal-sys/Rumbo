@@ -7,6 +7,7 @@ function vProductos(){
   const nOf = DB.productos.filter(ofertaActiva).length;
   return `<header class="cl-head"><div><p class="eyebrow">${plural(DB.productos.length,'producto')} · precios ${preciosConIva()?'con IVA incluido':'netos'}</p><h1>Productos y precios</h1></div></header>
   ${(()=>{ const L = DB.productos.filter(p=>p.ofertaAuto && ofertaActiva(p)); return L.length && !imp ? `<div class="notice info row between"><span><b>${L.length===1?'1 producto bajó':L.length+' productos bajaron'} de precio</b> en la última lista y ${L.length===1?'está marcado':'están marcados'} como oferta. Se ven con el precio anterior tachado en el pedido y en el catálogo.</span><span class="row" style="gap:8px"><button class="btn sm" type="button" data-a="of-auto-ver">Ver</button><button class="btn sm ghost" type="button" data-a="of-auto-quitar">Quitar estas ofertas</button></span></div>` : ''; })()}
+  ${cardDisplayX1()}
   ${vImportar('precios')}
   ${vImportar('productos')}
   ${DB.productos.length?vFotosCarga():''}

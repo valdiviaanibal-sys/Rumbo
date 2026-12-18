@@ -210,6 +210,7 @@ document.addEventListener('click', async e=>{
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
+  if (a.startsWith('dc-') && dcAccion(a, el)) return;
   if ((a.startsWith('trh-') || a.startsWith('trd-') || a==='tr-exp') && trHAccion(a, el)) return;
   if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
