@@ -424,11 +424,16 @@ function htmlCatalogo(o){
   };
   const OFM = o.modo==='ofertas';
   if (OFM){ datos.p.sort((a,b)=>{ const ia = ofertaInfo(prod(a.s), c?.id), ib = ofertaInfo(prod(b.s), c?.id); return ib.ahorroPct-ia.ahorroPct || a.d.localeCompare(b.d,'es'); }); }
-  const titulo = OFM ? (o.ofTitulo||'Ofertas')+' · '+(e.razon||'') : (e.razon||'Catálogo')+' · Catálogo';
+  const titulo = OFM ? (o.ofTitulo||'Ofertas')+' · '+(e.razon||'') : 'Catálogo de productos'+(e.razon?' · '+e.razon:'');
+  /* 2.157: vista previa al compartir el enlace (WhatsApp, Facebook): título, descripción e imagen */
+  const nOfH = datos.p.filter(x=>(x.o||x.pm)&&!x.a).length, urlCat = (typeof catWebUrl==='function' ? catWebUrl() : '');
+  const desc = datos.p.length+' productos'+(nOfH?' · '+nOfH+' ofertas':'')+' · precios válidos hasta el '+datos.vence+'. Arma tu pedido y envíalo por WhatsApp.';
+  const ogImg = /^https:\/\//.test(urlCat) ? urlCat.replace(/catalogo\/?$/, '')+'catalogo-og.jpg' : '';
+  const meta = '<meta name="description" content="'+esc(desc)+'"><meta name="theme-color" content="#0B4A39"><meta property="og:type" content="website"><meta property="og:title" content="'+esc(titulo)+'"><meta property="og:description" content="'+esc(desc)+'">'+(urlCat?'<meta property="og:url" content="'+esc(urlCat)+'">':'')+(ogImg?'<meta property="og:image" content="'+esc(ogImg)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':'');
   const conOf = datos.p.some(x=>(x.o||x.pm)&&!x.a);
   const maxAh = OFM ? Math.max(0, ...prods.map(x=>ofertaInfo(x.p, c?.id).ahorroPct)) : 0, dRest = Math.round((Date.parse(o.vence+'T23:59:59')-Date.now())/DIA_MS);
   const json = JSON.stringify(datos).replace(/</g,'\\u003c');
-  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title><style>'+CAT_CSS+'</style></head><body'+(OFM?' class="ofm"':'')+'>'+
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title>'+meta+'<style>'+CAT_CSS+'</style></head><body'+(OFM?' class="ofm"':'')+'>'+
     (OFM ? '<header class="top ofh"><small>🔥 Catálogo de ofertas'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(o.ofTitulo||'Ofertas')+'</h1><p class="ofe">'+esc(e.razon||'')+'</p>'+
       '<div class="ofk"><div><b>'+datos.p.length+'</b><span>ofertas</span></div>'+(maxAh?'<div><b>−'+maxAh+'%</b><span>ahorro máximo</span></div>':'')+'<div class="'+(dRest<=2?'urg':'')+'"><b>'+(dRest<=0?'Hoy':dRest===1?'1 día':dRest+' días')+'</b><span>'+(dRest<=0?'último día':'quedan · hasta '+esc(fechaDMA(o.vence)))+'</span></div></div>'
     : '<header class="top"><small>Catálogo de productos'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(e.razon||'Nuestros productos')+'</h1>')+

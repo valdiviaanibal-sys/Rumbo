@@ -18,7 +18,7 @@ const catFiltra = (p, o) => o.modo!=='ofertas' || catEsOferta(p, o);
 let catSt = null;
 function catDefaults(){ const u = yo() || {}, e = DB.empresa || {}; const d = new Date(Date.now()+7*DIA_MS);
   return {clienteId:'', wa: (u.fono && esCelular(u.fono)) ? u.fono : (e.fono||u.fono||''), vence: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), ocultarAg:false, txtAg:'Producto en tránsito a la sucursal', soloFoto:false, fotos:true, modo:'todo', ofTipos:{desc:1,promo:1,vol:1,venc:1,esp:1}, ofExcl:{}, ofTitulo:'Ofertas de la semana', nota: DB.catNota||'', mensaje:'Le compartimos nuestro catálogo. Elija sus productos y envíenos el pedido por WhatsApp; lo confirmamos a la brevedad.'}; }
-const nombreCatalogo = () => { const c = catSt.clienteId ? cli(catSt.clienteId) : null; return (catSt.modo==='ofertas'?'Ofertas_':'Catalogo_')+String(DB.empresa?.razon||'Ruta').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'_').slice(0,30)+(c?'_'+String(c.codigo||c.nombre).replace(/[^\w-]+/g,'_').slice(0,20):'')+'_'+hoy()+'.html'; };
+const nombreCatalogo = () => { const c = catSt.clienteId ? cli(catSt.clienteId) : null; return (catSt.modo==='ofertas'?'Ofertas_':'Catalogo_de_productos_')+String(DB.empresa?.razon||'Ruta').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'_').slice(0,30)+(c?'_'+String(c.codigo||c.nombre).replace(/[^\w-]+/g,'_').slice(0,20):'')+'_'+hoy()+'.html'; };
 function catOpciones(){ return {...catSt, wa: fonoDig(catSt.wa)}; }
 function vCatalogo(){
   const u = yo(); if (!u) return sinVendedor();
@@ -58,8 +58,12 @@ function vCatalogo(){
   </details></section>
   <section class="card cat-sec"><details class="ocultable" data-k="cat-3" ${seccionAbierta('cat-3')?'open':''}><summary class="row between"><div class="cs-t"><h2>3. Compartir</h2><span class="xs muted cs-r">Catálogo web con QR, WhatsApp o PDF</span></div><span class="oc-t"><span class="oc-b" aria-hidden="true"></span></span></summary>
     ${catWebHtml(sel, waOk)}
-    <h3 class="small" style="margin:16px 0 4px">Enviar el archivo por WhatsApp</h3>
-    <div class="row">${enMarco?'<p class="small muted">Desde este visor no se pueden generar archivos. Abre la app desde su archivo.</p>':`<button class="btn primary" type="button" data-a="cat-compartir" ${sel.length&&waOk?'':'disabled'}>Compartir por WhatsApp</button><button class="btn" type="button" data-a="cat-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo</button>`}<button class="btn" type="button" data-a="cat-previa" ${sel.length?'':'disabled'}>Vista previa</button></div>
+    <h3 class="small" style="margin:16px 0 4px">Compartir con tus clientes</h3>
+    <p class="xs muted" style="margin:0 0 8px">Recomendado: el enlace. Llega con foto y título «Catálogo de productos», siempre muestra los precios de hoy y no pesa nada.</p>
+    <div class="row"><button class="btn primary" type="button" data-a="cat-enlace">Compartir enlace por WhatsApp</button><button class="btn" type="button" data-a="cat-enlace-copiar">Copiar enlace</button></div>
+    <h3 class="small" style="margin:14px 0 4px">O enviar el archivo</h3>
+    <p class="xs muted" style="margin:0 0 8px">Para clientes sin internet. Ojo: WhatsApp le cambia el nombre al archivo (ej. «share8150…html») y no se puede evitar.</p>
+    <div class="row">${enMarco?'<p class="small muted">Desde este visor no se pueden generar archivos. Abre la app desde su archivo.</p>':`<button class="btn" type="button" data-a="cat-compartir" ${sel.length&&waOk?'':'disabled'}>Compartir archivo</button><button class="btn" type="button" data-a="cat-bajar" ${sel.length&&waOk?'':'disabled'}>Descargar archivo</button>`}<button class="btn" type="button" data-a="cat-previa" ${sel.length?'':'disabled'}>Vista previa</button></div>
     ${enMarco?'':`<h3 class="small" style="margin:14px 0 4px">Catálogo en PDF</h3><p class="xs muted" style="margin:0 0 8px">Solo para ver o imprimir: fotos y precios, sin botones de compra.</p>
     <div class="row"><button class="btn" type="button" data-a="cat-pdf-bajar" ${sel.length?'':'disabled'}>Guardar PDF</button></div>`}
     <p class="xs muted">Se envía como documento (.html). En Android el cliente lo abre con Chrome. En iPhone, WhatsApp a veces lo muestra sin carrito: en ese caso debe tocar «Compartir → Abrir en Safari». Cuando la app esté publicada en internet, el catálogo podrá ir como enlace.</p>
@@ -136,6 +140,17 @@ function catQrMostrar(web){
     if (!catQrArchivo) return toast('Preparando la imagen… vuelve a tocar.');
     if (k==='compartir' && navigator.canShare?.({files:[catQrArchivo]})) navigator.share({files:[catQrArchivo], text:'Escanea para pedir el catálogo'}).catch(()=>{});
     else bajar(catQrArchivo, catQrArchivo.name); };
+}
+/* 2.157: compartir el ENLACE del catálogo web: llega con vista previa (foto + «Catálogo de productos») */
+function textoEnlaceCatalogo(){
+  const e = DB.empresa || {}, nOf = (DB.productos||[]).filter(p=>ofertaActiva(p) && (DB.stock[DB.actual]?.[p.sku]?.fisico||0)>0).length;
+  return '🛒 *Catálogo de productos'+(e.razon?' · '+e.razon:'')+'*\nPrecios y stock al día'+(nOf?' · 🔥 '+nOf+' ofertas':'')+'. Arma tu pedido y envíalo por WhatsApp:\n'+catWebUrl();
+}
+async function compartirEnlaceCatalogo(copiar){
+  const txt = textoEnlaceCatalogo();
+  if (copiar){ try { await navigator.clipboard.writeText(catWebUrl()); toast('Enlace copiado: '+catWebUrl()); } catch(_){ toast(catWebUrl(), 8000); } return; }
+  if (navigator.share){ try { await navigator.share({ title:'Catálogo de productos', text: txt.replace(/\n[^\n]*$/, ''), url: catWebUrl() }); return; } catch(err){ if (err && err.name==='AbortError') return; } }
+  window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank', 'noopener');
 }
 async function compartirCatalogo(soloBajar){
   const html = htmlCatalogo(catOpciones()), nombre = nombreCatalogo();

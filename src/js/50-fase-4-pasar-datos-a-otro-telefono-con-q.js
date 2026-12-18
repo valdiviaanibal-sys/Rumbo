@@ -318,6 +318,8 @@ document.addEventListener('click', async e=>{
       }, 'Dejar en $0'); break; }
     case 'cierre-rendir': cierreSt.rendir = el.dataset.v==='1'; render(); break;
     case 'cat-compartir': await compartirCatalogo(false); break;
+    case 'cat-enlace': await compartirEnlaceCatalogo(false); break;
+    case 'cat-enlace-copiar': await compartirEnlaceCatalogo(true); break;
     case 'cat-qr': catQrMostrar(false); break;
     case 'cat-web-qr': catQrMostrar(true); break;
     case 'cat-publicar': await catPublicar(); break;

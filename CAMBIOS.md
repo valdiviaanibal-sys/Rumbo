@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.35 (versión interna 2.157.0 · 17-12-2026)
+- **Compartir el enlace del catálogo (recomendado).** Nuevo botón «Compartir enlace por WhatsApp» y «Copiar enlace»:
+  el mensaje llega con tarjeta de vista previa (imagen, «Catálogo de productos · Avaldivia», cantidad de productos y
+  ofertas) y siempre abre los precios de hoy. El archivo queda como opción para clientes sin internet (WhatsApp le
+  cambia el nombre al archivo, por ejemplo «share8150…html», y eso no se puede evitar).
+- Título del catálogo: «Catálogo de productos · Avaldivia». Imagen de vista previa propia (catalogo-og.jpg).
+
 ## 2.34 (versión interna 2.156.0 · 17-12-2026)
 - **Visor de fotos en el catálogo.** Tocar la foto (lupa en la esquina) la abre a pantalla completa: pellizcar o
   doble toque para acercar hasta 4x, arrastrar para mover, deslizar a los lados para ver el producto siguiente,
