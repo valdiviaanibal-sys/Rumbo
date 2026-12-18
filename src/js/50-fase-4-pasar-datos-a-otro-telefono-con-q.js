@@ -121,6 +121,25 @@ function resultadosBajoBuscador(inp, lista){ let st = inp.parentElement; while (
   if (!st || st.id==='view' || !lista) return; const d = lista.getBoundingClientRect().top - st.getBoundingClientRect().bottom; if (d < -1) window.scrollBy(0, d - 8); }
 /* posición en la página sin contar animaciones (transform); para elementos pegajosos, su posición real */
 function posDoc(e){ let y = 0; for (let x = e; x; x = x.offsetParent){ if (getComputedStyle(x).position==='sticky') return y + x.getBoundingClientRect().top + scrollY; y += x.offsetTop; } return y; }
+
+/* 2.158 · Buscar sin saltos: al escribir en un buscador se redibuja solo la tarjeta de resultados (el campo no se toca)
+   y la tarjeta conserva su alto mientras escribes, para que la página no se encoja ni salte. Si algo no calza, redibujo completo. */
+function refrescoBusqueda(inp){
+  const sec = inp.closest('section,.card'), v = vistaActual();
+  if (!sec || (SOLO_ADMIN.includes(v) && !esAdmin())) return render();
+  const t = document.createElement('template'); t.innerHTML = vistaSegura(v);
+  const nIn = t.content.getElementById(inp.id), nSec = nIn && nIn.closest('section,.card');
+  if (!nSec) return render();
+  const viejos = [...sec.children], nuevos = [...nSec.children];
+  const iV = viejos.findIndex(k=>k.contains(inp)), iN = nuevos.findIndex(k=>k.contains(nIn));
+  if (iV<0 || iN<0) return render();
+  if (!sec.dataset.altoFijo){ sec.style.minHeight = sec.offsetHeight+'px'; sec.dataset.altoFijo = '1'; }
+  const caja = viejos[iV];
+  viejos.forEach((k,i)=>{ if (i!==iV) k.remove(); });
+  nuevos.slice(0,iN).forEach(k=>sec.insertBefore(k, caja));
+  let ref = caja.nextSibling; nuevos.slice(iN+1).forEach(k=>sec.insertBefore(k, ref));
+}
+document.addEventListener('focusout', e=>{ const s = e.target && e.target.closest && e.target.closest('[data-alto-fijo]'); if (s && ['stk-q','doc-q','q-cli'].includes(e.target.id)){ s.style.minHeight = ''; delete s.dataset.altoFijo; } });
 function render(){ if (!DB) return; return render_(); }
 function render_(){
   document.body.classList.toggle('ui-grande', !!DB.uiGrande);
@@ -884,12 +903,12 @@ document.addEventListener('click', async e=>{
 document.addEventListener('input', e=>{
   const t = e.target;
   if (t.id==='buscar'){ carro.q = t.value; const q = norm(carro.q); const L = $('#lista-prod'); L.innerHTML = listaPedidoHtml() || '<p class="muted">Sin resultados.</p>'; resultadosBajoBuscador(t, L); }
-  if (t.id==='stk-q'){ stkQ = t.value; const pos = t.selectionStart; render(); const n = $('#stk-q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
+  if (t.id==='stk-q'){ stkQ = t.value; refrescoBusqueda(t); }
   if (t.id==='q-prod'){ qProd = t.value; $('#tabla-prod').innerHTML = filasCatalogo(listaCatalogo()); }
   if (t.closest && t.closest('#f-prod') && ['pe-precio','pe-oferta','pe-disp'].includes(t.id)){ $('#pe-calc').innerHTML = calcOferta(parsePrecio($('#pe-precio').value), parsePrecio($('#pe-oferta').value), parsePrecio($('#pe-disp').value)); }
-  if (t.id==='doc-q'){ docQ = t.value; const pos = t.selectionStart; render(); const n = $('#doc-q'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } }
+  if (t.id==='doc-q'){ docQ = t.value; refrescoBusqueda(t); }
   if (t.id==='ab-q'){ abQ = t.value; $('#ab-res').innerHTML = resultadosAbast(); }
-  if (t.id==='q-cli'){ qCli = t.value; const pos = t.selectionStart; render(); const n = $('#q-cli'); if (n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } }
+  if (t.id==='q-cli'){ qCli = t.value; refrescoBusqueda(t); }
   if (t.dataset && t.dataset.monto==='cb' && cobroSt){
     cobroSt.monto = t.value; const p = cobroObj(cobroSt), r = resumenCobro(p, cobroSt);
     const rs = $('#cb-res'); rs.textContent = r.txt; rs.style.color = r.ok ? 'var(--ok-fg)' : 'var(--warn-strong)'; $('#cb-ok').textContent = r.btn;

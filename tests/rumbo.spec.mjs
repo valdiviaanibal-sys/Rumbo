@@ -613,3 +613,16 @@ test('catálogo: tocar la foto abre el visor con zoom, agregar y cierre con «at
   await page.keyboard.press('Escape');
   await expect(page.locator('#vz')).toHaveCount(0);
 });
+
+test('buscar en Mi stock no mueve la pantalla ni pierde el foco', async ({ page }) => {
+  await entrar(page); await checklistHecho(page);
+  await page.evaluate(() => { location.hash = '#stock'; });
+  const inp = page.locator('#stk-q'); await expect(inp).toBeVisible();
+  await page.evaluate(() => { const e = document.querySelector('#stk-q'); let y = 0, n = e; while (n) { y += n.offsetTop; n = n.offsetParent; } window.scrollTo(0, y - 140); });
+  await inp.focus(); await page.waitForTimeout(700);
+  const antes = await inp.evaluate(e => Math.round(e.getBoundingClientRect().top));
+  for (const ch of 'pap') { await page.keyboard.type(ch); await page.waitForTimeout(120); expect(await inp.evaluate(e => Math.round(e.getBoundingClientRect().top))).toBe(antes); }
+  await expect(inp).toBeFocused(); await expect(inp).toHaveValue('pap');
+  await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace');
+  expect(await inp.evaluate(e => Math.round(e.getBoundingClientRect().top))).toBe(antes);
+});

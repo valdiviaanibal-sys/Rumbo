@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.36 (versión interna 2.158.0 · 18-12-2026)
+- **Buscar sin saltos** en Mi stock, Clientes y Documentos: al escribir se redibuja solo la tarjeta de resultados
+  (el campo no se toca) y la tarjeta conserva su alto mientras escribes, así la página no se encoge ni salta.
+  Medido cuadro a cuadro: antes se movía 6 px en Mi stock y hasta 49 px en Clientes; ahora 0.
+
 ## 2.35 (versión interna 2.157.0 · 17-12-2026)
 - **Compartir el enlace del catálogo (recomendado).** Nuevo botón «Compartir enlace por WhatsApp» y «Copiar enlace»:
   el mensaje llega con tarjeta de vista previa (imagen, «Catálogo de productos · Avaldivia», cantidad de productos y
