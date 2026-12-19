@@ -173,7 +173,9 @@ async function bleCaracteristica(dev){
 }
 async function conectarImpresora(){
   if (!bleDisponible()) throw new Error(enMarco ? 'Dentro de Claude no se puede usar Bluetooth. Abre la app publicada en https con Chrome en Android.' : 'Este navegador no permite Bluetooth directo (necesita https y Chrome). Usa «Imprimir con RawBT» o «Imprimir desde el teléfono».');
-  const dev = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:BLE_SERVICIOS});
+  /* 2.166: se usa la lista abierta en el mismo toque (ver 05b); si no hay, se pide aquí */
+  const sel = (bleSel && Date.now()-bleSelT < 60000) ? bleSel : navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:BLE_SERVICIOS}); bleSel = null;
+  const dev = await sel;
   dev.addEventListener('gattserverdisconnected', ()=>{ BLE.car = null; });
   BLE = {dev, car: null};
   BLE.car = await bleCaracteristica(dev);
@@ -181,7 +183,7 @@ async function conectarImpresora(){
   return DB.impresora.nombre;
 }
 async function enviarBytes(bytes, op){
-  if (!BLE.dev && !(op && op.sinReconectar)) await impReconectar();
+  if (!BLE.dev && !bleSel && op && op.auto) await impReconectar();
   if (!BLE.dev) await conectarImpresora();
   if (!BLE.car || !BLE.dev.gatt.connected) BLE.car = await bleCaracteristica(BLE.dev);
   const c = BLE.car, sinResp = !!c.properties.writeWithoutResponse;

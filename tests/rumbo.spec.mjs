@@ -940,3 +940,49 @@ test('impresora: si el Bluetooth falla en Chrome se ofrecen RawBT y el teléfono
   }
   expect(e).toEqual([]);
 });
+
+test('impresora: la lista se abre durante el toque y el bloqueo de Chrome se explica con la solución', async ({ page }) => {
+  await page.addInitScript(() => { window.__act = []; const bt = { requestDevice: () => { window.__act.push(navigator.userActivation ? navigator.userActivation.isActive : true); return Promise.reject(Object.assign(new Error('User denied the browser permission to scan for Bluetooth devices.'), { name: 'NotFoundError' })); }, getDevices: () => Promise.resolve([]), getAvailability: () => Promise.resolve(true) };
+    Object.defineProperty(Navigator.prototype, 'bluetooth', { get: () => bt, configurable: true }); });
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  await page.evaluate(() => { location.hash = '#perfil'; });
+  await page.locator('[data-a="imp-conectar"]').click();
+  await expect(page.locator('.impalt h2')).toContainText('bloqueado el Bluetooth');
+  await expect(page.locator('.impfix')).toContainText('Restablecer permisos');
+  await expect(page.locator('.impalt')).toContainText('User denied');
+  expect(await page.evaluate(() => window.__act)).toEqual([true]);
+  /* documento: la lista también se pide durante el toque */
+  await page.locator('.impalt [data-a="panel-cerrar"]').click();
+  await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('[data-a="doc-ver"]').first().click();
+  await page.locator('[data-a="doc-imprimir"]').click();
+  await expect(page.locator('.impalt')).toBeVisible();
+  expect(await page.evaluate(() => window.__act)).toEqual([true, true]);
+  expect(e).toEqual([]);
+});
+
+test('impresora: impresión completa con impresora Bluetooth simulada (elegir, conectar, enviar)', async ({ page }) => {
+  await page.addInitScript(() => { window.__bytes = 0; window.__act = [];
+    const car = { uuid: '00002af1-0000-1000-8000-00805f9b34fb', service: { uuid: '000018f0-0000-1000-8000-00805f9b34fb' }, properties: { writeWithoutResponse: true, write: true }, writeValueWithoutResponse: d => { window.__bytes += d.byteLength; return Promise.resolve(); }, writeValue: d => { window.__bytes += d.byteLength; return Promise.resolve(); } };
+    const srv = { getPrimaryServices: () => Promise.resolve([{ uuid: car.service.uuid, getCharacteristics: () => Promise.resolve([car]) }]) };
+    const dev = { name: 'PPT305BT', addEventListener(){}, gatt: { connected: false, connect(){ this.connected = true; return Promise.resolve(srv); }, disconnect(){ this.connected = false; } } };
+    const bt = { requestDevice: () => { window.__act.push(navigator.userActivation ? navigator.userActivation.isActive : true); return Promise.resolve(dev); }, getDevices: () => Promise.resolve([]), getAvailability: () => Promise.resolve(true) };
+    Object.defineProperty(Navigator.prototype, 'bluetooth', { get: () => bt, configurable: true }); });
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('[data-a="doc-ver"]').first().click();
+  await page.locator('[data-a="doc-imprimir"]').click();
+  await expect.poll(() => page.evaluate(() => window.__bytes)).toBeGreaterThan(200);
+  expect(await page.evaluate(() => window.__act)).toEqual([true]);
+  expect(await page.evaluate(() => RutaApp._test.db().impresora.nombre)).toBe('PPT305BT');
+  /* segunda impresión: ya conectada, no vuelve a pedir la lista */
+  const antes = await page.evaluate(() => window.__bytes);
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('[data-a="doc-ver"]').first().click();
+  await page.locator('[data-a="doc-imprimir"]').click();
+  await expect.poll(() => page.evaluate(() => window.__bytes)).toBeGreaterThan(antes + 200);
+  expect(await page.evaluate(() => window.__act.length)).toBe(1);
+  expect(e).toEqual([]);
+});

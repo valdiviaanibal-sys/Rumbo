@@ -405,7 +405,7 @@ document.addEventListener('click', async e=>{
     case 'sug-add': { const ok = agregarSugerido(el.dataset.sku, Number(el.dataset.c)||1, el.dataset.m||'display'); persistirBorrador(); render(); if (!ok) toast('Sin stock suficiente para ese producto.'); break; }
     case 'imp-otro': DB.impresora.protocolo = DB.impresora.protocolo==='cpcl' ? 'escpos' : 'cpcl'; guardar(); await imprimir(id); break;
     case 'doc-imprimir-sis': imprimirSistema(id); break;
-    case 'imp-conectar': try { const n = await conectarImpresora(); render(); toast('Impresora conectada: '+n+'.'); } catch(err){ toast(err && err.name==='NotFoundError' ? 'No se eligió ninguna impresora.' : (err.message||'No se pudo conectar.')); } break;
+    case 'imp-conectar': case 'imp-bt-test': $('#panel').hidden = true; await impProbar(); break;
     case 'imp-diag': await impDiagnosticar(); { const m = document.querySelector('.impd-mini'); if (m) m.innerHTML = impDiagHtml(); else render(); } break;
     case 'imp-diag-doc': await impDiagnosticar(); { const p0 = DB.pedidos.find(x=>x.id===docSel); if (p0) impAlternativas(p0, 'Cómo imprimir desde este teléfono:', 'Impresora en este teléfono'); } break;
     case 'imp-via': DB.impresora.via = el.dataset.v; guardar(); break;
@@ -730,7 +730,7 @@ document.addEventListener('click', async e=>{
       its.forEach(l=>{ if (!(carro.pendEnt||{})[l.sku]) vencConsumir(l.sku, unidadesItem(l.cant, l.modo, l.disp), pid); });
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
-      if (BLE.dev) imprimir(pid); else if (DB.impresora.via==='ble' && bleDisponible()) impReconectar().then(ok=>{ if (ok) imprimir(pid); }); break; }
+      if (BLE.dev) imprimir(pid); else if (DB.impresora.via==='ble' && bleDisponible()) impReconectar().then(ok=>{ if (ok) imprimir(pid, {auto:true}); }); break; }
     /* abastecimiento */
     case 'cam-abrir': camAbrir(); break;
     case 'cam-cerrar': camCerrar(); break;

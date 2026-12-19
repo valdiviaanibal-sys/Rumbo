@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.44 (versión interna 2.166.0 · 19-12-2026)
+- **La lista de impresoras Bluetooth se abre en el mismo instante del toque.** El teléfono solo la muestra si se pide durante el toque; antes, en algunos casos, se pedía tarde y no aparecía. La reconexión automática queda solo para la impresión que se hace sola después de una venta.
+- **Error exacto con su solución.** Antes decía «No se eligió ninguna impresora» aunque el teléfono hubiera bloqueado la lista. Ahora distingue: Chrome bloqueó el Bluetooth del sitio (cómo restablecer permisos), Bluetooth o permiso «Dispositivos cercanos» apagado, no se pudo conectar (RawBT u otra app ocupando la impresora), Chrome con Bluetooth desactivado o lista cerrada sin elegir. Muestra además el mensaje original del teléfono.
+- Botón **«Probar Bluetooth ahora»** en el diagnóstico (abre la lista, conecta y muestra el resultado). El diagnóstico muestra el último error y si el permiso del sitio está bloqueado.
+
 ## 2.43 (versión interna 2.165.0 · 19-12-2026)
 - **Impresora después del cambio de dominio:**
   - **Diagnóstico de impresora** (Perfil → Impresora térmica, y en cada documento): revisa la dirección (antigua o nueva), el navegador (Samsung Internet, WhatsApp u otros no tienen Bluetooth web), https, Bluetooth encendido, si la app está instalada y si la impresora ya está autorizada en la nueva dirección. Dice qué arreglar en cada caso.

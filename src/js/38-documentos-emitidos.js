@@ -17,8 +17,9 @@ async function imprimir(id, op){
   } catch(err){
     const msg = err && err.name==='NotFoundError' ? 'No se eligió ninguna impresora.' : (err && err.name==='SecurityError' ? 'El navegador bloqueó el Bluetooth. Abre la app en Chrome con https.' : (err && err.message) || 'No se pudo imprimir.');
     impEstado = 'error:'+msg; refrescar();
-    if (err && err.name==='NotFoundError' && /cancel/i.test(err.message||'')) toast(msg, 5000);
-    else impAlternativas(p, err && err.name==='SecurityError' ? 'El teléfono pidió tocar de nuevo para buscar la impresora. Toca «Reintentar por Bluetooth».' : err && err.name==='NotFoundError' ? 'No apareció ninguna impresora. Revisa que esté encendida, cerca y sin otra app conectada (cierra RawBT).' : msg);
+    const r = impError(err);
+    if (r.tipo==='cancelado') toast(r.msg, 5000);
+    else impAlternativas(p, r.msg+(r.fix?' '+r.fix:''));
   } finally { imprimiendo = false; }
 }
 // Impresión por el sistema del teléfono (diálogo de Android: impresoras Wi-Fi, Mopria, plugins o «Guardar como PDF»)

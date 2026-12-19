@@ -141,3 +141,4 @@
 .impd-i::before{content:"\2713"}.impd li.mal .impd-i::before{content:"\2715"}.impd li.av .impd-i::before{content:"!"}
 .impalt .fp-check.info::before{content:"!";font-size:42px;font-weight:900;color:#fff}
 .impd li .impd-i{display:grid;place-items:center;color:#fff;font-size:.8rem;line-height:1}
+.impfix{background:var(--warn-bg);color:var(--warn-fg);border-radius:12px;padding:10px 12px}.impfix p{margin:4px 0 0;font-size:.9rem;line-height:1.45}
