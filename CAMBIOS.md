@@ -1,5 +1,15 @@
 # Rumbo — registro de cambios
 
+## 2.42 (versión interna 2.164.0 · 18-12-2026)
+- **Corregir traspasos (administrador):** botón «🛠 Corregir (ruta o productos)» en cualquier traspaso enviado o recibido.
+  - **Ruta equivocada:** cambia el origen y/o el destino (también en los ya recibidos), con botón para invertirlos.
+  - **Productos mal traspasados:** cambiar un producto por otro, cambiar cantidades, quitar o agregar productos.
+  - **Anular** un traspaso ya recibido (devuelve todo el stock).
+  - Antes de aplicar muestra **cómo cambia el stock de cada camión** y no deja que ninguno quede en negativo.
+  - El stock se cuadra aplicando solo la diferencia entre lo que el traspaso movió y lo que debió mover, incluso en recepciones con diferencias (antes, corregir esas devolvía el stock mal).
+  - Motivo obligatorio (ruta, producto, cantidad, duplicado, otro) y **historial de correcciones** en la tarjeta del traspaso: quién, cuándo, por qué y qué cambió.
+  - Al terminar, botones para **avisar por WhatsApp** a cada vendedor afectado con el detalle del cambio.
+
 ## 2.41 (versión interna 2.163.0 · 18-12-2026)
 - **Precio por display y precio unitario en todos los documentos:** comprobante térmico, PDF de factura/boleta, mensaje por WhatsApp, detalle en pantalla y confirmación al cliente. Cada línea por display o caja muestra «Caja x12: $6.248 · Unitario: $521».
 - Las líneas antiguas vendidas en «display x1» cuyo nombre dice «12 Uds» calculan el unitario desde el nombre (marcado «según el nombre»).

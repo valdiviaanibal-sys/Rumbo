@@ -831,3 +831,74 @@ test('precio por display y unitario en documentos + asistente para corregir disp
   await expect(page.locator('.dc-it', { hasText: 'Tic Tac' })).toHaveCount(0);
   expect(e).toEqual([]);
 });
+
+test('corrección de traspasos por el administrador: ruta, producto, diferencias, negativo y anular', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const ids = await page.evaluate(() => {
+    const T = RutaApp._test, D = T.db(), V = D.vendedores.filter(v => v.ruta && v.activo !== false);
+    const [a, b, c] = V, P = D.productos.slice(0, 2).map(p => p.sku);
+    const set = (vid, sku, n) => { (D.stock[vid] ||= {})[sku] = { fisico: n, transito: 0 }; };
+    [a, b, c].forEach(v => P.forEach(s => set(v.id, s, 100)));
+    /* lo que ya hizo el traspaso: a → b, 12 un de P0 (recibido) */
+    D.stock[a.id][P[0]].fisico = 88; D.stock[b.id][P[0]].fisico = 112;
+    const mk = (id, extra) => Object.assign({ id, nro: 'TR-' + id, fecha: new Date().toISOString(), origenId: a.id, origen: { nombre: a.nombre, ruta: a.ruta }, destinoId: b.id, destino: { nombre: b.nombre, ruta: b.ruta },
+      items: [{ sku: P[0], desc: D.productos[0].desc, uds: 12, precio: 1000 }], estado: 'recibido', motivo: 'Préstamo' }, extra);
+    D.traspasos = [mk('t1'), mk('t2', { recibido: { [P[0]]: 8 }, dif: 1 })];
+    T.guardar();
+    return { a: a.id, b: b.id, c: c.id, P };
+  });
+  const st = () => page.evaluate(({ a, b, c, P }) => { const D = RutaApp._test.db(), f = (v, s) => D.stock[v][s].fisico; return [f(a, P[0]), f(b, P[0]), f(c, P[0]), f(a, P[1]), f(b, P[1]), f(c, P[1])]; }, ids);
+  const abrir = async id => { await page.evaluate(() => { location.hash = '#traspasos'; }); await page.locator('[data-a="tr-tab"][data-v="historial"]').click();
+    await page.evaluate(i => { const b = document.createElement('button'); b.dataset.a = 'trc-abrir'; b.dataset.id = i; document.body.appendChild(b); b.click(); b.remove(); }, id);
+    await expect(page.locator('.trc')).toBeVisible(); };
+  /* 1. ruta equivocada: el destino real era c */
+  await abrir('t1');
+  await page.locator('#trc-d').selectOption(ids.c);
+  await expect(page.locator('.trc-imp li')).toHaveCount(2);
+  await expect(page.locator('[data-a="trc-ok"]')).toBeEnabled();
+  await page.locator('[data-a="trc-ok"]').click();
+  await expect(page.locator('.trc')).toBeVisible(); /* falta el motivo */
+  await page.locator('[data-a="trc-mot"][data-v="Ruta equivocada"]').click();
+  await page.locator('[data-a="trc-ok"]').click();
+  await expect(page.locator('.fp-av h2')).toContainText('Traspaso corregido');
+  await expect(page.locator('.fp-av a.btn.wa')).toHaveCount(2);
+  expect(await st()).toEqual([88, 100, 112, 100, 100, 100]);
+  await page.locator('.fp-av [data-a="panel-cerrar"]').click();
+  /* 2. producto equivocado: era P1, no P0 */
+  await abrir('t1');
+  await page.locator('[data-a="trc-cambiar"][data-i="0"]').click();
+  await page.locator('#trc-q').fill(ids.P[1]);
+  await page.locator(`[data-a="trc-pick"][data-sku="${ids.P[1]}"]`).click();
+  await page.locator('[data-a="trc-mot"][data-v="Producto equivocado"]').click();
+  await page.locator('[data-a="trc-ok"]').click();
+  await expect(page.locator('.fp-av h2')).toContainText('Traspaso corregido');
+  expect(await st()).toEqual([100, 100, 100, 88, 100, 112]);
+  await page.locator('.fp-av [data-a="panel-cerrar"]').click();
+  /* historial de correcciones */
+  const reg = await page.evaluate(() => RutaApp._test.db().traspasos.find(t => t.id === 't1').correcciones.map(r => r.motivo));
+  expect(reg).toEqual(['Ruta equivocada', 'Producto equivocado']);
+  /* 3. recepción con diferencias: dejar 8 no mueve nada; 10 suma 2 más al destino */
+  await abrir('t2');
+  await expect(page.locator('.trc-it input').first()).toHaveValue('8');
+  await expect(page.locator('[data-a="trc-ok"]')).toBeDisabled();
+  await page.locator('[data-a="trc-mas"][data-i="0"]').click(); await page.locator('[data-a="trc-mas"][data-i="0"]').click();
+  await expect(page.locator('.trc-imp li')).toHaveCount(2);
+  /* 4. negativo: pedir 150 deja al origen bajo cero */
+  await page.locator('.trc-it input').first().fill('150'); await page.locator('.trc-it input').first().press('Tab');
+  await expect(page.locator('.trc-err')).toBeVisible(); await expect(page.locator('[data-a="trc-ok"]')).toBeDisabled();
+  await page.locator('.trc-it input').first().fill('10'); await page.locator('.trc-it input').first().press('Tab');
+  await page.locator('[data-a="trc-mot"][data-v="Cantidad equivocada"]').click();
+  await page.locator('[data-a="trc-ok"]').click(); await page.locator('.fp-av [data-a="panel-cerrar"]').click();
+  expect(await st()).toEqual([98, 102, 100, 88, 100, 112]);
+  /* 5. anular t2: devuelve los 10 */
+  await abrir('t2');
+  await page.locator('[data-a="trc-anular"]').click();
+  await page.locator('[data-a="trc-mot"][data-v="Traspaso duplicado"]').click();
+  await page.locator('[data-a="trc-ok"]').click();
+  await page.locator('#modal').getByRole('button', { name: 'Anular' }).click();
+  await expect(page.locator('.fp-av h2')).toContainText('Traspaso anulado');
+  expect(await st()).toEqual([108, 92, 100, 88, 100, 112]);
+  expect(await page.evaluate(() => RutaApp._test.db().traspasos.find(t => t.id === 't2').estado)).toBe('anulado');
+  expect(e).toEqual([]);
+});

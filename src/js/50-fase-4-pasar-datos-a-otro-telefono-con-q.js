@@ -211,6 +211,7 @@ document.addEventListener('click', async e=>{
   const a = el.dataset.a, id = el.dataset.id;
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
   if (a.startsWith('dc-') && dcAccion(a, el)) return;
+  if (a.startsWith('trc-') && trcAccion(a, el)) return;
   if ((a.startsWith('trh-') || a.startsWith('trd-') || a==='tr-exp') && trHAccion(a, el)) return;
   if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
@@ -582,7 +583,7 @@ document.addEventListener('click', async e=>{
     case 'fp-visto': fpMarcarVisto(); render(); toast('Listo. Te avisaremos de las próximas facturas pagadas.'); break;
     case 'doc-pag': docPag = !docPag; render(); break;
     case 'doc-pagadas': docPag = true; docSel = null; docRango = '7'; break;
-    case 'panel-cerrar': if (camSt) camCerrar(); $('#panel').hidden = true; cobroSt = null; break;
+    case 'panel-cerrar': if (camSt) camCerrar(); $('#panel').hidden = true; cobroSt = null; trcSt = null; break;
     case 'cb-parte': { const p = cobroObj(cobroSt); const sal = saldoPed(p); cobroSt.monto = el.dataset.k==='1' ? '' : String(Math.round(sal*Number(el.dataset.k))); renderCobro(); break; }
     case 'confirmar-cobro': {
       if (cobroSt.cliente){
