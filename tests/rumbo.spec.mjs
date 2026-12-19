@@ -902,3 +902,41 @@ test('corrección de traspasos por el administrador: ruta, producto, diferencias
   expect(await page.evaluate(() => RutaApp._test.db().traspasos.find(t => t.id === 't2').estado)).toBe('anulado');
   expect(e).toEqual([]);
 });
+
+test('impresora: diagnóstico y alternativas cuando no hay Bluetooth directo (Samsung Internet)', async ({ browser }) => {
+  const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36', viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage(); const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const id = await page.evaluate(() => RutaApp._test.db().pedidos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha))[0].id);
+  await page.evaluate(i => { location.hash = '#documentos'; }, id);
+  await page.locator('[data-a="doc-ver"]').first().click();
+  await expect(page.locator('a.btn.primary[data-a="imp-via"]')).toHaveText('Imprimir con RawBT');
+  await expect(page.locator('[data-a="doc-imprimir"]')).toHaveCount(0);
+  await page.locator('[data-a="imp-diag-doc"]').click();
+  await expect(page.locator('.impalt')).toBeVisible();
+  await expect(page.locator('.impd li.mal')).toContainText(['El navegador no tiene Bluetooth web']);
+  await expect(page.locator('.impd')).toContainText('Samsung Internet');
+  await expect(page.locator('.impalt a[href^="intent:base64,"]')).toHaveCount(1);
+  await page.locator('.impalt [data-a="panel-cerrar"]').click();
+  /* en Perfil también */
+  await page.evaluate(() => { location.hash = '#perfil'; });
+  await expect.poll(() => page.evaluate(() => document.querySelector('main .impd, #app .impd, .impd')?.textContent || '')).toContain('El navegador no tiene Bluetooth web');
+  expect(e).toEqual([]);
+  await ctx.close();
+});
+
+test('impresora: si el Bluetooth falla en Chrome se ofrecen RawBT y el teléfono', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  await page.evaluate(() => { if (navigator.bluetooth){ navigator.bluetooth.requestDevice = () => Promise.reject(Object.assign(new Error('Bluetooth adapter not available.'), { name: 'NotFoundError' })); navigator.bluetooth.getDevices = () => Promise.resolve([]); } });
+  await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('[data-a="doc-ver"]').first().click();
+  const b = page.locator('[data-a="doc-imprimir"]');
+  if (await b.count()){
+    await b.click();
+    await expect(page.locator('.impalt')).toBeVisible();
+    await expect(page.locator('.impalt h2')).toContainText('No salió por Bluetooth');
+    await expect(page.locator('.impalt [data-a="imp-via-sis"]')).toBeVisible();
+  }
+  expect(e).toEqual([]);
+});

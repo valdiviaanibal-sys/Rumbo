@@ -1,20 +1,24 @@
 /* ================= Documentos emitidos ================= */
 let docPag = false, docTipo = '', docEnt = '', docSel = null, docQ = '', docRango = '30', docCli = '', docVolver = null, docAbrir = false;
 let imprimiendo = false;   // evita dos envíos a la vez (se mezclarían en la impresora y saldrían encimados)
-async function imprimir(id){
+async function imprimir(id, op){
   const p = DB.pedidos.find(x=>x.id===id); if (!p) return;
   if (imprimiendo) return toast('Ya se está imprimiendo. Espera a que termine el comprobante.', 4000);
+  /* 2.165: sin Bluetooth web (navegador equivocado, ícono viejo, visor) se ofrecen RawBT o el teléfono al tiro */
+  if (!bleDisponible() || !impNavegador().ble){ impEstado = 'error:Este navegador no tiene Bluetooth directo'; return impAlternativas(p, 'Estás usando '+impNavegador().nom+(impDominioOk()?'':' en la dirección antigua')+': aquí no hay Bluetooth directo.'); }
   imprimiendo = true;
   const refrescar = () => { if (['documentos','perfil'].includes(vistaActual())) render(); };
   try {
     toast('Conectando con la impresora…', 6000); impEstado = '';
     const datos = datosImpresion(p);
-    await enviarBytes(datos);
-    p.impreso = (p.impreso||0)+1; impEstado = 'ok:'+DB.impresora.nombre+' · '+datos.length+' bytes enviados a las '+new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+    await enviarBytes(datos, op);
+    DB.impresora.via = 'ble'; p.impreso = (p.impreso||0)+1; impEstado = 'ok:'+DB.impresora.nombre+' · '+datos.length+' bytes enviados a las '+new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
     guardar(); toast('Enviado a la impresora ('+(DB.impresora.nombre||'Impresora')+'). Si no sale papel, toca «Reimprimir con '+(DB.impresora.protocolo==='cpcl'?'ESC/POS':'CPCL')+'» debajo del botón Imprimir.', 6000); refrescar();
   } catch(err){
     const msg = err && err.name==='NotFoundError' ? 'No se eligió ninguna impresora.' : (err && err.name==='SecurityError' ? 'El navegador bloqueó el Bluetooth. Abre la app en Chrome con https.' : (err && err.message) || 'No se pudo imprimir.');
-    impEstado = 'error:'+msg; toast(msg, 9000); refrescar();
+    impEstado = 'error:'+msg; refrescar();
+    if (err && err.name==='NotFoundError' && /cancel/i.test(err.message||'')) toast(msg, 5000);
+    else impAlternativas(p, err && err.name==='SecurityError' ? 'El teléfono pidió tocar de nuevo para buscar la impresora. Toca «Reintentar por Bluetooth».' : err && err.name==='NotFoundError' ? 'No apareció ninguna impresora. Revisa que esté encendida, cerca y sin otra app conectada (cierra RawBT).' : msg);
   } finally { imprimiendo = false; }
 }
 // Impresión por el sistema del teléfono (diálogo de Android: impresoras Wi-Fi, Mopria, plugins o «Guardar como PDF»)
@@ -118,8 +122,9 @@ function vDocumento(p){
   <section class="card">
     <div class="row between"><h2>Imprimir</h2>${impresoraChip()}</div>
     <div class="row">
-      <button class="btn primary" type="button" data-a="doc-imprimir" data-id="${esc(p.id)}">${BLE.dev?'Imprimir':'Conectar impresora e imprimir'}</button>
-      <a class="btn" href="${esc(urlRawBT(p))}">Imprimir con RawBT</a>
+      ${(()=>{ const bt = bleDisponible() && impNavegador().ble, raw = DB.impresora.via==='rawbt' || !bt;
+        const b1 = `<button class="btn ${raw?'':'primary'}" type="button" data-a="doc-imprimir" data-id="${esc(p.id)}">${BLE.dev?'Imprimir':'Conectar impresora e imprimir'}</button>`, b2 = `<a class="btn ${raw?'primary':''}" data-a="imp-via" data-v="rawbt" href="${esc(urlRawBT(p))}">Imprimir con RawBT</a>`;
+        return (raw ? b2+(bt?b1:'') : b1+b2) + (bt?'':`<button class="btn ghost sm" type="button" data-a="imp-diag-doc">🔎 ¿Por qué no hay Bluetooth?</button>`); })()}
       ${enMarco?'':`<button class="btn" type="button" data-a="doc-imprimir-sis" data-id="${esc(p.id)}">Imprimir desde el teléfono</button>`}
       ${p.anulado?'':`<button class="btn" type="button" data-a="pk-imprimir" data-id="${esc(p.id)}">🖨 Imprimir picking</button>`}
       <a class="btn" href="${esc(urlWhatsApp(p))}" target="_blank" rel="noopener">${c.fono&&esCelular(c.fono)?'WhatsApp a '+esc(c.fono):'Enviar por WhatsApp'}</a>

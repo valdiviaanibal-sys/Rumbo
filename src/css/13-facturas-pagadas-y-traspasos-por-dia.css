@@ -125,3 +125,19 @@
 .trc-err{margin:0;padding:8px 10px;border-radius:10px;background:#FEE4E2;color:#B42318}
 .trc-acc{display:flex;flex-wrap:wrap;gap:8px}
 .trc-h{font-size:.85rem}.trc-h summary{cursor:pointer;font-weight:700;color:var(--warn-strong)}.trc-h ol{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}
+
+/* ===== Diagnóstico de impresora (2.165) ===== */
+.impd{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.impd ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.impd li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start}
+.impd-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;background:#12a150}
+.impd li.mal .impd-i{background:#D92D20}.impd li.av .impd-i{background:#EF9F27}
+.impd li b{display:block;font-size:.9rem}.impd li span{display:block;font-size:.8rem;color:var(--muted)}
+.impd li em{display:block;font-style:normal;font-size:.82rem;font-weight:700;margin-top:2px;color:var(--fg)}
+.impd li.mal em{color:#B42318}
+.impalt .btn.block{display:flex;justify-content:center;align-items:center;min-height:48px}
+.impd-mini .impd{border:0;padding:0;background:none}
+
+.impd-i::before{content:"\2713"}.impd li.mal .impd-i::before{content:"\2715"}.impd li.av .impd-i::before{content:"!"}
+.impalt .fp-check.info::before{content:"!";font-size:42px;font-weight:900;color:#fff}
+.impd li .impd-i{display:grid;place-items:center;color:#fff;font-size:.8rem;line-height:1}

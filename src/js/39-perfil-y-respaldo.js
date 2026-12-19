@@ -49,6 +49,7 @@ function vPerfil(){
     </div>
     <div class="row">${impresoraChip()}<button class="btn" type="button" data-a="imp-conectar">${BLE.dev?'Cambiar impresora':'Conectar impresora'}</button>${DB.pedidos.length?'<button class="btn" type="button" data-a="imp-prueba">Imprimir prueba</button>':''}</div>
     <p class="xs muted">Enciende la impresora y el Bluetooth del teléfono antes de conectar.</p>
+    ${impDiagHtml()}
   </section>
   ${esAdmin()?`<section class="card"><h2>Datos de la empresa (emisor)</h2><p class="small muted">Aparecen en el encabezado de cada comprobante.</p>
     <form id="f-emp" class="form-grid">

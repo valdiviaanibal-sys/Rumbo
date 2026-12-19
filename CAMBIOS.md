@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.43 (versión interna 2.165.0 · 19-12-2026)
+- **Impresora después del cambio de dominio:**
+  - **Diagnóstico de impresora** (Perfil → Impresora térmica, y en cada documento): revisa la dirección (antigua o nueva), el navegador (Samsung Internet, WhatsApp u otros no tienen Bluetooth web), https, Bluetooth encendido, si la app está instalada y si la impresora ya está autorizada en la nueva dirección. Dice qué arreglar en cada caso.
+  - Si no hay Bluetooth directo o falla, aparece al tiro **Imprimir con RawBT** o **Imprimir desde el teléfono** (antes solo salía un mensaje de error).
+  - Rumbo recuerda la forma que funcionó: si usas RawBT, queda como botón principal.
+  - **Reconexión automática** a la impresora ya autorizada, sin volver a elegirla, cuando Chrome lo permite; también para imprimir solo al terminar una venta.
+
 ## 2.42 (versión interna 2.164.0 · 18-12-2026)
 - **Corregir traspasos (administrador):** botón «🛠 Corregir (ruta o productos)» en cualquier traspaso enviado o recibido.
   - **Ruta equivocada:** cambia el origen y/o el destino (también en los ya recibidos), con botón para invertirlos.

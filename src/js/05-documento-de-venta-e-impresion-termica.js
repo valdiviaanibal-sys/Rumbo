@@ -180,7 +180,8 @@ async function conectarImpresora(){
   DB.impresora.nombre = dev.name || 'Impresora'; guardar();
   return DB.impresora.nombre;
 }
-async function enviarBytes(bytes){
+async function enviarBytes(bytes, op){
+  if (!BLE.dev && !(op && op.sinReconectar)) await impReconectar();
   if (!BLE.dev) await conectarImpresora();
   if (!BLE.car || !BLE.dev.gatt.connected) BLE.car = await bleCaracteristica(BLE.dev);
   const c = BLE.car, sinResp = !!c.properties.writeWithoutResponse;
