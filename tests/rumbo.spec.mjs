@@ -1066,3 +1066,53 @@ test('mercadería por entregar: anular un pedido con unidades apartadas deja el 
   await page.locator('[data-a="ped-anular-ok"]').click();
   await expect.poll(() => page.evaluate(v => RutaApp._test.db().stock[v].BAU3.fisico, vid)).toBe(20);
 });
+
+test('encargos por WhatsApp: no es venta hasta facturar, alarma el día de ruta y se entrega facturando', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const S = await page.evaluate(() => { const T = RutaApp._test, D = T.db(), vid = D.actual, c = D.clientes[0];
+    const dow = new Date().getDay() || 7, man = dow % 7 + 1;
+    c.dias = [man]; c.rut = c.rut || '76.123.456-0';
+    D.productos.push({ sku: 'ENC1', desc: 'Galleta Encargo 120 g', disp: 1, precio: 1000, env: 'display', venta: 'ambos' });
+    (D.stock[vid] ||= {}).ENC1 = { fisico: 20, transito: 0 };
+    D.jornadas.push({ id: 'jenc', vendedorId: vid, inicio: new Date().toISOString() });
+    const h = new Date(), k = h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
+    T.guardar(); return { vid, cid: c.id, nom: c.nombre, ped: D.pedidos.length, dow, vis: JSON.stringify((D.visitas[k] || {})[c.id] || null) }; });
+  /* 1. tomar el pedido por WhatsApp como encargo */
+  await page.evaluate(cid => { location.hash = '#pedido'; document.body.insertAdjacentHTML('beforeend', `<button id="zz" data-a="elegir-cliente" data-id="${cid}">x</button>`); }, S.cid);
+  await page.click('#zz');
+  await page.evaluate(() => { document.querySelector('#zz').remove(); document.querySelector('#buscar').value = 'ENC1'; document.querySelector('#buscar').dispatchEvent(new Event('input', { bubbles: true })); });
+  const mas = page.locator('button[aria-label^="Agregar uno"]').first();
+  await mas.click(); await mas.click(); await mas.click();
+  await page.locator('[data-a="paso"][data-n="3"]').first().click();
+  await page.locator('[data-a="ped-dist"][data-k="1"]').click();
+  await page.locator('[data-a="enc-modo"][data-k="1"]').click();
+  await expect(page.locator('#enc-para')).toHaveValue(/\d{4}-\d{2}-\d{2}/);
+  await page.locator('#enc-nota').fill('Dejar en bodega');
+  await page.locator('[data-a="confirmar-pedido"]').click();
+  /* no es venta: sin pedido, sin stock descontado, sin visita */
+  const r1 = await page.evaluate(([v, cid]) => { const D = RutaApp._test.db(); const h = new Date(); const k = h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
+    return { n: D.pedidos.length, st: D.stock[v].ENC1.fisico, enc: D.encargos.map(x => [x.estado, x.total, x.nota, x.items[0].cant]), vis: JSON.stringify((D.visitas[k] || {})[cid] || null) }; }, [S.vid, S.cid]);
+  expect(r1).toEqual({ n: S.ped, st: 20, enc: [['pendiente', 3000, 'Dejar en bodega', 3]], vis: S.vis });
+  await expect(page.locator('.enc-card')).toContainText('Ninguno para hoy');
+  await expect(page.locator('.enc-card')).not.toHaveClass(/alarma/);
+  /* 2. llega su día de ruta: alarma */
+  await page.evaluate(([cid, dow]) => { const D = RutaApp._test.db(); D.clientes.find(c => c.id === cid).dias.push(dow); RutaApp._test.guardar(); location.hash = '#clientes'; location.hash = '#inicio'; }, [S.cid, S.dow]);
+  await expect(page.locator('.enc-card.alarma')).toContainText('Hoy toca entregar 1 encargo');
+  await expect(page.locator('.tarea', { hasText: 'encargo' })).toBeVisible();
+  await page.evaluate(() => { location.hash = '#clientes'; });
+  await expect(page.locator('.tag', { hasText: 'Encargo' }).first()).toContainText('entregar hoy');
+  /* 3. entregar y facturar */
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await page.locator('.enc-card [data-a="enc-entregar"]').first().click();
+  await expect(page.locator('.notice', { hasText: 'Entregando el encargo' })).toBeVisible();
+  await expect(page.locator('[data-a="doc"][data-k="factura"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-a="pk-todos"]').first().click();
+  await page.locator('[data-a="confirmar-pedido"]').click();
+  const r2 = await page.evaluate(v => { const D = RutaApp._test.db(), p = D.pedidos[D.pedidos.length - 1], en = D.encargos[0];
+    return { n: D.pedidos.length, total: p.total, doc: p.doc, st: D.stock[v].ENC1.fisico, est: en.estado, link: en.pedidoId === p.id, hoy: new Date(p.fecha).toDateString() === new Date().toDateString() }; }, S.vid);
+  expect(r2).toEqual({ n: S.ped + 1, total: 3000, doc: 'factura', st: 17, est: 'entregado', link: true, hoy: true });
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.locator('.enc-card')).toHaveCount(0);
+  expect(e).toEqual([]);
+});

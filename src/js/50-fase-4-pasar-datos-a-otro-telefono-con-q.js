@@ -213,6 +213,7 @@ document.addEventListener('click', async e=>{
   if (a.startsWith('dc-') && dcAccion(a, el)) return;
   if (a.startsWith('trc-') && trcAccion(a, el)) return;
   if (a.startsWith('pte-') && pteAccion(a, el)) return;
+  if (a.startsWith('enc-') && encAccion(a, el)) return;
   if ((a.startsWith('trh-') || a.startsWith('trd-') || a==='tr-exp') && trHAccion(a, el)) return;
   if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
@@ -443,13 +444,13 @@ document.addEventListener('click', async e=>{
       const prev = carro; if (carroConItems(prev) && prev.clienteId && prev.clienteId!==id) BORR[prev.clienteId] = copiaBorr(prev);
       const sigue = prev && !prev.editId && prev.clienteId===id && carroConItems(prev);
       if (sigue) { /* retoma el que tenía */ } else if (BORR[id]) carro = BORR[id]; else { carro = carroVacio(); carro.clienteId = id; }
-      pdPrecio = null; carro.paso = 2; if (carroConItems(carro)) toast('Retomé el pedido que tenías a medias con este cliente.');
+      pdPrecio = null; carro.paso = 2; if (carroConItems(carro)) toast('Retomé el pedido que tenías a medias con este cliente.'); else if (encDeCliente(id).length) toast('📦 Este cliente tiene un encargo por WhatsApp: entrégalo y factúralo.', 6000);
       if (qrPedPend){ const tx = qrPedPend; qrPedPend = null; const r = importarPedidoCatalogo(tx, 'elegido en la lista'); if (!r.error){ carro.distancia = true; toast(plural(r.ok,'producto cargado','productos cargados')+' desde el QR.'); } }
       persistirBorrador(); if (el.dataset.cerrar) $('#panel').hidden = true; irA('pedido'); break; }
     case 'retomar-ped': carro = BORR[id]; carro.soloPed = carroItems().length>0; carro.q = ''; pdPrecio = null; irPaso(2); break;
     case 'ped-mas': carro.lim = (carro.lim||150)+150; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
     case 'ped-vista': carro.soloPed = el.dataset.k==='ped'; carro.q = ''; render(); { const b = $('#buscar'); if (b && !carro.soloPed) b.focus(); } break;
-    case 'ped-dist': carro.distancia = !!el.dataset.k; if (!carro.distancia) delete carro.fVenta; persistirBorrador(); render(); break;
+    case 'ped-dist': carro.distancia = !!el.dataset.k; if (!carro.distancia){ delete carro.fVenta; carro.encargo = false; } persistirBorrador(); render(); break;
     case 'ped-fv': carro.fVenta = el.dataset.k; persistirBorrador(); render(); break;
     case 'ped-fecha-ir': { const p = DB.pedidos.find(x=>x.id===id), v = $('#pf-'+id)?.value; if (!p || !v) break; if (v>hoy()){ toast('No puede ser una fecha futura.'); break; } moverFechaVenta(p, v); guardar(); render(); toast('Venta movida al '+fechaDMA(v)+'.'); break; }
     case 'cat-toggle': carro.catOpen = !carro.catOpen; render(); if (carro.catOpen) setTimeout(()=>$('#cat-pegar')?.focus(), 50); break;
@@ -698,6 +699,7 @@ document.addEventListener('click', async e=>{
       guardar(); $('#panel').hidden = true; render(); toast('Pedido '+nroDoc(p)+' anulado. El stock volvió a tu camión.'); break; }
     case 'confirmar-pedido': {
       const its = carroItems(); if (!its.length) return; const t = totales(its);
+      if (carro.encargo && !carro.editId){ encGuardar(its, t); break; }
       if (!carro.editId && pickFaltan(its)){
         const no = its.filter(l=>!pickOk(l));
         if (no.length===its.length){ toast('No hay productos marcados. Marca los que tienes físicamente.'); $('.pick')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
@@ -734,6 +736,7 @@ document.addEventListener('click', async e=>{
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
       its.forEach(l=>{ if (!(carro.pendEnt||{})[l.sku]) vencConsumir(l.sku, unidadesItem(l.cant, l.modo, l.disp), pid); });
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
+      if (carro.encargoId) encCerrarCon(carro.encargoId, pid);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
       if (BLE.dev) imprimir(pid); else if (DB.impresora.via==='ble' && bleDisponible()) impReconectar().then(ok=>{ if (ok) imprimir(pid, {auto:true}); }); break; }
     /* abastecimiento */

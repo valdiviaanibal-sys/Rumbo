@@ -230,8 +230,8 @@ function cardSiguiente(delDia, vis){
   return `<section class="sig-card" aria-label="Siguiente visita"><div class="sig-n">${pos}</div><div class="sig-b">
       <small>Siguiente visita · ${pos} de ${delDia.length}</small><b>${esc(c.nombre)}</b>
       <span class="small muted">${esc([c.dir,c.comuna].filter(Boolean).join(', ')||'Sin dirección')}</span>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${di?`<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(di.total)}</span>`:''}${ult?`<span class="tag">Último pedido ${clp(ult.total)} · ${hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días'}</span>`:'<span class="tag">Sin compras aún</span>'}</div>
-      <div class="row sig-acc">${'<button class="btn primary" type="button" data-a="vender" data-id="'+esc(c.id)+'">Tomar pedido</button>'}
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${encTagHtml(c.id)}${di?`<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(di.total)}</span>`:''}${ult?`<span class="tag">Último pedido ${clp(ult.total)} · ${hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días'}</span>`:'<span class="tag">Sin compras aún</span>'}</div>
+      <div class="row sig-acc">${encBotonCli(c.id) || '<button class="btn primary" type="button" data-a="vender" data-id="'+esc(c.id)+'">Tomar pedido</button>'}
         ${c.geo?`<a class="btn" href="https://waze.com/ul?ll=${c.geo.lat},${c.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:''}
         <a class="btn ghost" href="#clientes">Ver ruta</a></div></div></section>`;
 }
@@ -291,6 +291,7 @@ function vInicio(){
   { const tc = u ? tareaCatalogo() : null; if (tc) tareas.push(tc); }
   { const to = u ? tareaOfertas() : null; if (to) tareas.push(to); }
   { const tm = tareaMantencion(); if (tm) tareas.push(tm); }
+  { const te = u ? tareaEncargos() : null; if (te) tareas.unshift(te); if (u) encAvisoDia(); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
   const cps = u ? cuponesPend(DB.actual) : []; if (cps.length) tareas.unshift(['', plural(cps.length,'cupón Unired','cupones Unired')+' por pagar ('+clp(cps.reduce((a,c)=>a+c.monto,0))+'). Muéstralo en caja y registra el comprobante.', '#caja', 'Ver']);
   { const dx = esAdmin() ? dcSospechosos() : []; if (dx.length) tareas.unshift(['', plural(dx.length,'producto','productos')+' en display x1 aunque el nombre dice cuántas unidades trae'+(dx.length<=2?' ('+dx.map(p=>p.desc).join(', ')+')':'')+'. La factura no muestra el precio unitario.', '#productos', 'Corregir', 'dc-abrir']); }
@@ -330,7 +331,7 @@ function vInicio(){
     const urg = tareas.filter(t=>!t[0]), inf = tareas.filter(t=>t[0]);
     return `<section class="in-tareas" aria-labelledby="in-pend"><h2 id="in-pend" class="eyebrow">${urg.length?'Requiere atención · '+urg.length:'Pendientes · '+inf.length}</h2>${urg.map(fila).join('')}
     ${inf.length?(urg.length?`<details class="in-info" data-pl="avisos" ${plegAbierto('avisos')?'open':''}><summary>${plural(inf.length,'aviso informativo','avisos informativos')} ›</summary>${inf.map(fila).join('')}</details>`:inf.map(fila).join('')):''}</section>`; })():''}
-  ${cardPorEntregar()}
+  ${cardEncargos()}${cardPorEntregar()}
   ${cardFacturasPagadas()}
   ${u?`
   ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.auto.efect?r.A.efAcum:r.efect,1)+'% (como ICB) · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}

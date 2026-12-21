@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.47 (versión interna 2.169.0 · 21-12-2026)
+- **Encargos por WhatsApp:** al cerrar un pedido tomado por WhatsApp, nueva opción «¿Cuándo se entrega? → En su día de ruta». Queda como **encargo** con fecha (Rumbo propone el próximo día de visita del cliente) y nota opcional.
+  - **No es venta:** no descuenta stock, no suma a ventas, meta, bono, cierre ni deuda del cliente, y no marca la visita.
+  - **Alarma el día que toca** (día de visita o fecha acordada): tarjeta «📦 Encargos por WhatsApp» en Inicio (en rojo si está atrasado), tarea destacada, aviso al abrir Rumbo, etiqueta «📦 Encargo · entregar hoy» en Clientes, botón en «Siguiente visita» y aviso al abrir un pedido para ese cliente.
+  - **Entregar y facturar:** carga el encargo en el pedido con sus precios, propone Factura (o Boleta si el cliente no tiene RUT), exige picking y stock como cualquier venta. Al confirmar queda la venta **con la fecha de ese día** y el encargo se cierra ligado al pedido.
+  - Botón «Avisar» para confirmar el encargo al cliente por WhatsApp y ✕ para anularlo.
+
 ## 2.46 (versión interna 2.168.0 · 21-12-2026)
 - **Mercadería por entregar (entregas parciales):** en el documento, cada producto tiene «Entregué menos…»: indicas cuántas unidades entregaste (ej. 5 de 10). Se cobra el total y las que faltan quedan como deuda de mercadería con el cliente.
   - Eliges por qué faltan: **no había en el camión** (se entregan cuando llegue stock) o **están en el camión** (vuelven a tu stock apartadas para ese cliente).

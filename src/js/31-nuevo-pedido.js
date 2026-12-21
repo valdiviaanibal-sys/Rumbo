@@ -238,7 +238,7 @@ function vPedido(){
     const its = carroItems(); const t = totales(its);
     const cc = cli(carro.clienteId) || {};
     const catPanel = carro.editId ? '' : `<div class="pd-catp" ${carro.catOpen?'':'hidden'}><div class="field"><label for="cat-pegar">¿Te llegó un pedido del catálogo? Pega el mensaje de WhatsApp completo</label><textarea class="input" id="cat-pegar" rows="3" placeholder="*NUEVO PEDIDO · CATÁLOGO* … #RA:…"></textarea></div><div class="row"><button class="btn sm primary" type="button" data-a="cat-importar">Cargar productos</button><button class="btn sm" type="button" data-a="qr-escanear">${QR_ICO}Escanear QR del pedido</button>${carroConItems(carro)?`<button class="btn sm ghost" type="button" data-a="ped-qr">${QR_ICO}Pasar este pedido por QR</button>`:''}</div></div>`;
-    cuerpo = `${carro.editId?'':bannerPteCliente(carro.clienteId)}<section class="pd-sec" aria-labelledby="pd-t2"><div class="pd-top">
+    cuerpo = `${carro.editId?'':bannerPteCliente(carro.clienteId)+bannerEncargo(carro.clienteId)}<section class="pd-sec" aria-labelledby="pd-t2"><div class="pd-top">
       <div class="pd-cli-bar"><button class="icon-btn" type="button" data-a="paso-atras" aria-label="Atrás a clientes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="pd-cli-n"><h2 id="pd-t2">${esc(cc.nombre||'')}</h2><span class="xs muted">${[cc.codigo?'Cód. '+esc(cc.codigo):'', textoCond(cc), cc.comuna?esc(cc.comuna):''].filter(Boolean).join(' · ')}</span></div><button class="btn sm ghost" type="button" data-a="paso" data-n="1">Cambiar</button></div>
       ${esAdmin() && !Object.keys(FP).length && DB.fotosAviso!==false && DB.verFotos!==false ?`<div class="notice small row between" role="status" style="gap:10px"><span>Aún no hay fotos de productos. ${esAdmin()?'Cárgalas en <a href="#productos"><b>Productos → Fotos de productos</b></a>.':'Pídele al administrador que las cargue.'}</span><button class="btn sm ghost" type="button" data-a="fp-aviso-ok">Ocultar</button></div>`:''}
       ${(()=>{ const nP = enPedidoSkus().length; if (!nP && !carro.editId) { carro.soloPed = false; return chipsCat('ped', carro.cat||'', carro.fam||''); }
@@ -252,7 +252,7 @@ function vPedido(){
   if (carro.paso===3){
     const its = carroItems(); const t = totales(its); const c = cli(carro.clienteId);
     const dd = deudaInfo(carro.clienteId);
-    const pickOn = !carro.editId, pf = pickOn ? pickFaltan(its) : 0;
+    const pickOn = !carro.editId && !carro.encargo, pf = pickOn ? pickFaltan(its) : 0;
     cuerpo = `${alertaDeuda(carro.clienteId)}${avisoPreciosHoy()}<div class="grid-2">
     ${pickOn ? pickingHtml(its) : `<section class="card"><div class="row between" style="align-items:center"><div><h2 style="margin:0">Picking</h2><p class="xs muted" style="margin:2px 0 0">Orden para separar los productos de este pedido.</p></div><button type="button" class="btn sm" data-a="pk-imprimir">🖨 Imprimir picking</button></div></section>`}
     <div class="card"><div class="row between"><h2>Detalle</h2><button class="btn sm ghost" type="button" data-a="paso" data-n="2">Editar productos</button></div>
@@ -262,21 +262,21 @@ function vPedido(){
       <div class="total-line muted"><span>IVA 19%</span><span class="num">${clp(t.iva)}</span></div>
       <div class="total-line" style="align-items:baseline"><b>Total</b><span class="total-big">${clp(t.total)}</span></div>
     </div>
-    <div class="card"><h2>Pago y documento</h2>
-      ${formPago(carro, t.total, 'p', true)}
+    <div class="card"><h2>${carro.encargo?'Encargo':'Pago y documento'}</h2>${encBannerEntrega()}
+      ${carro.encargo?'':`${formPago(carro, t.total, 'p', true)}
       ${carro.pago==='credito'&&dd&&dd.nVenc?`<p class="notice">Ojo: estás dando más crédito a un cliente con ${clp(dd.vencido)} vencido.</p>`:''}
       ${carro.pago==='credito'&&c&&!c.credito?'<p class="notice">Este cliente está como contado. El pedido quedará igual como deuda.</p>':''}
       <div class="field"><span class="lbl">Documento</span><div class="seg">${[['factura','Factura'],['boleta','Boleta'],['pendiente','Pendiente de facturar']].map(([k,tx])=>`<button type="button" data-a="doc" data-k="${k}" aria-pressed="${carro.doc===k}">${tx}</button>`).join('')}</div>
-        ${carro.doc==='pendiente'?'<span class="xs muted">Se imprime como <b>nota de venta</b>. Cuando emitas la factura o boleta, regístrala en Documentos con su número (folio).</span>':''}</div>
+        ${carro.doc==='pendiente'?'<span class="xs muted">Se imprime como <b>nota de venta</b>. Cuando emitas la factura o boleta, regístrala en Documentos con su número (folio).</span>':''}</div>`}
       ${carro.editId?'':`<div class="field"><span class="lbl">¿Dónde tomas el pedido?</span><div class="seg">${[['','📍 En el local'],['1','📱 WhatsApp o teléfono']].map(([k,tx])=>`<button type="button" data-a="ped-dist" data-k="${k}" aria-pressed="${!!carro.distancia===!!k}">${tx}</button>`).join('')}</div>
         <span class="xs muted">${carro.distancia?'No se usa el GPS: no se guarda la ubicación del cliente ni se marca un punto en tu recorrido.':'Si el cliente aún no tiene ubicación, se guarda donde estás ahora (una sola vez).'}</span></div>
-      ${carro.distancia?`<div class="field"><label for="p-fventa">Fecha de la venta</label><div class="seg">${[[hoy(),'Hoy'],[fechaLocal(new Date(Date.now()-DIA_MS)),'Ayer']].map(([k,tx])=>`<button type="button" data-a="ped-fv" data-k="${k}" aria-pressed="${(carro.fVenta||hoy())===k}">${tx}</button>`).join('')}</div>
+      ${carro.distancia?encSelHtml():''}${carro.distancia&&!carro.encargo?`<div class="field"><label for="p-fventa">Fecha de la venta</label><div class="seg">${[[hoy(),'Hoy'],[fechaLocal(new Date(Date.now()-DIA_MS)),'Ayer']].map(([k,tx])=>`<button type="button" data-a="ped-fv" data-k="${k}" aria-pressed="${(carro.fVenta||hoy())===k}">${tx}</button>`).join('')}</div>
         <input class="input" id="p-fventa" type="date" max="${hoy()}" min="${fechaLocal(new Date(Date.now()-30*DIA_MS))}" value="${esc(carro.fVenta||hoy())}" style="margin-top:6px">
         <span class="xs muted">${(carro.fVenta||hoy())!==hoy()?'La venta queda el <b>'+esc(new Date(carro.fVenta+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'}))+'</b>: el cliente aparece con venta ese día y en las ventas de ese día. El stock se descuenta hoy.':'Si el cliente compró otro día (por ejemplo el lunes), elige esa fecha.'}</span></div>`:''}`}
-      <div class="field"><span class="lbl">Entrega</span><div class="seg">${[['entregado','Entregado'],['pendiente','Pendiente de entrega']].map(([k,tx])=>`<button type="button" data-a="entrega-sel" data-k="${k}" aria-pressed="${(carro.entrega||'entregado')===k}">${tx}</button>`).join('')}</div>
+      ${carro.encargo?encCamposHtml(c):`<div class="field"><span class="lbl">Entrega</span><div class="seg">${[['entregado','Entregado'],['pendiente','Pendiente de entrega']].map(([k,tx])=>`<button type="button" data-a="entrega-sel" data-k="${k}" aria-pressed="${(carro.entrega||'entregado')===k}">${tx}</button>`).join('')}</div>
         <span class="xs muted">${carro.entrega==='pendiente'?'Quedará marcado como pendiente en el mensaje y en el PDF hasta que lo marques como entregado.':'El cliente recibe los productos ahora.'}</span></div>
-      ${carro.entrega==='pendiente'?`<div class="field"><label for="p-entrega-f">Fecha comprometida de entrega (opcional)</label><input class="input" id="p-entrega-f" type="date" min="${hoy()}" value="${esc(carro.entregaFecha||'')}"></div>`:''}
-      ${pf&&pf<its.length?`<p class="notice small" role="status">${plural(pf,'producto sin marcar','productos sin marcar')}: no se venderán, se quitan del pedido al confirmar.</p>`:pf?`<p class="notice small" role="status">Marca los productos que tienes físicamente para poder confirmar.</p>`:''}<button class="btn primary block" type="button" data-a="confirmar-pedido" ${pf===its.length&&its.length?'aria-disabled="true"':''}>${carro.editId?'Guardar cambios':'Confirmar pedido'}</button>
+      ${carro.entrega==='pendiente'?`<div class="field"><label for="p-entrega-f">Fecha comprometida de entrega (opcional)</label><input class="input" id="p-entrega-f" type="date" min="${hoy()}" value="${esc(carro.entregaFecha||'')}"></div>`:''}`}
+      ${carro.encargo?encBotonHtml():`${pf&&pf<its.length?`<p class="notice small" role="status">${plural(pf,'producto sin marcar','productos sin marcar')}: no se venderán, se quitan del pedido al confirmar.</p>`:pf?`<p class="notice small" role="status">Marca los productos que tienes físicamente para poder confirmar.</p>`:''}<button class="btn primary block" type="button" data-a="confirmar-pedido" ${pf===its.length&&its.length?'aria-disabled="true"':''}>${carro.editId?'Guardar cambios':'Confirmar pedido'}</button>`}
     </div></div>`;
   }
   if (carro.paso===2) return bannerEd+cuerpo;

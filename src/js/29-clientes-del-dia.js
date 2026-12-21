@@ -354,6 +354,7 @@ function filaCliente(c,i,v,esHoy){
   const est = compro ? 'ok' : v ? 'no' : di && di.nVenc ? 'venc' : di ? 'debe' : sig ? 'sig' : '';
   const linea = [
     v ? (v.estado==='venta' ? `<span class="tag ok">Compró${totHoy?' '+clp(totHoy):''}${comprasHoy.length>1?' · '+comprasHoy.length+' pedidos':''} · ${hora(v.hora)}</span>` : `<span class="tag no"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>No compró${v.motivo?' · '+esc(v.motivo):''}</span>`) : sig ? '<span class="tag sig">Siguiente</span>' : '',
+    encTagHtml(c.id),
     di ? `<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(deuda)} · ${di.nVenc?'hace '+plural(di.atraso,'día'):esc(textoVence(di))}</span>` : '',
     (()=>{ if (rg.length || v) return ''; const H = habitoCliente(c.id); return H.n>=2 && H.cada && H.dias!=null && H.dias>=H.cada ? `<span class="tag sig" title="Suele comprar cada ${H.cada} días">Toca comprar · hace ${H.dias} d</span>` : ''; })(),
     rg.length ? (diaSel==='riesgo' ? `<span class="tag riesgo" style="white-space:normal">⚠ ${esc(rg.join(' · '))}</span>` : '<span class="tag riesgo">⚠ En riesgo</span>') : '',

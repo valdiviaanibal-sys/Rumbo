@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.168)', 'inicio', false,
-    AY_LISTA('<b>Entregas parciales</b>: en el documento toca «Entregué menos…» (ej. 5 de 10). Se cobra el total, lo que falta queda apartado para el cliente y Rumbo te avisa en Inicio hasta que lo entregues.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.169)', 'inicio', false,
+    AY_LISTA('<b>Encargos por WhatsApp</b>: al cerrar un pedido tomado por WhatsApp elige «En su día de ruta». Queda como encargo: no es venta, no descuenta stock ni suma a tus ventas. El día de visita del cliente suena la alarma en Inicio, en «Siguiente visita» y en Clientes; tocas «Entregar y facturar», marcas el picking, emites factura o boleta y recién ahí cuenta como venta de ese día.',
+      '<b>Entregas parciales</b>: en el documento toca «Entregué menos…» (ej. 5 de 10). Se cobra el total, lo que falta queda apartado para el cliente y Rumbo te avisa en Inicio hasta que lo entregues.',
       '<b>Impresora</b>: si no imprime, toca «Revisar por qué no imprime» en Perfil. Abre Rumbo en Chrome desde rumbo.avaldiviai.cl, instala la app de nuevo, borra el ícono viejo y vuelve a conectar la impresora una vez.',
       '<b>Corregir traspasos</b> (administrador): cambia la ruta, cambia o quita productos, o anula un traspaso aunque ya esté recibido. Rumbo muestra cómo cambia el stock de cada camión antes de aplicar y deja el historial.',
       '<b>Precio por display y unitario</b> en factura, boleta, PDF y WhatsApp. En Productos, el asistente «Corregir display x1» arregla los productos cuyo nombre dice «12 Uds» pero estaban como 1 unidad.',
@@ -112,6 +113,16 @@ const AYUDA = [
       '<b>Ubicación</b>: al tomar un pedido o marcar «No compró» en un cliente sin ubicación, la app la guarda sola. También puedes usar <b>⋯ → Guardar ubicación</b>. Con eso funciona <b>Ver ruta en Google Maps</b> y el orden por cercanía.',
       'El botón <b>Cuenta</b> (o <b>Abonar</b> si debe) abre su estado de cuenta.')+
     AY_TIP('un cliente marcado «Debe factura» aparece en riesgo hasta que regularice.')],
+  ['encargos', 'Encargos por WhatsApp (entregar en su día de ruta)', 'pedido', false,
+    AY_PASOS('Te llega un pedido por WhatsApp: abre <b>Nuevo pedido</b>, elige el cliente y los productos.',
+      'En <b>Cerrar pedido</b> marca «📱 WhatsApp o teléfono» y en «¿Cuándo se entrega?» elige <b>En su día de ruta</b>.',
+      'Revisa la fecha (Rumbo propone el próximo día de visita del cliente) y toca <b>Guardar encargo</b>. Con «Avisar» le confirmas al cliente por WhatsApp.',
+      'El día que toca, Rumbo avisa en <b>Inicio</b>, en la tarjeta <b>Siguiente visita</b>, en <b>Clientes</b> («📦 Encargo · entregar hoy») y al abrir un pedido para ese cliente.',
+      'Toca <b>Entregar y facturar</b>: el encargo se carga en el pedido, marcas el picking, eliges el pago y <b>Factura o Boleta</b>, y confirmas.')+
+    AY_LISTA('Mientras es encargo <b>no es venta</b>: no descuenta stock, no suma a ventas, meta, bono ni deuda del cliente.',
+      'La venta queda con la fecha del día en que la facturas y entregas.',
+      'Si el cliente se arrepiente, anúlalo con la ✕ (no mueve nada porque nunca fue venta).')+
+    AY_OJO('si en la entrega eliges «Pendiente de facturar», Rumbo lo trata como cualquier nota de venta. Para que el encargo cuente como venta facturada, elige Factura o Boleta.')],
   ['pedido', 'Tomar un pedido', 'pedido', false,
     AY_PASOS('Elige el cliente (o entra desde <b>Clientes → Tomar pedido</b>).',
       'Busca productos por <b>nombre, SKU o código de barras</b>. El ícono de cámara escanea el código.',
