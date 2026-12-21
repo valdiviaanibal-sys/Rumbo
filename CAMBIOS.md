@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.48 (versión interna 2.170.0 · 21-12-2026)
+- **Corrección: «Eliminar cliente» no se veía en el teléfono.** El menú ⋯ de Clientes crecía hacia abajo y la última opción quedaba bajo la barra inferior o fuera de la pantalla. Ahora en el teléfono abre como **hoja inferior** con el nombre del cliente, fondo oscuro (se cierra tocándolo) y botones más grandes. También se puede eliminar desde **Editar cliente** (solo administrador). Al eliminar avisa si el cliente tiene deuda y anula sus encargos pendientes.
+- **Comprobante por WhatsApp más profesional:** encabezado con la empresa y su giro, documento con fecha y ruta, saludo al contacto, productos **entregados** y **por entregar** por separado (con entregas parciales y fecha comprometida), totales Neto/IVA/Total alineados, estado del pago (pagado, saldo o vencimiento del crédito) y firma del vendedor con su teléfono.
+- Mismo estilo para el mensaje de **encargo recibido** y el aviso **«hoy te llevamos tu pedido pendiente»**.
+
 ## 2.47 (versión interna 2.169.0 · 21-12-2026)
 - **Encargos por WhatsApp:** al cerrar un pedido tomado por WhatsApp, nueva opción «¿Cuándo se entrega? → En su día de ruta». Queda como **encargo** con fecha (Rumbo propone el próximo día de visita del cliente) y nota opcional.
   - **No es venta:** no descuenta stock, no suma a ventas, meta, bono, cierre ni deuda del cliente, y no marca la visita.

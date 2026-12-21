@@ -344,3 +344,16 @@ details[open]>summary::after{content:"−"}
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.nav-a,.atajo,.cartbar{transition:background-color .15s,border-color .15s,transform .1s}}
 @media (prefers-reduced-motion:reduce){.main>*{animation:none}}
 
+
+/* 2.170: menú ⋯ de clientes como hoja inferior en el teléfono (antes «Eliminar cliente» quedaba tapado por la barra de abajo) */
+.cmenu-h{display:none}
+.danger-tx{color:var(--warn-strong)}
+@media (max-width:719px){
+  .cmenu{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:1001;max-height:min(78vh,620px);overflow-y:auto;overscroll-behavior:contain;padding:6px 6px 8px;border-radius:20px;box-shadow:0 -10px 40px -10px rgb(11 21 38 / .35);animation:cmenuUp .18s ease-out}
+  .cmenu-h{display:block;padding:10px 12px 8px;font:700 15px var(--f-body);color:var(--fg);border-bottom:1px solid var(--line);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmenu-h::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+  .cmenu a,.cmenu button{min-height:48px;font-size:15px}
+  .cmenu-fondo{position:fixed;inset:0;z-index:1000;background:rgb(11 21 38 / .42)}
+}
+@keyframes cmenuUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cmenu{animation:none}}

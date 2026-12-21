@@ -46,8 +46,10 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.169)', 'inicio', false,
-    AY_LISTA('<b>Encargos por WhatsApp</b>: al cerrar un pedido tomado por WhatsApp elige «En su día de ruta». Queda como encargo: no es venta, no descuenta stock ni suma a tus ventas. El día de visita del cliente suena la alarma en Inicio, en «Siguiente visita» y en Clientes; tocas «Entregar y facturar», marcas el picking, emites factura o boleta y recién ahí cuenta como venta de ese día.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.170)', 'inicio', false,
+    AY_LISTA('<b>Eliminar cliente</b> (administrador): en Clientes toca ⋯ junto al cliente; en el teléfono se abre una hoja desde abajo y «Eliminar cliente» está al final, en rojo. También está en Editar cliente.',
+      '<b>Comprobante por WhatsApp</b> renovado: separa lo entregado de lo que va otro día, muestra Neto, IVA y Total, el estado del pago y tu firma.',
+      '<b>Encargos por WhatsApp</b>: al cerrar un pedido tomado por WhatsApp elige «En su día de ruta». Queda como encargo: no es venta, no descuenta stock ni suma a tus ventas. El día de visita del cliente suena la alarma en Inicio, en «Siguiente visita» y en Clientes; tocas «Entregar y facturar», marcas el picking, emites factura o boleta y recién ahí cuenta como venta de ese día.',
       '<b>Entregas parciales</b>: en el documento toca «Entregué menos…» (ej. 5 de 10). Se cobra el total, lo que falta queda apartado para el cliente y Rumbo te avisa en Inicio hasta que lo entregues.',
       '<b>Impresora</b>: si no imprime, toca «Revisar por qué no imprime» en Perfil. Abre Rumbo en Chrome desde rumbo.avaldiviai.cl, instala la app de nuevo, borra el ícono viejo y vuelve a conectar la impresora una vez.',
       '<b>Corregir traspasos</b> (administrador): cambia la ruta, cambia o quita productos, o anula un traspaso aunque ya esté recibido. Rumbo muestra cómo cambia el stock de cada camión antes de aplicar y deja el historial.',

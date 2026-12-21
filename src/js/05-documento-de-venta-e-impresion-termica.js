@@ -74,33 +74,49 @@ const textoTicket = p => { const {W,L} = ticket(p); return L.map(x=>{ const t = 
 // Mensaje para WhatsApp: formato de documento comercial, sin columnas (WhatsApp usa letra proporcional), con *negritas* y _cursivas_ de WhatsApp
 /* Mensaje al cliente (WhatsApp) con formato de guía de despacho */
 const nroGuia = p => { const f = new Date(p.fecha); return 'GD-'+f.getFullYear()+String(f.getMonth()+1).padStart(2,'0')+String(f.getDate()).padStart(2,'0')+'-'+String(p.nro||0).padStart(4,'0'); };
+/* 2.170: comprobante por WhatsApp con formato profesional: documento, entregado y pendiente por separado,
+   totales alineados (bloque monoespaciado), estado del pago y firma de la empresa y del vendedor. */
 function textoWhatsApp(p){
   const e = DB.empresa || {}, c = cli(p.clienteId) || {}, v = vend(p.vendedorId) || {};
-  const f = new Date(p.fecha), SEP = '- - - - - - - - - - - - - - - - -';
-  const fecha = String(f.getDate()).padStart(2,'0')+'/'+String(f.getMonth()+1).padStart(2,'0')+'/'+f.getFullYear();
-  const horaTx = String(f.getHours()).padStart(2,'0')+':'+String(f.getMinutes()).padStart(2,'0');
-  const marca = [e.razon, e.web].filter(Boolean).join(' - ').toUpperCase();
-  const esDte = !!p.dte?.folio, M = x => String(x||'').toUpperCase();
-  const L = [esDte ? '*'+(p.doc==='boleta'?'BOLETA':'FACTURA')+' ELECTRÓNICA N° '+p.dte.folio+'*' : p.doc==='pendiente' ? '*NOTA DE VENTA N° '+nroDoc(p)+'* · _pendiente de facturar_' : '*GUIA DE DESPACHO N° '+nroGuia(p)+'*', 'Fecha: '+fecha+'   Hora: '+horaTx, ''];
-  L.push('*EMISOR*'); if (marca) L.push(marca);
-  if (e.comuna) L.push(e.comuna+', Chile');
-  L.push('Tipo: Venta', 'Vendedor: '+(v.ruta||v.nombre||'—'), 'Bodega: '+(e.bodega||'Bodega Central'), 'Condicion Pago: '+(p.pago==='credito' ? 'Crédito' : 'Contado'), SEP, '');
-  L.push('*CLIENTE*', M(c.nombre)||'—');
-  if (c.codigo) L.push('Codigo: '+c.codigo);
-  if (c.rut) L.push('RUT: '+c.rut);
-  const dir = [c.dir, c.comuna].filter(Boolean).map(M).join(', '); if (dir) L.push('Direccion: '+dir);
-  const ciudad = M(c.ciudad || c.comuna); if (ciudad) L.push('Ciudad: '+ciudad);
-  L.push(SEP, '', '*DETALLE DE PRODUCTOS*');
+  const f = new Date(p.fecha), dia = f.toLocaleDateString('es-CL',{weekday:'long'});
+  const fecha = dia.charAt(0).toUpperCase()+dia.slice(1)+' '+String(f.getDate()).padStart(2,'0')+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+f.getFullYear()+' · '+String(f.getHours()).padStart(2,'0')+':'+String(f.getMinutes()).padStart(2,'0');
+  const esDte = !!p.dte?.folio, LINEA = '━━━━━━━━━━━━━━━━━━━━';
+  const doc = esDte ? (p.doc==='boleta'?'BOLETA':'FACTURA')+' ELECTRÓNICA N° '+p.dte.folio : p.doc==='pendiente' ? 'NOTA DE VENTA N° '+nroDoc(p) : 'GUÍA DE DESPACHO N° '+nroGuia(p);
+  const saludo = c.contacto ? c.contacto.split(' ')[0] : (c.nombre||'');
   const en = !p.anterior ? entregaDe(p) : {estado:'entregado'};
-  const estado = p.anulado ? '❌ Anulado' : en.estado==='pendiente' ? '⏳ Pendiente de entrega' : '✅ Entregado';
-  let uds = 0;
-  p.items.forEach((l,i)=>{
-    const un = unidadesItem(l.cant,l.modo,l.disp); uds += un;
-    const xp = preciosLinea(l);
-    L.push('', '*'+(i+1)+'. '+M(l.desc)+'*', 'SKU: '+l.sku, ...(xp?[l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+(xp.env.charAt(0).toUpperCase()+xp.env.slice(1))+': '+clp(xp.pDisp)+' · Unitario: '+clpU(xp.pUnit)]:[]), (xp&&xp.inferido?(l.cant*xp.disp).toLocaleString('es-CL'):un.toLocaleString('es-CL'))+' und x '+(xp?clpU(xp.pUnit):clp(l.precio))+(l.promo?' (promo lleva '+l.promo.n+' paga '+l.promo.m+')':'')+' = *'+clp(lineaSubtotal(l))+'*', 'Estado: '+estado);
-  });
-  L.push('', SEP, 'Total Unidades: '+uds.toLocaleString('es-CL'), '*TOTAL: '+clp(p.total)+'*', SEP);
-  if (marca) L.push('', '_'+marca+'_');
+  const L = [];
+  if (e.razon) L.push('*'+String(e.razon).toUpperCase()+'*'+(e.giro?'\n_'+e.giro+'_':''), '');
+  L.push((p.anulado?'❌ *ANULADO* · ':'')+'📄 *'+doc+'*', fecha+(v.ruta?' · Ruta '+v.ruta:''), '');
+  L.push('*Cliente:* '+(c.nombre||'—'));
+  if (c.rut) L.push('*RUT:* '+c.rut);
+  const dir = [c.dir, c.comuna].filter(Boolean).join(', '); if (dir) L.push('*Dirección:* '+dir);
+  L.push('', p.anulado ? 'Hola '+saludo+', te informamos que este documento fue *anulado*.' : 'Hola '+saludo+', gracias por tu compra. Este es el detalle'+(en.estado==='pendiente'?' de tu pedido:':' de lo que recibiste:'));
+  const linea = (l, i, nota) => {
+    const un = unidadesItem(l.cant,l.modo,l.disp), xp = preciosLinea(l);
+    const cant = xp ? l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+clp(xp.pDisp)+' c/'+envNom(l,1)+' ('+clpU(xp.pUnit)+' c/u)' : un.toLocaleString('es-CL')+' un × '+clp(l.precio);
+    return [(i+1)+'. *'+l.desc+'*', '    '+cant+(l.promo?' · promo lleva '+l.promo.n+' paga '+l.promo.m:''), '    Subtotal: *'+clp(lineaSubtotal(l))+'*'+(nota?'  _'+nota+'_':'')];
+  };
+  const va = [], otro = [];
+  p.items.forEach(l=>{ const un = unidadesItem(l.cant,l.modo,l.disp), pe = p.anterior||p.anulado ? 0 : udsPendLinea(p,l); if (pe<=0) va.push([l]); else if (pe>=un) otro.push([l]); else { va.push([l,'entregado '+(un-pe).toLocaleString('es-CL')+' de '+un.toLocaleString('es-CL')+' un']); otro.push([l,'faltan '+pe.toLocaleString('es-CL')+' un']); } });
+  const uds = ls => ls.reduce((a,[l])=>a+unidadesItem(l.cant,l.modo,l.disp),0).toLocaleString('es-CL');
+  let n = 0;
+  if (va.length){ L.push('', (p.anulado?'*PRODUCTOS*':'✅ *ENTREGADO*')+' · '+plural(va.length,'producto')+' · '+uds(va)+' un'); va.forEach(([l,nt])=>L.push(...linea(l, n++, nt))); }
+  if (otro.length){ const cuando = en.prometida ? 'el '+new Date(en.prometida+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long', day:'2-digit', month:'2-digit'}) : 'en la próxima visita';
+    L.push('', '⏳ *POR ENTREGAR* · '+plural(otro.length,'producto')+' · te lo llevamos '+cuando); otro.forEach(([l,nt])=>L.push(...linea(l, n++, nt))); }
+  const neto = Number.isFinite(p.neto) ? p.neto : Math.round(p.total/1.19), iva = Number.isFinite(p.iva) ? p.iva : p.total-neto;
+  const fila = (k, x) => k.padEnd(10,' ')+clp(x).padStart(14,' ');
+  L.push('', LINEA, '```'+[fila('Neto', neto), fila('IVA 19%', iva)].join('\n')+'```', '*'+(!p.anulado&&saldoPed(p)>0?'Total a pagar':'Total')+': '+clp(p.total)+'*', LINEA);
+  if (!p.anulado){
+    const sal = saldoPed(p), medio = MEDIOS[p.pago] || p.pago || '';
+    if (p.pago==='credito') L.push('💳 *Pago:* Crédito'+(c.credito?' '+c.credito+' días':'')+' · vence el '+fechaDMA(fechaLocal(new Date(venceDe(p))))+(sal>0?' · saldo *'+clp(sal)+'*':' · ✅ *pagado*'));
+    else L.push('💳 *Pago:* '+medio+(sal>0?' · saldo pendiente *'+clp(sal)+'*':' · ✅ *pagado*'));
+    if (p.doc==='pendiente') L.push('🧾 La factura o boleta electrónica te llega aparte; esta nota de venta es tu respaldo.');
+  }
+  L.push('', '¿Algo no calza? Responde este mensaje y lo solucionamos.', '');
+  const firma = [v.nombre, v.ruta?'Ruta '+v.ruta:'', v.fono||''].filter(Boolean).join(' · ');
+  if (firma) L.push('— '+firma);
+  const pie = [e.razon?'':'', e.web, e.fono && e.fono!==v.fono ? '☎ '+e.fono : ''].filter(Boolean).join(' · ');
+  if (pie) L.push('_'+pie+'_');
   return L.join('\n');
 }
 // Comprobante de un abono (WhatsApp)

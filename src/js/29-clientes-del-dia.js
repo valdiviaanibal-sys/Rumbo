@@ -382,7 +382,7 @@ function filaCliente(c,i,v,esHoy){
       ${esHoy&&!v?`<button class="btn sm ghost" type="button" data-a="nocompra" data-id="${esc(c.id)}">No compró</button>`:''}
       <div class="cmenu-wrap">
         <button class="btn sm ghost icon" type="button" data-a="cli-menu" data-id="${esc(c.id)}" aria-haspopup="menu" aria-expanded="${abierto}" aria-label="Más acciones para ${esc(c.nombre)}">${ico('dots',18)}</button>
-        ${abierto?`<div class="cmenu" role="menu" aria-label="Acciones de ${esc(c.nombre)}">
+        ${abierto?`<div class="cmenu" role="menu" aria-label="Acciones de ${esc(c.nombre)}"><div class="cmenu-h" aria-hidden="true">${esc(c.nombre)}</div>
           ${c.fono?`<a role="menuitem" href="tel:+${fonoDig(c.fono)}">Llamar</a><a role="menuitem" href="https://wa.me/${fonoDig(c.fono)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
           <button role="menuitem" type="button" data-a="cta-cli" data-id="${esc(c.id)}">Cuenta y abonos${deuda?' ('+clp(deuda)+')':''}</button>
           ${tienePed?`<button role="menuitem" type="button" data-a="doc-cliente" data-id="${esc(c.id)}">Ver documentos</button>`:''}
@@ -394,7 +394,7 @@ function filaCliente(c,i,v,esHoy){
           ${esAdmin()?`<button role="menuitem" type="button" data-a="precios-cli" data-id="${esc(c.id)}">Precios especiales${nEsp(c)?' ('+nEsp(c)+')':''}</button>`:''}
           ${esAdmin()?`<hr><button role="menuitem" class="danger" type="button" data-a="borrar-cli" data-id="${esc(c.id)}">Eliminar cliente</button>`:''}
         </div>`:''}
-      </div>
+      </div>${abierto?'<div class="cmenu-fondo" aria-hidden="true"></div>':''}
     </div>`}
     ${motivoPara===c.id?`<div class="cli-why"><span class="lbl">¿Por qué no compró?</span>${deudaCliente(c.id)>0?`<span class="xs muted">Este cliente tiene ${clp(deudaCliente(c.id))} pendiente de pago.</span>`:''}<div class="chips">${MOTIVOS.map(m=>`<button type="button" class="chip" data-a="motivo" data-id="${esc(c.id)}" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>`:''}
   </li>`;
@@ -425,7 +425,17 @@ function formCliente(c,u){
           ${[1,2,3,4,5,6,7].map(d=>`<label><input type="checkbox" name="c-dia" value="${d}" ${(c?c.dias:[diaSel==='todos'?hoyDia():diaSel]).includes(d)?'checked':''}><span title="${DIAS[d]}">${DIAS_C[d]}</span></label>`).join('')}
         </div></div>
       </div></fieldset>
-      <div class="cl-actions">${c?'<button class="btn ghost" type="button" data-a="cancelar-cli">Cancelar</button>':''}<button class="btn primary" type="submit">${c?'Guardar cambios':'Agregar cliente'}</button></div>
+      <div class="cl-actions">${c&&esAdmin()?`<button class="btn ghost danger-tx" type="button" data-a="borrar-cli" data-id="${esc(c.id)}" style="margin-right:auto">Eliminar cliente</button>`:''}${c?'<button class="btn ghost" type="button" data-a="cancelar-cli">Cancelar</button>':''}<button class="btn primary" type="submit">${c?'Guardar cambios':'Agregar cliente'}</button></div>
     </form></section>`;
 }
 
+
+/* 2.170: en el teléfono el menú ⋯ se muestra como hoja inferior. La vista tiene una animación con transform que
+   encierra a los elementos fixed, por eso el menú y su fondo se mueven al body después de cada render. */
+function cmenuPortal(){
+  document.querySelectorAll('body > .cmenu, body > .cmenu-fondo').forEach(x=>x.remove());
+  if (!matchMedia('(max-width:719px)').matches) return;
+  const m = document.querySelector('main .cmenu'); if (!m) return;
+  const f = document.querySelector('main .cmenu-fondo');
+  if (f) document.body.appendChild(f); document.body.appendChild(m);
+}

@@ -32,10 +32,18 @@ const encDiaTx = f => f ? (f===hoy() ? 'hoy' : new Date(f+'T12:00').toLocaleDate
 const encUds = e => e.items.reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
 
 function encTextoCliente(e){
-  const c = cli(e.clienteId) || {};
-  const L = ['Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+', recibimos tu pedido *'+encNro(e)+'*:', ''];
-  e.items.forEach(l=>L.push('• '+l.cant+' '+(l.modo==='display'?envAb(envDe(prod(l.sku)),l.cant)+' ':'un ')+l.desc));
-  L.push('', 'Total aprox.: *'+clp(e.total)+'* (IVA incluido)', 'Te lo llevamos '+(e.para?'el *'+encDiaTx(e.para)+'*':'en tu próxima visita')+'. La factura o boleta se emite al entregar.', '', '¡Gracias!'+(DB.empresa?.razon?' '+DB.empresa.razon:''));
+  const c = cli(e.clienteId) || {}, v = vend(e.vendedorId) || {}, emp = DB.empresa || {};
+  const saludo = c.contacto ? c.contacto.split(' ')[0] : (c.nombre||'');
+  const L = [];
+  if (emp.razon) L.push('*'+String(emp.razon).toUpperCase()+'*', '');
+  L.push('📝 *PEDIDO RECIBIDO · '+encNro(e)+'*', '', 'Hola '+saludo+', recibimos tu pedido por WhatsApp. Queda así:', '');
+  e.items.forEach((l,i)=>{ const xp = preciosLinea(l); L.push((i+1)+'. *'+l.desc+'*', '    '+(xp ? l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+clp(xp.pDisp)+' c/'+envNom(l,1) : unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un × '+clp(l.precio))+' = *'+clp(lineaSubtotal(l))+'*'); });
+  L.push('', '━━━━━━━━━━━━━━━━━━━━', '*Total estimado: '+clp(e.total)+'* _(IVA incluido)_', '━━━━━━━━━━━━━━━━━━━━', '');
+  L.push('🚚 *Entrega:* '+(e.para ? encDiaTx(e.para) : 'en tu próxima visita')+(dirCli(c)?'\n📍 '+dirCli(c):''));
+  L.push('🧾 La factura o boleta se emite al momento de la entrega.');
+  if (e.nota) L.push('📌 '+e.nota);
+  L.push('', 'Si quieres agregar o cambiar algo, responde este mensaje antes del día de entrega.', '');
+  const firma = [v.nombre, v.ruta?'Ruta '+v.ruta:'', v.fono||''].filter(Boolean).join(' · '); if (firma) L.push('— '+firma);
   return L.join('\n');
 }
 const encUrlWa = e => { const c = cli(e.clienteId) || {}; const f = c.fono && esCelular(c.fono) ? fonoDig(c.fono) : ''; return 'https://wa.me/'+f+'?text='+encodeURIComponent(encTextoCliente(e)); };

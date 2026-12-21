@@ -27,7 +27,15 @@ function textoReparto(){
   return T.join('\n');
 }
 function textoAvisoCli(r){
-  return 'Hola '+(r.c.contacto?r.c.contacto.split(' ')[0]:r.c.nombre)+', hoy te llevamos lo pendiente de tu pedido:\n'+r.lineas.map(x=>'• '+(x.l.modo==='display'?x.l.cant+' '+envAb(envDe(prod(x.l.sku)),x.l.cant):x.u+' un')+' '+x.l.desc).join('\n')+(r.cobrar?'\nQueda por pagar: '+clp(r.cobrar)+'.':'')+'\n¿Estás en el local? Gracias.\n— '+((yo()||{}).nombre||'');
+  const u = yo()||{}, emp = DB.empresa || {}, saludo = r.c.contacto ? r.c.contacto.split(' ')[0] : r.c.nombre;
+  const L = [];
+  if (emp.razon) L.push('*'+String(emp.razon).toUpperCase()+'*', '');
+  L.push('🚚 *HOY TE LLEVAMOS TU PEDIDO PENDIENTE*', '', 'Hola '+saludo+', hoy pasamos a entregarte:', '');
+  r.lineas.forEach(x=>L.push('• *'+x.l.desc+'* — '+(x.l.modo==='display'?x.l.cant+' '+envAb(envDe(prod(x.l.sku)),x.l.cant):x.u.toLocaleString('es-CL')+' un')));
+  if (r.cobrar) L.push('', '💳 *Saldo por pagar:* '+clp(r.cobrar));
+  L.push('', '¿Nos confirmas si hay alguien en el local para recibir? ¡Gracias!', '');
+  const firma = [u.nombre, u.ruta?'Ruta '+u.ruta:'', u.fono||''].filter(Boolean).join(' · '); if (firma) L.push('— '+firma);
+  return L.join('\n');
 }
 function vReparto(){
   const u = yo(); if (!u) return sinVendedor();

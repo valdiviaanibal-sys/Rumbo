@@ -140,7 +140,7 @@ function refrescoBusqueda(inp){
   let ref = caja.nextSibling; nuevos.slice(iN+1).forEach(k=>sec.insertBefore(k, ref));
 }
 document.addEventListener('focusout', e=>{ const s = e.target && e.target.closest && e.target.closest('[data-alto-fijo]'); if (s && ['stk-q','doc-q','q-cli','trh-q'].includes(e.target.id)){ s.style.minHeight = ''; delete s.dataset.altoFijo; } });
-function render(){ if (!DB) return; return render_(); }
+function render(){ if (!DB) return; const r = render_(); cmenuPortal(); return r; }
 function render_(){
   document.body.classList.toggle('ui-grande', !!DB.uiGrande);
   const m = modo();
@@ -205,7 +205,7 @@ document.addEventListener('click', async e=>{
   if (nav && nav.getAttribute('href')==='#'+vistaActual()){ docSel = null; abSel = null; render(); return; }
   if (menuCli){
     const enMenu = e.target.closest('.cmenu'), enWrap = e.target.closest('.cmenu-wrap');
-    if (enMenu || !enWrap){ menuCli = null; if (!e.target.closest('[data-a]')){ setTimeout(render,0); return; } }
+    if (enMenu || !enWrap){ menuCli = null; cmenuPortal(); if (!e.target.closest('[data-a]')){ setTimeout(render,0); return; } }
   }
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
@@ -549,7 +549,7 @@ document.addEventListener('click', async e=>{
     case 'pc-guardar': guardarPreciosCli(cli(id)); break;
     case 'editar-cli': editCli=id; render(); $('#form-cli')?.scrollIntoView({behavior:'smooth'}); break;
     case 'cancelar-cli': editCli=null; render(); break;
-    case 'borrar-cli': { const c = cli(id); confirmar('Eliminar cliente', c.nombre+' se quitará de la lista. Sus pedidos anteriores se conservan.', ()=>{ DB.clientes = DB.clientes.filter(x=>x.id!==id); editCli=null; guardar(); render(); toast('Cliente eliminado.'); }, 'Eliminar'); break; }
+    case 'borrar-cli': { const c = cli(id); if (!c || !esAdmin()) break; menuCli = null; const nEnc = encDeCliente(id).length, deu = typeof deudaCliente==='function' ? deudaCliente(id) : 0; confirmar('Eliminar cliente', c.nombre+' se quitará de la lista. Sus pedidos y documentos anteriores se conservan.'+(deu>0?' Ojo: tiene deuda por '+clp(deu)+'.':'')+(nEnc?' Tiene '+plural(nEnc,'encargo')+' por WhatsApp pendiente'+(nEnc>1?'s':'')+': se anularán.':''), ()=>{ encDeCliente(id).forEach(e=>{ e.estado='anulado'; e.cierre={fecha:new Date().toISOString(), por:DB.actual, motivo:'cliente eliminado'}; }); DB.clientes = DB.clientes.filter(x=>x.id!==id); editCli=null; guardar(); render(); toast('Cliente eliminado.'); }, 'Eliminar'); break; }
     /* importación */
     case 'cancelar-imp': imp=null; render(); break;
     case 'leer-pegado': leerPegado(el.dataset.k); break;
