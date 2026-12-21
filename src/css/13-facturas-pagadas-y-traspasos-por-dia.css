@@ -142,3 +142,18 @@
 .impalt .fp-check.info::before{content:"!";font-size:42px;font-weight:900;color:#fff}
 .impd li .impd-i{display:grid;place-items:center;color:#fff;font-size:.8rem;line-height:1}
 .impfix{background:var(--warn-bg);color:var(--warn-fg);border-radius:12px;padding:10px 12px}.impfix p{margin:4px 0 0;font-size:.9rem;line-height:1.45}
+
+/* ===== Ajuste ficha PAGADA (2.167): letra grande y pantallas angostas ===== */
+.fp-cab{flex-wrap:wrap;row-gap:8px}.fp-cab>div{min-width:0;flex:1 1 140px}
+.fp-res{display:grid;gap:8px}
+.fp-tot2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-2,var(--bg));border-radius:12px;padding:10px 12px}
+.fp-tot2 small{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.fp-tot2 b{font-size:1.35rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.fp-tag{font-size:.85rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--surface-2,var(--bg));white-space:nowrap}
+.fp-tag.ok{background:var(--ok-bg);color:var(--ok-fg)}.fp-tag.bad{background:#FEF0C7;color:#93370D}
+@media (prefers-color-scheme:dark){.fp-tag.bad{background:#3B2A05;color:#FCD34D}}
+.fp-wa{display:inline-flex;align-items:center;justify-content:center;justify-self:start}
+.fp-kpi{grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr))}
+.fp-kpi small{letter-spacing:.02em;overflow-wrap:anywhere}
+.fp-kpi b{white-space:nowrap}

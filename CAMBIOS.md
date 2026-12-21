@@ -1,5 +1,8 @@
 # Rumbo — registro de cambios
 
+## 2.45 (versión interna 2.167.0 · 21-12-2026)
+- **Ficha «PAGADA» de la factura reordenada** para letra grande y pantallas angostas: el total pagado va en una línea completa (ya no se corta el monto), el plazo y la puntualidad van como etiquetas («Pagó en 17 días» · «10 días de atraso») y el botón pasa a «Avisar al cliente». Los recuadros de cifras del aviso de pago y de Inicio se acomodan solos al ancho.
+
 ## 2.44 (versión interna 2.166.0 · 19-12-2026)
 - **La lista de impresoras Bluetooth se abre en el mismo instante del toque.** El teléfono solo la muestra si se pide durante el toque; antes, en algunos casos, se pedía tarde y no aparecía. La reconexión automática queda solo para la impresión que se hace sola después de una venta.
 - **Error exacto con su solución.** Antes decía «No se eligió ninguna impresora» aunque el teléfono hubiera bloqueado la lista. Ahora distingue: Chrome bloqueó el Bluetooth del sitio (cómo restablecer permisos), Bluetooth o permiso «Dispositivos cercanos» apagado, no se pudo conectar (RawBT u otra app ocupando la impresora), Chrome con Bluetooth desactivado o lista cerrada sin elegir. Muestra además el mensaje original del teléfono.

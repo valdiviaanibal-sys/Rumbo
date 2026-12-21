@@ -37,9 +37,10 @@ function fpDetalleHtml(p){
   if (!fpEsEvento(p)) return '';
   const pl = fpPlazo(p), quien = vend(p.cobro?.vendedorId)?.nombre;
   return `<section class="card fp-card" aria-label="Factura pagada"><div class="fp-cab"><span class="fp-sello">PAGADA</span><div><b>${esc(fpDMA(fpFecha(p)))}</b><span>${esc(fpMedios(p))}${quien?' · cobró '+esc(quien):''}</span></div></div>
-    <div class="fp-kpi"><div><small>Total pagado</small><b>${clp(p.total)}</b></div><div><small>Plazo</small><b>${esc(pl.txt)}</b></div><div><small>Puntualidad</small><b class="${pl.ok?'ok':'bad'}">${pl.ok?'A tiempo':'Con '+plural(pl.atraso,'día')+' de atraso'}</b></div></div>
+    <div class="fp-res"><div class="fp-tot2"><small>Total pagado</small><b>${clp(p.total)}</b></div>
+      <div class="fp-tags"><span class="fp-tag">${pl.dias===0?'Pagó el mismo día':'Pagó en '+plural(pl.dias,'día')}</span><span class="fp-tag ${pl.ok?'ok':'bad'}">${pl.ok?'A tiempo':plural(pl.atraso,'día')+' de atraso'}</span></div></div>
     ${p.abonos?.filter(a=>!a.previo).length>1?`<p class="xs muted" style="margin:0">Pagada en ${plural(p.abonos.filter(a=>!a.previo).length,'abono')}.</p>`:''}
-    <button class="btn sm" type="button" data-a="fp-wa" data-id="${esc(p.id)}">${WA_ICO||''}Avisar al cliente que quedó pagada</button></section>`;
+    <button class="btn sm fp-wa" type="button" data-a="fp-wa" data-id="${esc(p.id)}">${WA_ICO||''}Avisar al cliente</button></section>`;
 }
 const WA_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-right:6px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 
