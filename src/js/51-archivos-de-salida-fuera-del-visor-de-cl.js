@@ -43,7 +43,7 @@ function pdfDoc(p){
   const numero = dteOficial(p) ? p.dte.folio : nroDoc(p);
   const en = entregaDe(p), anterior = !!p.anterior;
   const nPend = anterior ? 0 : p.items.filter(l=>lineaPend(p,l)).length, nEnt = p.items.length - nPend;
-  const udsTot = p.items.reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0), udsPend = p.items.filter(l=>lineaPend(p,l)).reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
+  const udsTot = p.items.reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0), udsPend = p.items.filter(l=>lineaPend(p,l)).reduce((a,l)=>a+udsPendLinea(p,l),0);
   const fFecha = d => new Date(d).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
   const fHora = d => new Date(d).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
   const m = p.cobro?.pago || p.pago, info = p.cobro || p.pagoInfo || {};
@@ -97,7 +97,7 @@ function pdfDoc(p){
     if (xp){ tx(clpU(xp.pUnit)+' c/u',C.pu,yb,{s:8.5,al:'r'}); tx(xp.env+' '+clp(xp.pDisp),C.pu,yb+10,{s:7,c:'#6b7589',al:'r'}); }
     else { tx(clp(l.precio),C.pu,yb,{s:8.5,al:'r'}); tx('c/u',C.pu,yb+10,{s:7,c:'#6b7589',al:'r'}); }
     tx(clp(lineaSubtotal(l)),C.tot,yb,{s:8.5,b:1,al:'r'});
-    if (!anterior) pill(pend?'PENDIENTE':'ENTREGADO',C.est,yb-3,pend?'#fde7c7':'#d8f2e2',pend?'#9a4a06':'#13703f');
+    if (!anterior){ const pu = pteU(p,l.sku); pill(pu?'FALTAN '+pu+' UN':pend?'PENDIENTE':'ENTREGADO',C.est,yb-3,pend?'#fde7c7':'#d8f2e2',pend?'#9a4a06':'#13703f'); }
     y += hF; hl(M,W-M,y,'#e3e8f2',0.5);
   });
   y += 8;
@@ -128,7 +128,7 @@ function pdfDoc(p){
     const L = p.items.filter(l=>lineaPend(p,l)), hP = 26+L.length*12;
     if (y+hP > H-60) nueva(false);
     caja(M,y,CW,hP,'#f0b46a',0.9); tx('PRODUCTOS PENDIENTES DE ENTREGA'+(en.prometida?'  -  fecha comprometida '+fechaDMA(en.prometida):''),M+10,y+15,{s:8,b:1,c:'#9a4a06',tc:0.4});
-    let yy = y+28; L.forEach(l=>{ tx('•  '+cortar(l.desc,CW-140,false,8.5),M+12,yy,{s:8.5}); tx((l.modo==='display'?l.cant+' '+envAb(envDe(prod(l.sku)),l.cant)+' x'+l.disp:unidadesItem(l.cant,l.modo,l.disp)+' un'),W-M-12,yy,{s:8.5,b:1,al:'r'}); yy += 12; });
+    let yy = y+28; L.forEach(l=>{ tx('•  '+cortar(l.desc,CW-140,false,8.5),M+12,yy,{s:8.5}); tx(pteU(p,l.sku) ? 'faltan '+pteU(p,l.sku)+' de '+pteDe(p,l.sku).total+' un' : (l.modo==='display'?l.cant+' '+envAb(envDe(prod(l.sku)),l.cant)+' x'+l.disp:unidadesItem(l.cant,l.modo,l.disp)+' un'),W-M-12,yy,{s:8.5,b:1,al:'r'}); yy += 12; });
     y += hP+12;
   }
 

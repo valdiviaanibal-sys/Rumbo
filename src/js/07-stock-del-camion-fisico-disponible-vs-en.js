@@ -52,7 +52,8 @@ function abastEnTransito(vid){ return DB.abast.filter(a=>a.vendedorId===vid && a
 /* Edición: el stock disponible incluye lo que ya tenía el pedido original (se devuelve al guardar) */
 const pedEdit = () => carro && carro.editId ? DB.pedidos.find(x=>x.id===carro.editId) : null;
 function stkVenta(sku){
-  const p0 = pedEdit(), s = stkVer(p0 ? p0.vendedorId : DB.actual, sku);
+  const p0 = pedEdit(), vid = p0 ? p0.vendedorId : DB.actual, s0 = stkVer(vid, sku), res = pteReservado(vid, sku);
+  const s = res ? {...s0, fisico: s0.fisico - res, apartado: res} : s0;
   if (!p0) return s;
   return {fisico: s.fisico + p0.items.filter(l=>l.sku===sku).reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0), transito: s.transito};
 }
@@ -63,6 +64,7 @@ function puedeEditar(p, anular){
   if (!anular && p.anterior) return 'Es una factura anterior cargada como deuda. No se edita; si está mal, anúlala y vuelve a cargarla.';
   if (!anular && p.cobro) return 'Este pedido a crédito ya fue cobrado. Para corregirlo, anúlalo y haz uno nuevo.';
   if (!anular && p.abonos?.length) return 'Este pedido ya tiene abonos. Para corregirlo, anúlalo y haz uno nuevo.';
+  if (!anular && tienePte(p)) return 'Este pedido tiene mercadería por entregar. Entrégala primero (o anula el pedido y hazlo de nuevo).';
   if (esAdmin()) return true;
   if (p.vendedorId!==DB.actual) return 'Solo puedes '+(anular?'anular':'editar')+' tus propios pedidos.';
   if (fechaLocal(p.fecha)!==hoy()) return 'Solo puedes '+(anular?'anular':'editar')+' pedidos de hoy. Pide al administrador que lo corrija.';
@@ -76,12 +78,13 @@ const pendEntrega = p => vigente(p) && !p.anterior && entregaDe(p).estado==='pen
 /* Entrega por producto: e.pend = SKUs aún no entregados (si no existe y está pendiente, falta todo) */
 const lineaPend = (p, l) => { const e = entregaDe(p); return e.estado==='pendiente' && (!Array.isArray(e.pend) || e.pend.includes(l.sku)); };
 const nPendLineas = p => p.items.filter(l=>lineaPend(p,l)).length;
-const pillEntrega = p => { const e = entregaDe(p), np = nPendLineas(p); return e.estado==='pendiente' ? '<span class="pill warn">'+(np<p.items.length?'Entrega parcial · faltan '+np:'Entrega pendiente')+(e.prometida?' · '+fechaDMA(e.prometida).slice(0,5):'')+'</span>' : '<span class="pill ok">Entregado</span>'; };
+const pillEntrega = p => { const e = entregaDe(p), np = nPendLineas(p); if (e.estado==='pendiente' && p.pte && Object.values(p.pte).some(x=>x.u>0)){ const u = Object.values(p.pte).reduce((a,x)=>a+(x.u||0),0); return '<span class="pill warn">Entrega parcial · faltan '+u.toLocaleString('es-CL')+' un</span>'; } return e.estado==='pendiente' ? '<span class="pill warn">'+(np<p.items.length?'Entrega parcial · faltan '+np:'Entrega pendiente')+(e.prometida?' · '+fechaDMA(e.prometida).slice(0,5):'')+'</span>' : '<span class="pill ok">Entregado</span>'; };
 const fechaHoraCorta = d => { const x = new Date(d); return x.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')+' '+x.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}); };
 function avisoStock(p, cantNueva, modo){
   if (!stockEstricto()) return '';
   const s = stkVenta(p.sku), need = unidadesItem(cantNueva, modo, p.disp);
   if (need <= s.fisico) return '';
+  if (s.apartado && need <= s.fisico + s.apartado) return 'Quedan '+fmtStock(Math.max(0,s.fisico),p.disp)+' de «'+p.desc+'» para vender: '+s.apartado+' un están apartadas para entregas pendientes.';
   if (s.fisico < unidadesItem(1, modo, p.disp) && s.transito > 0) return '«'+p.desc+'» está en tránsito para entrega ('+fmtStock(s.transito,p.disp)+'). Aún no está disponible: confirma la recepción en Abastecimiento cuando llegue.';
   return s.fisico>0 ? 'Stock físico insuficiente de «'+p.desc+'»: quedan '+fmtStock(s.fisico,p.disp)+'.' : 'Sin stock físico de «'+p.desc+'».';
 }

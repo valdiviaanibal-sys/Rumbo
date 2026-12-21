@@ -34,7 +34,8 @@ function ticket(p){
     add((l.sku?'SKU '+l.sku+' · ':'')+l.desc);
     if (l.promo) L.push({t:'  Promo: lleva '+l.promo.n+', paga '+l.promo.m});
     if (l.volumen) L.push({t:'  Precio por volumen'});
-    if (!p.anterior && lineaPend(p,l) && nPendLineas(p)<p.items.length) L.push({t:'  ** PENDIENTE DE ENTREGA **'});
+    if (!p.anterior && pteU(p,l.sku)) L.push({t:'  ** ENTREGADO '+(pteDe(p,l.sku).total-pteU(p,l.sku))+' DE '+pteDe(p,l.sku).total+' · FALTAN '+pteU(p,l.sku)+' UN **'});
+    else if (!p.anterior && lineaPend(p,l) && nPendLineas(p)<p.items.length) L.push({t:'  ** PENDIENTE DE ENTREGA **'});
     { const xi = preciosLinea(l); L.push({t: dos('  '+l.cant+' '+(l.modo==='display'?envAb(envDe(prod(l.sku)),l.cant)+' x'+(xi?xi.disp:l.disp):'un')+' x '+clp(l.modo==='display'?(xi?xi.pDisp:l.disp*l.precio):l.precio), clp(lineaSubtotal(l)), W)}); }
     { const x = preciosLinea(l); if (x){ add('  '+(x.env.charAt(0).toUpperCase()+x.env.slice(1))+' x'+x.disp+': '+clp(x.pDisp)); add('  Valor unitario: '+clpU(x.pUnit)+' c/u'+(x.inferido?' (segun nombre)':'')); } }
     if (l.precioLista>l.precio) add('  Oferta -'+pctTxt(pctDesc(l.precioLista,l.precio))+' (antes '+clp(l.modo==='display'?l.disp*l.precioLista:l.precioLista)+')');

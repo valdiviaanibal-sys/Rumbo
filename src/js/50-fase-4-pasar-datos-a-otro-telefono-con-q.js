@@ -212,6 +212,7 @@ document.addEventListener('click', async e=>{
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
   if (a.startsWith('dc-') && dcAccion(a, el)) return;
   if (a.startsWith('trc-') && trcAccion(a, el)) return;
+  if (a.startsWith('pte-') && pteAccion(a, el)) return;
   if ((a.startsWith('trh-') || a.startsWith('trd-') || a==='tr-exp') && trHAccion(a, el)) return;
   if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
@@ -478,7 +479,9 @@ document.addEventListener('click', async e=>{
     case 'lg-descartar': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; g.L.forEach(x=>{ x.r.descartado = new Date().toISOString(); }); guardar(); render(); toast('Listo, no se mostrará más.'); break; }
     case 'rep-gps': { toast('Buscando tu ubicación…'); const g = await gps(); if (g){ repDesde = {lat:g.lat, lng:g.lng, t:Date.now()}; render(); toast('Ruta ordenada desde donde estás.'); } else toast(gpsMsg(), 7000); break; }
     case 'rep-abrir': repAbierta = repAbierta===id ? null : id; render(); break;
-    case 'rep-entregar': { const R = repParadas().find(x=>x.c.id===id); if (!R) break; const ahora = new Date().toISOString(); R.peds.forEach(p=>{ p.entrega = {estado:'entregado', fecha:ahora, por:DB.actual}; }); guardar(); repAbierta = null; render(); toast('✓ '+R.c.nombre+': entregado '+plural(R.peds.length,'pedido')+(R.cobrar?'. Recuerda cobrar '+clp(R.cobrar)+'.':'.'), 6000); break; }
+    case 'rep-entregar': { const R = repParadas().find(x=>x.c.id===id); if (!R) break; const ahora = new Date().toISOString();
+      { const er = R.peds.map(pteEntregarTodo).find(Boolean); if (er){ toast(er, 8000); render(); break; } }
+      R.peds.forEach(p=>{ p.entrega = {estado:'entregado', fecha:ahora, por:DB.actual}; }); guardar(); repAbierta = null; render(); toast('✓ '+R.c.nombre+': entregado '+plural(R.peds.length,'pedido')+(R.cobrar?'. Recuerda cobrar '+clp(R.cobrar)+'.':'.'), 6000); break; }
     case 'rep-copiar': { try { await navigator.clipboard.writeText(textoReparto()); toast('Hoja de reparto copiada.'); } catch(_){ toast('No se pudo copiar.'); } break; }
     case 'conf-marcar': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; p.confirmado = {fecha:new Date().toISOString(), por:DB.actual, via:el.dataset.via||'wa'}; guardar(); setTimeout(render, 400); if (el.dataset.via==='copia'){ const tx = textoConfirma(p); try { await navigator.clipboard.writeText(tx); toast('Confirmación copiada. Pégala en el chat del cliente.'); } catch(_){ toast('No se pudo copiar.'); } } break; }
     case 'conf-quitar': { const p = DB.pedidos.find(x=>x.id===id); if (p){ delete p.confirmado; guardar(); render(); } break; }
@@ -634,8 +637,9 @@ document.addEventListener('click', async e=>{
         recibido: p.pagoInfo?.recibido!=null ? String(p.pagoInfo.recibido) : '', numero: p.pagoInfo?.numero||'', rut: p.pagoInfo?.rut, banco: p.pagoInfo?.banco||'', foto:null};
       if (p.pagoInfo?.fotoId) FOTOS.get(p.pagoInfo.fotoId).then(f=>{ if (carro && carro.editId===p.id && !carro.foto) carro.foto = f; }).catch(()=>{});
       docSel = null; irA('pedido'); window.scrollTo(0,0); break; }
-    case 'entrega-marcar': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; p.entrega = {estado:'entregado', fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Pedido marcado como entregado.'); break; }
+    case 'entrega-marcar': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; { const er = pteEntregarTodo(p); if (er){ toast(er, 8000); render(); break; } } p.entrega = {estado:'entregado', fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Pedido marcado como entregado.'); break; }
     case 'ent-linea': { const p = DB.pedidos.find(x=>x.id===id), sku = el.dataset.sku; if (!p) break;
+      if (pteU(p, sku)){ const er = pteEntregar(p, sku); render(); toast(er || 'Entregadas las unidades que faltaban.', er?8000:4000); break; }
       const e = entregaDe(p), todos = p.items.map(l=>l.sku);
       let pend = e.estado==='pendiente' ? (Array.isArray(e.pend) ? e.pend.slice() : todos.slice()) : [];
       pend = pend.includes(sku) ? pend.filter(x=>x!==sku) : pend.concat([sku]);
@@ -687,6 +691,7 @@ document.addEventListener('click', async e=>{
       $('#panel').hidden = false; break; }
     case 'ped-anular-ok': {
       const p = DB.pedidos.find(x=>x.id===id); const ok = puedeEditar(p, true); if (ok!==true){ toast(ok); break; }
+      pteAntesDeAnular(p);
       p.items.forEach(l=>movStock(p.vendedorId, l.sku, 'anulacion', unidadesItem(l.cant,l.modo,l.disp), 0, p.id, 'anula '+nroDoc(p)));
       p.anulado = {fecha:new Date().toISOString(), por:DB.actual, motivo:$('#an-motivo').value, nota:$('#an-nota').value.trim()};
       const vh = visitasHoy(); if (vh[p.clienteId] && vh[p.clienteId].pedidoId===p.id) delete vh[p.clienteId];

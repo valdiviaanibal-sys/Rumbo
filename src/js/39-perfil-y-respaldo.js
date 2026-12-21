@@ -406,6 +406,7 @@ function vStock(){
     return `<details class="card pleg-f tr-ent" data-pl="transito"${ab?' open':''}><summary><span class="te-t"><b>🚚 En tránsito para entrega</b><span class="xs muted">${plural(enCam.length,'pedido')} por recibir · todavía no se pueden vender</span></span><span class="te-n" aria-hidden="true">${enCam.length}</span></summary>
     <p class="small muted" style="margin:0 0 6px">Al recibirlos, confirma la recepción y pasan a tu stock para vender.</p>
     ${enCam.map(a=>`<div class="te-it"><div><b>Pedido del ${fechaCorta(a.envio)} · ${hora(a.envio)}</b><span class="xs muted">${plural(a.lineas.length,'producto')} · ${resumenAb(a.lineas)}</span></div><button class="btn sm primary" type="button" data-a="stk-recibir" data-id="${esc(a.id)}">Confirmar recepción</button></div>`).join('')}</details>`; })():''}
+  ${cardApartado()}
   ${cardVenc()}
   ${cardSolOfertas()}
   ${esAdmin()?vImportar('stock'):''}

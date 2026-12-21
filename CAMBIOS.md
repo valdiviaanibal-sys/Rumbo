@@ -1,5 +1,14 @@
 # Rumbo — registro de cambios
 
+## 2.46 (versión interna 2.168.0 · 21-12-2026)
+- **Mercadería por entregar (entregas parciales):** en el documento, cada producto tiene «Entregué menos…»: indicas cuántas unidades entregaste (ej. 5 de 10). Se cobra el total y las que faltan quedan como deuda de mercadería con el cliente.
+  - Eliges por qué faltan: **no había en el camión** (se entregan cuando llegue stock) o **están en el camión** (vuelven a tu stock apartadas para ese cliente).
+  - Las unidades por entregar quedan **reservadas**: no se pueden vender a otro cliente (el aviso de stock lo explica).
+  - **Alarmas:** tarjeta «Mercadería por entregar» en Inicio (campana que suena en rojo si está atrasada, verde «Ya hay stock» cuando puedes entregar), aviso al abrir un pedido para ese cliente, «Apartado para entregar» en Mi stock y «Te falta para cumplir entregas» en Abastecimiento, con botón para agregarlo al pedido a la central.
+  - **Entregar** con un toque (descuenta del stock; no deja si no alcanza), también desde Reparto o «Marcar todo entregado».
+  - Documento, comprobante térmico y PDF muestran «Entregadas 5 de 10 · faltan 5 un». Botón para **avisar al cliente por WhatsApp** lo que se le debe y cuándo llega.
+  - El stock cuadra en todos los casos, incluso si se anula el pedido. No se puede editar un pedido con unidades por entregar.
+
 ## 2.45 (versión interna 2.167.0 · 21-12-2026)
 - **Ficha «PAGADA» de la factura reordenada** para letra grande y pantallas angostas: el total pagado va en una línea completa (ya no se corta el monto), el plazo y la puntualidad van como etiquetas («Pagó en 17 días» · «10 días de atraso») y el botón pasa a «Avisar al cliente». Los recuadros de cifras del aviso de pago y de Inicio se acomodan solos al ancho.
 

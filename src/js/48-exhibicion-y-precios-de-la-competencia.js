@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.165)', 'inicio', false,
-    AY_LISTA('<b>Impresora</b>: si no imprime, toca «Revisar por qué no imprime» en Perfil. Abre Rumbo en Chrome desde rumbo.avaldiviai.cl, instala la app de nuevo, borra el ícono viejo y vuelve a conectar la impresora una vez.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.168)', 'inicio', false,
+    AY_LISTA('<b>Entregas parciales</b>: en el documento toca «Entregué menos…» (ej. 5 de 10). Se cobra el total, lo que falta queda apartado para el cliente y Rumbo te avisa en Inicio hasta que lo entregues.',
+      '<b>Impresora</b>: si no imprime, toca «Revisar por qué no imprime» en Perfil. Abre Rumbo en Chrome desde rumbo.avaldiviai.cl, instala la app de nuevo, borra el ícono viejo y vuelve a conectar la impresora una vez.',
       '<b>Corregir traspasos</b> (administrador): cambia la ruta, cambia o quita productos, o anula un traspaso aunque ya esté recibido. Rumbo muestra cómo cambia el stock de cada camión antes de aplicar y deja el historial.',
       '<b>Precio por display y unitario</b> en factura, boleta, PDF y WhatsApp. En Productos, el asistente «Corregir display x1» arregla los productos cuyo nombre dice «12 Uds» pero estaban como 1 unidad.',
       '<b>Facturas pagadas</b>: al completar un pago aparece el aviso «PAGADA» con botón para avisar al cliente por WhatsApp; en Inicio ves las facturas pagadas recientes y la app no deja cobrar dos veces.',

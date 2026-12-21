@@ -986,3 +986,83 @@ test('impresora: impresión completa con impresora Bluetooth simulada (elegir, c
   expect(await page.evaluate(() => window.__act.length)).toBe(1);
   expect(e).toEqual([]);
 });
+
+test('mercadería por entregar: entrega parcial (camión y faltante), reserva, alarmas, abastecimiento, entrega y anulación', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const S = await page.evaluate(() => {
+    const T = RutaApp._test, D = T.db(), c = D.clientes[0], vid = D.actual;
+    D.productos.push({ sku: 'BAU1', desc: 'Pan Bauducco Tradicional 400 g', disp: 1, precio: 1990, env: 'display', venta: 'ambos' });
+    D.productos.push({ sku: 'BAU2', desc: 'Pan Bauducco Integral 400 g', disp: 1, precio: 2190, env: 'display', venta: 'ambos' });
+    (D.stock[vid] ||= {}).BAU1 = { fisico: 20 - 10, transito: 0 };   /* había 20, se vendieron 10 */
+    D.stock[vid].BAU2 = { fisico: 10 - 10, transito: 0 };           /* había 10, se vendieron 10 */
+    const mk = (id, sku, desc, precio) => ({ id, nro: id==='pb1'?9971:9972, fecha: new Date().toISOString(), vendedorId: vid, clienteId: c.id, doc: 'factura', pago: 'efectivo', pagado: true,
+      items: [{ sku, desc, cant: 10, modo: 'unidad', disp: 1, precio }], total: 10*precio, entrega: { estado: 'entregado', fecha: new Date().toISOString(), por: vid } });
+    D.pedidos.push(mk('pb1', 'BAU1', 'Pan Bauducco Tradicional 400 g', 1990), mk('pb2', 'BAU2', 'Pan Bauducco Integral 400 g', 2190));
+    T.guardar(); return { vid, cid: c.id };
+  });
+  const st = sku => page.evaluate(([v, s]) => RutaApp._test.db().stock[v][s].fisico, [S.vid, sku]);
+  const venta = sku => page.evaluate(s => RutaApp._test.stkVenta(s).fisico, sku);
+  const abrirDoc = async nro => { await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#documentos'; });
+    await page.locator('tr', { hasText: '0' + nro }).locator('[data-a="doc-ver"]').click(); };
+  /* A. 5 apartadas en el camión */
+  await abrirDoc(9971);
+  await page.locator('[data-a="pte-abrir"][data-sku="BAU1"]').click();
+  await page.locator('#pte-ent').fill('5'); await page.locator('#pte-ent').press('Tab');
+  await expect(page.locator('.pte-falta')).toContainText('5');
+  await page.locator('input[name="pte-mot"][value="camion"]').check();
+  await page.locator('[data-a="pte-guardar"]').click();
+  await expect(page.locator('.pte-st')).toContainText('Entregadas 5 de 10');
+  expect(await st('BAU1')).toBe(15);           /* las 5 siguen en el camión */
+  expect(await venta('BAU1')).toBe(10);        /* pero solo 10 se pueden vender */
+  await expect(page.locator('.pte-doc [data-a="pte-wa"]')).toBeVisible();
+  /* edición bloqueada */
+  expect(await page.evaluate(() => { const p = RutaApp._test.db().pedidos.find(x => x.id === 'pb1'); return p.pte.BAU1.u; })).toBe(5);
+  /* B. 5 no había */
+  await abrirDoc(9972);
+  await page.locator('[data-a="pte-abrir"][data-sku="BAU2"]').click();
+  await page.locator('#pte-ent').fill('5'); await page.locator('#pte-ent').press('Tab');
+  await page.locator('[data-a="pte-guardar"]').click();
+  expect(await st('BAU2')).toBe(0); expect(await venta('BAU2')).toBe(-5);
+  /* alarma en Inicio */
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.locator('.pte-card h2')).toContainText('Mercadería por entregar');
+  await expect(page.locator('.pte-card')).toContainText('Debes 10 un');
+  await expect(page.locator('.pte-card [data-a="pte-entregar"][data-sku="BAU2"]')).toBeDisabled();
+  /* aviso al abrir un pedido para ese cliente */
+  await page.evaluate(cid => { const b = document.createElement('button'); b.dataset.a = 'ped-cli'; b.dataset.id = cid; document.body.appendChild(b); }, S.cid);
+  /* Abastecimiento: falta para cumplir */
+  await page.evaluate(() => { location.hash = '#abastecimiento'; });
+  await expect(page.locator('.pte-card.alarma')).toContainText('faltan 5 un');
+  await page.locator('[data-a="pte-abast"]').click();
+  expect(await page.evaluate(v => { const b = RutaApp._test.db().abast.find(a => a.vendedorId === v && a.estado === 'borrador'); return b.lineas.find(l => l.sku === 'BAU2')?.cant; }, S.vid)).toBe(5);
+  /* llega stock y se entrega */
+  await page.evaluate(v => { RutaApp._test.db().stock[v].BAU2.fisico = 12; RutaApp._test.guardar(); }, S.vid);
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await page.locator('.pte-card [data-a="pte-entregar"][data-sku="BAU2"]').click();
+  expect(await st('BAU2')).toBe(7);
+  await page.locator('.pte-card [data-a="pte-entregar"][data-sku="BAU1"]').click();
+  expect(await st('BAU1')).toBe(10); expect(await venta('BAU1')).toBe(10);
+  await expect(page.locator('.pte-card')).toHaveCount(0);
+  expect(await page.evaluate(() => RutaApp._test.db().pedidos.filter(p => p.id === 'pb1' || p.id === 'pb2').map(p => p.entrega.estado))).toEqual(['entregado', 'entregado']);
+  expect(e).toEqual([]);
+});
+
+test('mercadería por entregar: anular un pedido con unidades apartadas deja el stock exacto', async ({ page }) => {
+  await entrar(page, 'admin', '1234'); await checklistHecho(page);
+  const vid = await page.evaluate(() => { const T = RutaApp._test, D = T.db(), c = D.clientes[0], vid = D.actual;
+    D.productos.push({ sku: 'BAU3', desc: 'Pan Bauducco Chocolate', disp: 1, precio: 2000, env: 'display', venta: 'ambos' });
+    (D.stock[vid] ||= {}).BAU3 = { fisico: 10, transito: 0 };
+    D.pedidos.push({ id: 'pb3', nro: 9973, fecha: new Date().toISOString(), vendedorId: vid, clienteId: c.id, doc: 'factura', pago: 'efectivo', pagado: true, items: [{ sku: 'BAU3', desc: 'Pan Bauducco Chocolate', cant: 10, modo: 'unidad', disp: 1, precio: 2000 }], total: 20000 });
+    T.guardar(); return vid; });
+  await page.evaluate(() => { location.hash = '#documentos'; });
+  await page.locator('tr', { hasText: '09973' }).locator('[data-a="doc-ver"]').click();
+  await page.locator('[data-a="pte-abrir"][data-sku="BAU3"]').click();
+  await page.locator('#pte-ent').fill('4'); await page.locator('#pte-ent').press('Tab');
+  await page.locator('input[name="pte-mot"][value="camion"]').check();
+  await page.locator('[data-a="pte-guardar"]').click();
+  expect(await page.evaluate(v => RutaApp._test.db().stock[v].BAU3.fisico, vid)).toBe(16);
+  await page.locator('[data-a="ped-anular"]').first().click();
+  await page.locator('[data-a="ped-anular-ok"]').click();
+  await expect.poll(() => page.evaluate(v => RutaApp._test.db().stock[v].BAU3.fisico, vid)).toBe(20);
+});

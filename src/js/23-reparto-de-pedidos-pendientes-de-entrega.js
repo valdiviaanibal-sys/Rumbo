@@ -5,7 +5,7 @@ function repParadas(){
   const M = new Map(), h = hoy();
   peds.forEach(p=>{ const c = cli(p.clienteId); if (!c) return; let r = M.get(c.id); if (!r){ r = {c, peds:[], lineas:[], uds:0, valor:0, cobrar:0, prom:'', vencida:false, desde:''}; M.set(c.id, r); }
     r.peds.push(p); const en = entregaDe(p);
-    p.items.filter(l=>lineaPend(p,l)).forEach(l=>{ const u = unidadesItem(l.cant,l.modo,l.disp); r.lineas.push({p, l, u}); r.uds += u; r.valor += lineaSubtotal(l); });
+    p.items.filter(l=>lineaPend(p,l)).forEach(l=>{ const u = udsPendLinea(p,l); r.lineas.push({p, l, u}); r.uds += u; r.valor += lineaSubtotal(l); });
     r.cobrar += saldoPed(p);
     if (en.prometida && (!r.prom || en.prometida<r.prom)) r.prom = en.prometida;
     const f = fechaLocal(p.fecha); if (!r.desde || f<r.desde) r.desde = f; });

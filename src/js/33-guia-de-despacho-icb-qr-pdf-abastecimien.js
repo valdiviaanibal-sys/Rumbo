@@ -305,6 +305,7 @@ function vAbast(){
   if (guiaSt) return `<div><h1>Abastecimiento</h1><p class="muted small">Guía de despacho de ICB</p></div>${vGuia()}<input type="file" id="guia-pdf" accept="application/pdf,.pdf" hidden>`;
   return `<div><h1>Abastecimiento</h1><p class="muted small">Pedido de reposición del camión a la central · Ruta ${esc(u.ruta)}</p></div>
   ${guiaEntrada()}
+  ${cardPteAbast()}
   ${yaHoy?`<p class="notice info">Hoy ya enviaste ${plural(yaHoy,'pedido')} a la central.</p>`:''}
   ${falt.length?`<section class="card"><div class="row between"><h2>No llegaron en el pedido anterior</h2><span class="pill warn">${plural(falt.length,'producto')}</span></div>
     ${falt.map(l=>`<div class="total-line"><span>${esc(l.desc)} <span class="xs muted">SKU ${esc(l.sku)}</span></span><span class="num">Faltó ${plural(l.falta,'display')}</span></div>`).join('')}
