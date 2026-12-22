@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.171)', 'inicio', false,
-    AY_LISTA('<b>Revisión general</b>: el modo oscuro que eliges dentro de Rumbo ahora se aplica también a facturas pagadas, traspasos, «Por entregar» y diagnóstico de impresora; textos con mejor contraste y el Check list ya no falla con respaldos antiguos.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.172)', 'inicio', false,
+    AY_LISTA('<b>Menú lateral nuevo</b>: en el teléfono toca ☰ arriba a la izquierda; se cierra con «atrás», deslizando hacia la izquierda o tocando fuera. En PC y tablet se contrae a una barra de íconos y Rumbo recuerda cómo lo dejaste. Las pantallas van agrupadas, puedes buscarlas por nombre, y ves tus ventas de hoy y los clientes visitados.',
+      '<b>Revisión general</b>: el modo oscuro que eliges dentro de Rumbo ahora se aplica también a facturas pagadas, traspasos, «Por entregar» y diagnóstico de impresora; textos con mejor contraste y el Check list ya no falla con respaldos antiguos.',
       '<b>Eliminar cliente</b> (administrador): en Clientes toca ⋯ junto al cliente; en el teléfono se abre una hoja desde abajo y «Eliminar cliente» está al final, en rojo. También está en Editar cliente.',
       '<b>Comprobante por WhatsApp</b> renovado: separa lo entregado de lo que va otro día, muestra Neto, IVA y Total, el estado del pago y tu firma.',
       '<b>Encargos por WhatsApp</b>: al cerrar un pedido tomado por WhatsApp elige «En su día de ruta». Queda como encargo: no es venta, no descuenta stock ni suma a tus ventas. El día de visita del cliente suena la alarma en Inicio, en «Siguiente visita» y en Clientes; tocas «Entregar y facturar», marcas el picking, emites factura o boleta y recién ahí cuenta como venta de ese día.',

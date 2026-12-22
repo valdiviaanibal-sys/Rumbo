@@ -1125,3 +1125,44 @@ test('auditoría 2.171: check list con respuestas en formato antiguo no falla', 
   await page.waitForTimeout(400);
   expect(e).toEqual([]);
 });
+
+test('menú lateral en teléfono: abre, navega, busca y se cierra con «atrás»', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page);
+  const menu = page.locator('#side'), abrir = page.getByRole('button', { name: 'Abrir menú' });
+  await expect(menu).toBeHidden();
+  await abrir.click(); await expect(menu).toBeVisible();
+  await page.waitForTimeout(350);
+  await page.evaluate(AXE);
+  for (const t of ['light', 'dark', 'sol']) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, t); await page.waitForTimeout(250);
+    expect(await page.evaluate(() => axe.run('#side', { runOnly: ['wcag2a', 'wcag2aa'] }).then(r => r.violations.map(x => x.id + ' ' + x.nodes.map(n => n.target).join())))).toEqual([]);
+  }
+  await page.goBack(); await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => document.querySelector('#view').inert)).toBe(false);
+  await abrir.click(); await menu.getByRole('button', { name: /Stock y caja/ }).click();
+  await menu.getByRole('link', { name: 'Mi stock' }).click();
+  await expect(menu).toBeHidden(); expect(new URL(page.url()).hash).toBe('#stock');
+  await page.goBack(); await expect(page.locator('#view h1').first()).toContainText(/Buen/);
+  await abrir.click(); await page.getByLabel('Buscar pantalla').first().fill('cobr'); await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden(); expect(new URL(page.url()).hash).toBe('#cobranza');
+  await abrir.click(); await expect(menu.getByText('Administración')).toHaveCount(0);
+  await page.mouse.click(400, 500); await expect(menu).toBeHidden();
+  expect(e).toEqual([]);
+});
+
+test('menú lateral en PC: se contrae, lo recuerda y llega a todas las pantallas', async ({ page }) => {
+  const e = sinErrores(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await entrar(page, 'admin', '1234');
+  const menu = page.locator('#side');
+  const rutas = await menu.locator('a').evaluateAll(l => l.map(a => a.getAttribute('href').slice(1)));
+  for (const v of ['dashboard','panel','inicio','jornada','clientes','pedido','abastecimiento','stock','merma','caja','cobranza','perdidas','competencia','catalogo','traspasos','cierre','recorrido','mapa','documentos','checklist','productos','vendedores','perfil','ayuda','bono','qr','reparto','coberturas']) expect(rutas).toContain(v);
+  await page.getByRole('button', { name: 'Contraer menú' }).click();
+  await page.waitForTimeout(400); expect((await menu.boundingBox()).width).toBeLessThan(90);
+  await page.reload(); await expect(page.getByRole('button', { name: 'Expandir menú' })).toBeVisible();
+  await menu.getByRole('button', { name: 'Administración' }).click();
+  await menu.getByRole('link', { name: 'Vendedores' }).click();
+  expect(new URL(page.url()).hash).toBe('#vendedores');
+  expect(e).toEqual([]);
+});

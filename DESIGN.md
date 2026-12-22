@@ -22,6 +22,7 @@ Modo sol: mismo esquema con verde #075A3F y naranja #D94E00, bordes de 2 px y te
 - Texto: Inter 400–700, cifras tabulares (los montos no "bailan").
 
 ## Componentes
+- Menú lateral curvo (08c / 14-menu-lateral-curvo.css): panel verde sólido con lados cóncavos; PC contraíble a íconos, teléfono en cajón. Sin desenfoque; naranja solo en avisos y avance.
 - Barra inferior: Inicio · Clientes · **Pedido (naranja, al centro)** · Abastec. · Más.
 - Estados de cliente por color + ícono (compró, debe, vencido, no compró, siguiente visita).
 - Stepper de cantidad con "+" verde de 40 px.

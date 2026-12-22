@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.50 (versión interna 2.172.0 · 22-12-2026)
+- **Menú lateral curvo.** Panel flotante con lados curvos, resaltado que se desliza, grupos plegables, buscador de pantallas (tecla «/» en PC), avisos reales por pantalla y tarjeta con ventas de hoy y clientes visitados.
+  - **PC y tablet:** se contrae a una barra de íconos con etiquetas; la elección se guarda en el equipo.
+  - **Teléfono:** cajón con el botón ☰ (reemplaza al logo, que solo llevaba a Inicio). Se cierra con «atrás», deslizando o tocando fuera. La barra inferior y «Más» no cambian.
+  - **Modo sol:** versión plana, sin luces y con borde blanco.
+
 ## 2.49 (versión interna 2.171.0 · 21-12-2026)
 - **Auditoría completa** (30 pantallas × administrador, vendedor, modo claro, oscuro del teléfono y oscuro elegido en la app; revisión de código y accesibilidad):
   - **Check list:** se caía con respaldos antiguos o restaurados donde las respuestas venían en otro formato. Ahora las lee igual.

@@ -1,0 +1,105 @@
+
+/* ===== 2.172 · Menú lateral curvo =====
+   Colores sólidos (sin desenfoque): se lee al sol y no exige al teléfono. Naranja solo para avisos y avance. */
+.side{--lt:#EEF7F3;--lm:#B9D6CA;--l1:#11503C;--l2:#08291F;
+  position:sticky;top:calc(73px + env(safe-area-inset-top,0px));height:calc(100vh - 85px - env(safe-area-inset-top,0px));height:calc(100dvh - 85px - env(safe-area-inset-top,0px));
+  width:272px;margin:12px 0 12px 12px;padding:0;background:none;border:0;overflow:visible;display:block;color:var(--lt);transition:width .28s cubic-bezier(.3,.9,.3,1);filter:drop-shadow(0 16px 24px rgba(4,26,18,.28))}
+.side.mini{width:84px}
+.lat-fondo{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lat-fondo .lg1{stop-color:var(--l1)}.lat-fondo .lg2{stop-color:var(--l2)}
+.lat-b{stroke-width:1.4}
+.lat-luz path{stroke-width:1.5;opacity:.26}.lat-luz .l1{stroke:#FF9A5C}.lat-luz .l2{stroke:#5CE0B0}
+.lat-in{position:relative;height:100%;display:flex;flex-direction:column;padding:14px 20px 12px;overflow:hidden}
+.lat-top{display:flex;align-items:center;justify-content:space-between;flex:none}
+.lat-marca{display:flex;align-items:center;gap:10px;font:700 18px var(--f-display)}
+.lat-marca .brand-mark{background:rgba(255,255,255,.13);color:#fff}
+.lat-btn{width:44px;height:44px;flex:none;border:1px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(255,255,255,.08);color:var(--lt);display:grid;place-items:center;cursor:pointer}
+.lat-btn:hover{background:rgba(255,255,255,.17)}
+.side :focus-visible{outline:2px solid #FFB27A;outline-offset:1px}
+.lat-yo{display:flex;align-items:center;gap:12px;padding:12px 2px;flex:none;min-width:0}
+.lat-av{position:relative;width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);background:#EEF7F3;color:#0B3B2C;box-shadow:0 0 0 2px var(--l1),0 0 0 3.5px rgba(255,255,255,.5)}
+.lat-av i{position:absolute;right:-1px;bottom:0;width:13px;height:13px;border-radius:50%;background:#FFB27A;border:2.5px solid var(--l1)}.lat-av i.on{background:#4ADE95}
+.lat-id{min-width:0;display:grid;gap:2px;font-size:12px;color:var(--lm);white-space:nowrap}
+.lat-id b{font:700 15px var(--f-display);color:var(--lt);overflow:hidden;text-overflow:ellipsis}
+.lat-id em{font-style:normal;font-weight:700;color:#0B3B2C;background:#CFEBDD;border-radius:6px;padding:1px 6px;margin-right:6px}
+.lat-id small{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.lat-busca{position:relative;flex:none;margin-bottom:8px}
+.lat-busca .ri{position:absolute;left:12px;top:13px;pointer-events:none;color:var(--lm)}
+.lat-busca input{width:100%;height:44px;padding:0 36px 0 38px;border-radius:13px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.2);color:var(--lt);font-size:16px;-webkit-appearance:none;appearance:none}
+.lat-busca input::placeholder{color:var(--lm);opacity:1;font-size:14px}
+.lat-busca kbd{position:absolute;right:10px;top:12px;font:600 12px var(--f-body);color:var(--lm);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:0 6px;line-height:19px}
+.lat-busca input:focus~kbd,.lat-busca input:not(:placeholder-shown)~kbd{display:none}
+.lat-lupa{display:none;margin:0 auto 8px}
+.lat-nav{position:relative;flex:1;min-height:90px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+.lat-nav::-webkit-scrollbar{display:none}
+.lat-lista{position:relative;padding-bottom:18px}
+.lat-pill{position:absolute;left:0;top:0;border-radius:13px;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);opacity:0;transition:transform .24s cubic-bezier(.3,.9,.3,1),width .2s,height .2s,opacity .15s;pointer-events:none}
+.lat-a{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 10px 0 6px;border:0;background:none;border-radius:13px;color:var(--lt);font:500 14px/1.2 var(--f-body);text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.lat-ic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;transition:background-color .2s,color .2s}
+.lat-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lat-a[aria-current="page"],.lat-a.dentro{font-weight:700}
+.lat-a[aria-current="page"] .lat-ic,.lat-a.dentro .lat-ic{background:#F5FBF8;color:#0B5A41}
+.lat-n{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#FFD9BD;color:#7A2E05;font:700 12px/22px var(--f-body);text-align:center}
+.lat-vo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lat-ch{flex:none;display:grid;color:var(--lm);transition:transform .22s}.abierto>.lat-a .lat-ch{transform:rotate(90deg)}
+.lat-sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .24s cubic-bezier(.3,.9,.3,1),visibility .24s}
+.abierto>.lat-sub{grid-template-rows:1fr;visibility:visible}
+.lat-sub>div{overflow:hidden;position:relative;margin-left:22px;padding-left:16px}
+.lat-sub>div::before{content:"";position:absolute;left:0;top:0;bottom:22px;border-left:1.5px solid rgba(255,255,255,.28)}
+.lat-a.sub{position:relative;padding-left:10px;font-size:13.5px;min-height:44px}
+.lat-a.sub::before{content:"";position:absolute;left:-16px;top:12px;width:12px;height:10px;border:solid rgba(255,255,255,.28);border-width:0 0 1.5px 1.5px;border-bottom-left-radius:9px}
+.lat-nada{padding:14px 6px;font-size:14px;color:var(--lm)}
+.lat-dia{flex:none;padding:6px 0 8px}
+.lat-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-radius:18px;text-decoration:none;color:var(--lt);background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.16)}
+.lat-card:hover{background:rgba(0,0,0,.34)}
+.lat-c1{display:grid;gap:1px;min-width:0}.lat-c1 small{font-size:12px;color:var(--lm)}.lat-c1 b{font:800 21px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.lat-card svg{flex:none}.lat-card circle{fill:none;stroke-width:6}.lat-card .an{stroke:rgba(255,255,255,.16)}
+.lat-card .av{stroke:#FF9A5C;transform:rotate(-90deg);transform-origin:32px 32px;transition:stroke-dasharray .4s}
+.lat-card text{fill:var(--lt);font:700 14px var(--f-display)}
+.lat-tit{display:none;font:700 17px var(--f-display)}.lat-co{display:none}
+.lat-pie{flex:none;border-top:1px solid rgba(255,255,255,.16);padding-top:6px}
+.lat-pie .lat-a:hover{background:rgba(255,255,255,.1)}.lat-pie .lat-a[aria-current="page"]{background:rgba(255,255,255,.15)}
+.side .ri .t{opacity:.16}.side .ri .a{stroke:#FF9A5C}.side .ri .af{fill:#FF9A5C}
+.side [aria-current="page"] .ri .a,.side .dentro .ri .a{stroke:#D94E00}.side [aria-current="page"] .ri .af,.side .dentro .ri .af{fill:#D94E00}
+
+/* contraído */
+.mini .lat-in{padding-inline:15px;align-items:center}
+.mini .lat-marca,.mini .lat-id,.mini .lat-busca,.mini .lat-ch,.mini .lat-sub,.mini .lat-c1{display:none}
+.mini .lat-top [data-lat] svg{transform:scaleX(-1)}
+.mini .lat-lupa{display:grid}
+.mini .lat-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mini .lat-nav{width:54px}.mini .lat-pie{width:54px}
+.mini .lat-a{justify-content:center;padding:0;position:relative}
+.mini .lat-n{position:absolute;right:1px;top:1px;min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:18px;max-width:24px;overflow:hidden}
+.mini .lat-card{padding:0;border-radius:50%;background:none;border:0}.mini .lat-card svg{width:52px;height:52px}
+#lat-tip{position:fixed;z-index:80;transform:translateY(-50%);padding:7px 11px;border-radius:10px;background:#06281E;color:#EEF7F3;font:600 13px var(--f-body);box-shadow:0 8px 20px -8px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+
+/* teléfono: botón ☰ y cajón */
+#lat-abrir{display:none;width:44px;height:44px;background:var(--accent);color:#fff;border-color:transparent;position:relative}
+:root[data-theme="dark"] #lat-abrir{color:var(--accent-fg)}
+#lat-velo{position:fixed;inset:0;z-index:69;background:rgba(3,18,12,.6);touch-action:none;animation:latv .2s}
+@keyframes latv{from{opacity:0}}
+@media (min-width:881px){#lat-velo,.lat-marca{display:none}.side:not(.mini) .lat-tit{display:block}}
+@media (max-width:880px){
+  #lat-abrir{display:grid}.top .brand{display:none}
+  .side,.side.mini{display:block;position:fixed;z-index:70;left:8px;top:calc(8px + env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));height:auto;width:min(324px,calc(100vw - 48px));margin:0;visibility:hidden;transform:translateX(calc(-100% - 40px));transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility .28s}
+  .side.cajon{visibility:visible;transform:none}
+  .lat-in{padding:14px 22px 10px}.lat-busca kbd{display:none}
+}
+/* teléfonos bajos: más lugar para la lista */
+@media (max-height:820px){.lat-yo{padding:8px 2px}.lat-id small{display:none}.lat-card svg{width:46px;height:46px}.lat-card{padding-block:6px}
+  .side:not(.mini) .lat-pie{display:flex;justify-content:space-between;gap:4px}
+  .side:not(.mini) .lat-pie .lat-a{flex:1;flex-direction:column;justify-content:center;gap:0;padding:2px 0 4px}
+  .side:not(.mini) .lat-pie .lat-ic{height:28px}.side:not(.mini) .lat-pie .lat-co{display:block;font-size:12px}
+  .side:not(.mini) .lat-pie .lat-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-height:600px){.lat-dia{display:none}}
+
+/* modo sol: plano, borde marcado y sin luces */
+:root[data-theme="sol"] .side{--l1:#06281E;--l2:#06281E;--lt:#fff;--lm:#E2F3EB;filter:none}
+:root[data-theme="sol"] .lat-luz{display:none}
+:root[data-theme="sol"] .lat-b{stroke:#fff;stroke-width:2}
+:root[data-theme="sol"] .lat-a{font-weight:600}
+:root[data-theme="sol"] .lat-pill{background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 2px #fff}
+:root[data-theme="dark"] .side{--l1:#103B2D;--l2:#071C15}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .side{--l1:#103B2D;--l2:#071C15}:root:not([data-theme="light"]):not([data-theme="sol"]) #lat-abrir{color:var(--accent-fg)}}
+@media (prefers-reduced-motion:reduce){.side,.side *,#lat-velo{transition:none!important;animation:none!important}}

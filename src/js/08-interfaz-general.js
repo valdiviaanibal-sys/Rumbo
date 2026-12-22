@@ -63,12 +63,7 @@ function pendientes(){
 }
 function navs(actual){
   const pen = pendientes();
-  let html = '', grp = '';
-  VISTAS.filter(v=>esAdmin() || !SOLO_ADMIN.includes(v[0])).forEach(([k,t,i,g])=>{
-    if (g!==grp){ grp=g; html += `<div class="grp">${g}</div>`; }
-    html += `<a class="nav-a" href="#${k}" ${k===actual?'aria-current="page"':''}>${ico(i)}${t}${pen[k]?'<span class="badge pill warn">!</span>':''}</a>`;
-  });
-  $('#side').innerHTML = html;
+  menuLateral(actual);
   const abajo = [['inicio','Inicio','inicio'],['clientes','Clientes','clientes'],['pedido','Pedido','pedido'],['abastecimiento','Abastec.','abast'],['mas','Más','mas']];
   const enMas = ['mas','ayuda','recorrido','mapa','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil'].includes(actual);
   $('#bottom').innerHTML = abajo.map(([k,t,i])=>{
