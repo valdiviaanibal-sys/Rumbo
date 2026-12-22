@@ -1116,3 +1116,12 @@ test('encargos por WhatsApp: no es venta hasta facturar, alarma el día de ruta 
   await expect(page.locator('.enc-card')).toHaveCount(0);
   expect(e).toEqual([]);
 });
+
+test('auditoría 2.171: check list con respuestas en formato antiguo no falla', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'C89', 'C89');
+  await page.evaluate(() => { const D = RutaApp._test.db(); D.ck = D.ck || {}; D.ck.historial = [{ vendedorId: D.actual, fecha: new Date().toISOString(), respuestas: { a: { id: 'x', valor: 'Malo' } } }]; RutaApp._test.guardar(); location.hash = '#checklist'; });
+  await expect(page.locator('main')).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(e).toEqual([]);
+});

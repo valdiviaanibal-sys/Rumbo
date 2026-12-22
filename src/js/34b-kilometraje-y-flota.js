@@ -15,7 +15,7 @@ const kmTxt = n => n==null ? '—' : n.toLocaleString('es-CL')+' km';
 const RE_ODO = /od[oó]metro|kilometraje/i, RE_MANT = /mantenci/i, RE_PAT = /patente/i;
 const esQOdo = q => RE_ODO.test(q.titulo) && !RE_MANT.test(q.titulo);
 const qDe = re => preguntasCk().find(q=>re===RE_ODO ? esQOdo(q) : re.test(q.titulo));
-function respDe(h, re){ const r = h.respuestas.find(r=>re===RE_ODO ? (RE_ODO.test(r.titulo||'') && !RE_MANT.test(r.titulo||'')) : re.test(r.titulo||'')); return r ? r.valor : ''; }
+function respDe(h, re){ const rs = Array.isArray(h?.respuestas) ? h.respuestas : Object.values(h?.respuestas||{}).filter(x=>x && typeof x==='object'); const r = rs.find(r=>re===RE_ODO ? (RE_ODO.test(r.titulo||'') && !RE_MANT.test(r.titulo||'')) : re.test(r.titulo||'')); return r ? r.valor : ''; }
 /* Todas las lecturas de odómetro (de cualquier vendedor), con la corrección del administrador aplicada */
 function lecturasKm(){
   return (DB.ck.historial||[]).map(h=>{

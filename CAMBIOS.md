@@ -1,5 +1,14 @@
 # Rumbo — registro de cambios
 
+## 2.49 (versión interna 2.171.0 · 21-12-2026)
+- **Auditoría completa** (30 pantallas × administrador, vendedor, modo claro, oscuro del teléfono y oscuro elegido en la app; revisión de código y accesibilidad):
+  - **Check list:** se caía con respaldos antiguos o restaurados donde las respuestas venían en otro formato. Ahora las lee igual.
+  - **Modo oscuro:** las pantallas nuevas (facturas pagadas, traspasos por día, «Por entregar», precio display, diagnóstico de impresora) solo se oscurecían si el teléfono estaba en oscuro; ahora obedecen el botón de tema de Rumbo, y al revés (teléfono oscuro + Rumbo claro queda claro).
+  - **Contraste:** etiquetas «Abrir/Pendiente/Respaldar» en Más, «No (instala la app…)» en Perfil, «Firmado por este teléfono» en el QR y los botones 30/60/90 días de Pedido sugerido en oscuro ahora se leen bien al sol.
+  - **Días en Clientes:** la fila de días se desliza dentro de sí misma con un desvanecido que indica que hay más.
+  - **Código:** eliminada una función duplicada (chips de categorías), un caso repetido en «Copiar texto» y una clave repetida en la ayuda.
+  - Resultado final: 0 errores de consola, 0 desbordes de pantalla y 0 fallas graves de accesibilidad en los 5 modos.
+
 ## 2.48 (versión interna 2.170.0 · 21-12-2026)
 - **Corrección: «Eliminar cliente» no se veía en el teléfono.** El menú ⋯ de Clientes crecía hacia abajo y la última opción quedaba bajo la barra inferior o fuera de la pantalla. Ahora en el teléfono abre como **hoja inferior** con el nombre del cliente, fondo oscuro (se cierra tocándolo) y botones más grandes. También se puede eliminar desde **Editar cliente** (solo administrador). Al eliminar avisa si el cliente tiene deuda y anula sus encargos pendientes.
 - **Comprobante por WhatsApp más profesional:** encabezado con la empresa y su giro, documento con fecha y ruta, saludo al contacto, productos **entregados** y **por entregar** por separado (con entregas parciales y fecha comprometida), totales Neto/IVA/Total alineados, estado del pago (pagado, saldo o vencimiento del crédito) y firma del vendedor con su teléfono.

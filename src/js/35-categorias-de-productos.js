@@ -19,10 +19,6 @@ const famDe = p => String(p.fam||'').trim() || (p.cat ? '' : LP_MAP.get(skuClave
 const bFam = (a,b) => (!famDe(a))-(!famDe(b)) || famDe(a).localeCompare(famDe(b),'es');
 function ordenCat(lista){ const cs = categoriasProd().map(c=>c[0]); return lista.slice().sort((a,b)=>cs.indexOf(catDe(a))-cs.indexOf(catDe(b)) || bFam(a,b)); }
 const textoBusq = p => p.sku+' '+p.desc+' '+famDe(p)+' '+(p.cat||'')+' '+(p.ean||'');
-function chipsCat(accion, sel){
-  const cs = categoriasProd(); if (cs.length<2) return '';
-  return `<div class="chips-cat" role="group" aria-label="Categorías"><button class="chip" type="button" data-a="${accion}" data-v="" aria-pressed="${!sel}">Todas · ${DB.productos.length}</button>${cs.map(([c,n])=>`<button class="chip" type="button" data-a="${accion}" data-v="${esc(c)}" aria-pressed="${sel===c}">${esc(catTxt(c))} · ${n}</button>`).join('')}</div>`;
-}
 function filtrosCat(pre, cat, fam){
   const cs = categoriasProd();
   const enCat = DB.productos.filter(p=>!cat || okCat(p,cat));

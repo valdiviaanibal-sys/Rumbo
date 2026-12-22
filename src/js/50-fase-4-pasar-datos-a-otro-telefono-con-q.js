@@ -801,7 +801,6 @@ document.addEventListener('click', async e=>{
     case 'comp-per': compPer = Number(el.dataset.v)||0; render(); break;
     case 'guia-cerrar': guiaSt = null; render(); break;
     case 'guia-cargar': guiaCargar(); break;
-    case 'copiar-txt': try { await navigator.clipboard.writeText(el.dataset.t); toast('Copiado.'); } catch(_){ toast('No se pudo copiar.'); } break;
     case 'ab-agregar': case 'ab-mas': abastLinea(el.dataset.sku, 1); render(); break;
     case 'ab-menos': abastLinea(el.dataset.sku, -1); render(); break;
     case 'ab-modo': { const b = abastBorrador(); const l = b && b.lineas.find(x=>x.sku===el.dataset.sku); if (l){ l.modo = el.dataset.m; guardar(); render(); } break; }

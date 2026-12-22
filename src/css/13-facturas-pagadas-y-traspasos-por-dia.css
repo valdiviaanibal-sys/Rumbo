@@ -1,7 +1,7 @@
 /* ===== Facturas pagadas (2.162) ===== */
 .fp-sello{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border:2.5px solid #0E8A4B;color:#0E8A4B;border-radius:8px;font-weight:900;letter-spacing:.12em;font-size:.95rem;transform:rotate(-4deg);background:color-mix(in srgb,#12a150 8%,transparent);text-transform:uppercase;white-space:nowrap}
 .fp-sello.sm{transform:none;letter-spacing:.02em;font-size:.72rem;padding:2px 8px;border-width:1.5px;border-radius:999px;text-transform:none;font-weight:800}
-@media (prefers-color-scheme:dark){.fp-sello{color:#4ADE80;border-color:#4ADE80}}
+:root[data-theme="dark"] .fp-sello{color:#4ADE80;border-color:#4ADE80}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .fp-sello{color:#4ADE80;border-color:#4ADE80}}
 .fp-card{border-color:color-mix(in srgb,#12a150 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,#12a150 7%,var(--surface)),var(--surface) 60%)}
 .fp-cab{display:flex;align-items:center;gap:14px}.fp-cab b{display:block;font-size:1.05rem}.fp-cab span{font-size:.85rem;color:var(--muted)}
 .fp-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -50,7 +50,7 @@
 .trd-s>span{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--surface-2,var(--bg));color:var(--muted);white-space:nowrap}
 .trd-io.sal{background:#FFF1E0;color:#9A4A00}.trd-io.ent{background:#E3F6EA;color:#0B6B3A}
 .trd-p{background:#FEF0C7!important;color:#93370D!important}.trd-o{text-decoration:line-through}
-@media (prefers-color-scheme:dark){.trd-io.sal{background:#3B2507;color:#FDBA74}.trd-io.ent{background:#0B2E1C;color:#86EFAC}.trd-p{background:#3B2A05!important;color:#FCD34D!important}}
+:root[data-theme="dark"] .trd-io.sal{background:#3B2507;color:#FDBA74}:root[data-theme="dark"] .trd-io.ent{background:#0B2E1C;color:#86EFAC}:root[data-theme="dark"] .trd-p{background:#3B2A05!important;color:#FCD34D!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .trd-io.sal{background:#3B2507;color:#FDBA74}:root:not([data-theme="light"]):not([data-theme="sol"]) .trd-io.ent{background:#0B2E1C;color:#86EFAC}:root:not([data-theme="light"]):not([data-theme="sol"]) .trd-p{background:#3B2A05!important;color:#FCD34D!important}}
 .trd-v{text-align:right;font-variant-numeric:tabular-nums}.trd-v b{display:block;font-size:.98rem}.trd-v small{font-size:.72rem;color:var(--muted)}
 .trd-ch{color:var(--muted);transition:transform .18s}.trd[open]>summary .trd-ch{transform:rotate(180deg)}
 .trd-ls{display:grid;gap:8px;padding:10px!important;margin:0}
@@ -64,7 +64,7 @@
 .trmini.nuevo .trmini-b{box-shadow:0 0 0 2px #7F77DD}
 .trmini-d{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.1rem;background:var(--surface-2,var(--bg));color:var(--muted)}
 .trmini-d.sal{background:#FFF1E0;color:#C2410C}.trmini-d.ent{background:#E3F6EA;color:#0E8A4B}
-@media (prefers-color-scheme:dark){.trmini-d.sal{background:#3B2507;color:#FDBA74}.trmini-d.ent{background:#0B2E1C;color:#86EFAC}}
+:root[data-theme="dark"] .trmini-d.sal{background:#3B2507;color:#FDBA74}:root[data-theme="dark"] .trmini-d.ent{background:#0B2E1C;color:#86EFAC}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .trmini-d.sal{background:#3B2507;color:#FDBA74}:root:not([data-theme="light"]):not([data-theme="sol"]) .trmini-d.ent{background:#0B2E1C;color:#86EFAC}}
 .trmini-m{min-width:0;display:grid;gap:3px}
 .trmini-l1{display:flex;align-items:center;gap:8px}.trmini-l1 b{font-family:var(--f-mono);font-size:.9rem}.trmini-h{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .trmini-l2{display:flex;align-items:center;gap:5px;min-width:0;font-size:.78rem;color:var(--muted)}.trmini-l2 .trr{flex:none}
@@ -152,7 +152,7 @@
 .fp-tags{display:flex;flex-wrap:wrap;gap:6px}
 .fp-tag{font-size:.85rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--surface-2,var(--bg));white-space:nowrap}
 .fp-tag.ok{background:var(--ok-bg);color:var(--ok-fg)}.fp-tag.bad{background:#FEF0C7;color:#93370D}
-@media (prefers-color-scheme:dark){.fp-tag.bad{background:#3B2A05;color:#FCD34D}}
+:root[data-theme="dark"] .fp-tag.bad{background:#3B2A05;color:#FCD34D}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .fp-tag.bad{background:#3B2A05;color:#FCD34D}}
 .fp-wa{display:inline-flex;align-items:center;justify-content:center;justify-self:start}
 .fp-kpi{grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr))}
 .fp-kpi small{letter-spacing:.02em;overflow-wrap:anywhere}
@@ -196,3 +196,14 @@
 .enc-it .pte-ac{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px}
 .enc-it .pte-ac>.btn.sm:first-of-type{flex:1 1 auto;min-height:44px}
 .enc-it .pte-ac .row{margin-left:auto}
+
+/* ===== Auditoría 2.171: contraste y desplazamiento ===== */
+:root[data-theme="dark"] .bad-t{color:#FDA29B}:root[data-theme="dark"] .mas-al2{color:#F5C36B!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .bad-t{color:#FDA29B}:root:not([data-theme="light"]):not([data-theme="sol"]) .mas-al2{color:#F5C36B!important}}
+.qx-firma.ok b,.qx-firma.nueva b{color:#0B6B3A}
+:root[data-theme="dark"] .qx-firma.ok b,:root[data-theme="dark"] .qx-firma.nueva b{color:#86EFAC}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .qx-firma.ok b,:root:not([data-theme="light"]):not([data-theme="sol"]) .qx-firma.nueva b{color:#86EFAC}}
+.cl-days{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.cl-days.fin{-webkit-mask-image:none;mask-image:none}
+/* Chips de período (Pedido sugerido): --ink es un verde oscuro de marca; en oscuro el texto usa --fg */
+:root[data-theme="dark"] .sg-chips button{color:var(--fg)}
+:root[data-theme="dark"] .sg-chips button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#0B1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .sg-chips button{color:var(--fg)}:root:not([data-theme="light"]):not([data-theme="sol"]) .sg-chips button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#0B1220}}

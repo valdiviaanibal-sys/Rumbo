@@ -1,3 +1,5 @@
+/* Auditoría 2.171: respuestas antiguas o restauradas pueden venir como objeto */
+const ckResp = h => Array.isArray(h?.respuestas) ? h.respuestas : Object.values(h?.respuestas||{}).filter(x=>x && typeof x==='object');
 /* ================= Check List Flota ================= */
 // Formulario oficial incorporado en la app: queda igual en todos los teléfonos y no se pierde al borrar datos.
 // Para fijarlo: conéctalo una vez, toca "Copiar configuración" y pega el texto aquí en lugar de null.
@@ -14,8 +16,8 @@ const CK_RECORDAR = /nombre|ruta|jefatura|patente/i;
 const CK_MALO = /falla|malo|mala|vencid|dañad|no operativ|no tiene|pendiente|^sin |ninguna|no ok/i;
 function previoCk(q){
   const u = yo(); if (!CK_RECORDAR.test(q.titulo)) return '';
-  const h = DB.ck.historial.find(x=>x.vendedorId===DB.actual && x.respuestas.some(r=>r.id===q.id));
-  const v = h ? h.respuestas.find(r=>r.id===q.id).valor : '';
+  const h = DB.ck.historial.find(x=>x.vendedorId===DB.actual && ckResp(x).some(r=>r.id===q.id));
+  const v = h ? ckResp(h).find(r=>r.id===q.id).valor : '';
   if (v) return v;
   if (/nombre/i.test(q.titulo) && u && !/ejemplo/i.test(u.nombre)) return u.nombre;
   if (/ruta/i.test(q.titulo) && u && (q.opciones||[]).includes(u.ruta)) return u.ruta;
@@ -51,7 +53,7 @@ function vChecklist(){
     </form>
   </section>
   <section class="card"><h2>Historial</h2>
-    ${hist.length?hist.map(h=>{const nF = h.fallas ?? h.respuestas.filter(r=>CK_MALO.test(r.valor)).length; const fallas = {length:nF}; return `<div class="total-line" style="flex-wrap:wrap"><span><span style="text-transform:capitalize">${fechaCorta(h.fecha)}</span> ${hora(h.fecha)} ${fallas.length?`<span class="pill warn">${plural(fallas.length,'falla')}</span>`:'<span class="pill ok">Sin fallas</span>'}</span><span>${h.envio==='enviado'?'<span class="pill ok">Enviado al formulario</span>':h.envio==='pendiente'?'<span class="pill warn">Por enviar</span>':'<span class="pill neutral">Guardado aquí</span>'}${h.formId?` <a class="btn sm" href="${esc(urlPrellenado(h.formId,h.respuestas))}" target="_blank" rel="noopener">Abrir en Google Forms</a>`:''}</span></div>`;}).join(''):'<div class="empty"><p>Aún no hay check list guardados.</p></div>'}
+    ${hist.length?hist.map(h=>{const nF = h.fallas ?? ckResp(h).filter(r=>CK_MALO.test(r.valor)).length; const fallas = {length:nF}; return `<div class="total-line" style="flex-wrap:wrap"><span><span style="text-transform:capitalize">${fechaCorta(h.fecha)}</span> ${hora(h.fecha)} ${fallas.length?`<span class="pill warn">${plural(fallas.length,'falla')}</span>`:'<span class="pill ok">Sin fallas</span>'}</span><span>${h.envio==='enviado'?'<span class="pill ok">Enviado al formulario</span>':h.envio==='pendiente'?'<span class="pill warn">Por enviar</span>':'<span class="pill neutral">Guardado aquí</span>'}${h.formId?` <a class="btn sm" href="${esc(urlPrellenado(h.formId,h.respuestas))}" target="_blank" rel="noopener">Abrir en Google Forms</a>`:''}</span></div>`;}).join(''):'<div class="empty"><p>Aún no hay check list guardados.</p></div>'}
   </section>
   <section class="card"><details><summary><h2>Conectar con el Google Form oficial</h2></summary>
     <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">

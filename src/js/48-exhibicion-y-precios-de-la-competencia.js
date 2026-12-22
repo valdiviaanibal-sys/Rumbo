@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.170)', 'inicio', false,
-    AY_LISTA('<b>Eliminar cliente</b> (administrador): en Clientes toca ⋯ junto al cliente; en el teléfono se abre una hoja desde abajo y «Eliminar cliente» está al final, en rojo. También está en Editar cliente.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.171)', 'inicio', false,
+    AY_LISTA('<b>Revisión general</b>: el modo oscuro que eliges dentro de Rumbo ahora se aplica también a facturas pagadas, traspasos, «Por entregar» y diagnóstico de impresora; textos con mejor contraste y el Check list ya no falla con respaldos antiguos.',
+      '<b>Eliminar cliente</b> (administrador): en Clientes toca ⋯ junto al cliente; en el teléfono se abre una hoja desde abajo y «Eliminar cliente» está al final, en rojo. También está en Editar cliente.',
       '<b>Comprobante por WhatsApp</b> renovado: separa lo entregado de lo que va otro día, muestra Neto, IVA y Total, el estado del pago y tu firma.',
       '<b>Encargos por WhatsApp</b>: al cerrar un pedido tomado por WhatsApp elige «En su día de ruta». Queda como encargo: no es venta, no descuenta stock ni suma a tus ventas. El día de visita del cliente suena la alarma en Inicio, en «Siguiente visita» y en Clientes; tocas «Entregar y facturar», marcas el picking, emites factura o boleta y recién ahí cuenta como venta de ese día.',
       '<b>Entregas parciales</b>: en el documento toca «Entregué menos…» (ej. 5 de 10). Se cobra el total, lo que falta queda apartado para el cliente y Rumbo te avisa en Inicio hasta que lo entregues.',
@@ -294,7 +295,7 @@ const AYUDA = [
     '<p><b>Me llegó un pedido por WhatsApp y no sé de qué cliente es.</b> Abre el enlace del mensaje: la app lo busca por código o RUT y, si duda, te muestra los clientes parecidos.</p>'+
     '<p><b>El cliente no entiende por qué le llegó menos.</b> Envíale la <b>Confirmación al cliente</b> desde el pedido: le explica qué va, qué llega otro día y qué no había.</p>']
 ];
-const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', reparto:'reparto', qr:'qr', merma:'conteo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
+const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', reparto:'reparto', qr:'qr', merma:'conteo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
 function filtrarClientesPedido(v){
