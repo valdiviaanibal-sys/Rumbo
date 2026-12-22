@@ -203,18 +203,16 @@ function heroAnillos(u, mios, ventaYo, delDia, vis, visitados, porCobrar){
   const compras = delDia.filter(c=>vis[c.id] && vis[c.id].estado==='venta').length, n = delDia.length;
   const ef = n ? compras/n*100 : 0, okEf = ef >= BONO.meta;
   const metaD = u.meta || 0, pv = metaD ? ventaYo/metaD*100 : 0;
-  const M = mesVendedor(DB.actual), A = u.ruta ? bonoAuto(DB.actual, mesClave(new Date())) : null;
+  const A = u.ruta ? bonoAuto(DB.actual, mesClave(new Date())) : null;
   const venc = DB.pedidos.filter(p=>vigente(p) && !p.pagado && venceDe(p) < new Date().setHours(0,0,0,0) && (esAdmin() || p.vendedorId===DB.actual)).reduce((a,p)=>a+saldoPed(p),0);
   const tHoy = mios.length ? Math.round(ventaYo/mios.length) : 0;
   const barra = (t, pc, marca, col, txt) => `<div class="mes-f"><div class="row between xs"><span>${t}</span><b class="tnum">${txt}</b></div><div class="mes-b"><i style="width:${Math.min(100,Math.max(0,pc)).toFixed(1)}%;background:${col}"></i>${marca!=null?`<u style="left:${Math.min(100,marca).toFixed(1)}%"></u>`:''}</div></div>`;
-  const esp = M.tot ? M.trans/M.tot*100 : 0;
   return `<div class="ans">
       ${anillo(n?visitados/n*100:0, 'var(--c1)', `${visitados}<em>/${n}</em>`, '', 'Visitas', `${visitados} de ${n} clientes visitados`)}
       ${anillo(ef/BONO.meta*100, okEf?'var(--c3)':'var(--c4)', Math.round(ef)+'%', compras+' compras', 'Efectividad', `Efectividad del día ${Math.round(ef)} por ciento, meta ${BONO.meta}`)}
       ${anillo(pv, pv>=100?'var(--c3)':'var(--c2)', clpK(ventaYo), metaD?Math.round(pv)+'% meta':'', 'Venta hoy', `Venta de hoy ${clp(ventaYo)}`+(metaD?`, ${Math.round(pv)} por ciento de la meta del día`:''))}
     </div>
     <div class="mes-st">
-      ${M.metaMes ? barra('Venta del mes · '+esc(M.mes), M.venta/M.metaMes*100, esp, M.venta/M.metaMes*100 >= esp ? 'var(--c3)' : 'var(--c4)', clp(M.venta)+' · '+Math.round(M.venta/M.metaMes*100)+'%') : barra('Venta del mes · '+esc(M.mes), 0, null, 'var(--c1)', clp(M.venta))}
       ${A && A.nC ? barra('Efectividad ICB', A.efAcum/BONO.meta*100, A.metaHoy/BONO.meta*100, A.efAcum>=A.metaHoy-0.05?'var(--c3)':'var(--c4)', numTxt(A.efAcum,1)+'% · '+(A.efAcum>=A.metaHoy-0.05?'al día':'meta '+numTxt(A.metaHoy,1)+'%')) : ''}
       <div class="row xs muted" style="gap:14px;flex-wrap:wrap"><span>Ticket promedio <b class="tnum">${tHoy?clp(tHoy):'—'}</b></span><span>Por cobrar <b class="tnum">${clp(porCobrar)}</b>${venc?` · <b class="bad-t">${clp(venc)} vencido</b>`:''}</span><a href="#panel">Ver avance →</a></div>
     </div>`;
@@ -260,6 +258,14 @@ const CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill=
 const plegAbierto = k => { try { return localStorage.getItem(KEY+'_pl_'+k)==='1'; } catch(_){ return false; } };
 const plegable = (k, titulo, resumen, html) => html ? `<details class="pleg" data-pl="${k}" ${plegAbierto(k)?'open':''}><summary><span><b>${titulo}</b><span class="small muted">${resumen}</span></span>${CHEV}</summary>${html}</details>` : '';
 document.addEventListener('toggle', e=>{ const d = e.target; if (d && d.dataset && d.dataset.pl){ try { localStorage.setItem(KEY+'_pl_'+d.dataset.pl, d.open?'1':'0'); } catch(_){} } }, true);
+/* Pendientes de Mi día: primero lo urgente; los avisos informativos van plegados */
+function listaTareas(tareas){
+  if (!tareas.length) return '';
+  const fila = t=>`<div class="tarea ${t[0]}"><span>${esc(t[1])}</span><a href="${t[2]}" ${t[4]?`data-a="${t[4]}"`:''}>${esc(t[3])} →</a></div>`;
+  const urg = tareas.filter(t=>!t[0]), inf = tareas.filter(t=>t[0]);
+  return `<section class="in-tareas" aria-labelledby="in-pend"><h2 id="in-pend">${urg.length?'Requiere atención':'Pendientes'} <span class="in-n">${urg.length||inf.length}</span></h2>${urg.map(fila).join('')}
+    ${inf.length?(urg.length?`<details class="in-info" data-pl="avisos" ${plegAbierto('avisos')?'open':''}><summary>${plural(inf.length,'aviso informativo','avisos informativos')} ›</summary>${inf.map(fila).join('')}</details>`:inf.map(fila).join('')):''}</section>`;
+}
 function vInicio(){
   const u = yo();
   const ph = DB.pedidos.filter(p=>vigente(p) && !p.anterior && fechaLocal(p.fecha)===hoy());
@@ -312,10 +318,13 @@ function vInicio(){
   const rank = DB.vendedores.filter(v=>v.activo && (v.rol!=='admin' || v.meta>0)).map(v=>({v,t:ph.filter(p=>p.vendedorId===v.id).reduce((a,p)=>a+p.total,0)})).sort((a,b)=>b.t-a.t);
   const ult = DB.pedidos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
 
-  return `
+  const alerta = ckFalta&&!ja ? `<div class="alerta" role="alert"><b>Ruta bloqueada</b><span>${esc(msgCk())}</span><a class="btn primary" href="#checklist" style="align-self:flex-start">Hacer Check List Flota</a></div>` : '';
+  const lado = (u && ja ? cardSiguiente(delDia, vis) : '') + alerta + listaTareas(tareas);
+  return `<div class="dz">
   <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="true">Mi día</a><a href="#dashboard" role="tab" aria-selected="false">Dashboard</a><a href="#panel" role="tab" aria-selected="false">Avance</a></div>
   ${DB.ejemplo?`<div class="notice info row between"><span>Estás viendo datos de ejemplo. Cuando cargues tus productos, clientes y vendedores, bórralos.</span><button class="btn sm" data-a="borrar-ejemplo" type="button">Borrar datos de ejemplo</button></div>`:''}
-  <section class="band">
+  <div class="${lado?'dz-1 dz-dia':''}">
+  <section class="band cuero">
     <div class="hero-top"><div>${estadoDatos()}<h1>${saludo}${u?', '+esc(u.nombre.split(' ')[0]):''}</h1><p class="muted small" style="margin-top:4px">${esc(fecha)}${u&&u.ruta?' · Ruta '+esc(u.ruta):''}</p><p style="margin-top:10px">${ja?'<span class="pill ok">Jornada abierta desde '+hora(ja.inicio)+'</span>':'<span class="pill neutral">Jornada cerrada</span>'}</p></div>
     <a class="btn primary" href="#pedido">${ico('pedido',18)}Nuevo pedido</a></div>
     ${u?`${heroAnillos(u, mios, ventaYo, delDia, vis, visitados, porCobrar)}
@@ -325,21 +334,18 @@ function vInicio(){
       <div class="row xs muted" style="gap:14px"><span class="row" style="gap:6px"><span class="camino"><span class="venta"></span></span>Con venta</span><span class="row" style="gap:6px"><span class="camino"><span class="nov"></span></span>No compró</span><span class="row" style="gap:6px"><span class="camino"><span class="sig"></span></span>Siguiente</span><span class="row" style="gap:6px"><span class="camino"><span></span></span>Pendiente</span></div>`:`<p class="small muted">No hay clientes asignados al ${DIAS[hoyDia()].toLowerCase()} en tu ruta. <a href="#clientes">Cargar clientes</a></p>`}
     </div>`:''}
   </section>
-  ${u && ja ? cardSiguiente(delDia, vis) : ''}
-  ${ckFalta&&!ja?`<div class="alerta" role="alert"><b>Ruta bloqueada</b><span>${esc(msgCk())}</span><a class="btn primary" href="#checklist" style="align-self:flex-start">Hacer Check List Flota</a></div>`:''}
-  ${tareas.length?(()=>{ const fila = t=>`<div class="tarea ${t[0]}"><span>${esc(t[1])}</span><a href="${t[2]}" ${t[4]?`data-a="${t[4]}"`:''}>${esc(t[3])} →</a></div>`;
-    const urg = tareas.filter(t=>!t[0]), inf = tareas.filter(t=>t[0]);
-    return `<section class="in-tareas" aria-labelledby="in-pend"><h2 id="in-pend" class="eyebrow">${urg.length?'Requiere atención · '+urg.length:'Pendientes · '+inf.length}</h2>${urg.map(fila).join('')}
-    ${inf.length?(urg.length?`<details class="in-info" data-pl="avisos" ${plegAbierto('avisos')?'open':''}><summary>${plural(inf.length,'aviso informativo','avisos informativos')} ›</summary>${inf.map(fila).join('')}</details>`:inf.map(fila).join('')):''}</section>`; })():''}
+  ${lado?`<div class="dz-col">${lado}</div>`:''}
+  </div>
+  ${u?correaMeta(DB.actual):''}
   ${cardEncargos()}${cardPorEntregar()}
   ${cardFacturasPagadas()}
-  ${u?`
+  ${u?`<div class="dz-3">
   ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.auto.efect?r.A.efAcum:r.efect,1)+'% (como ICB) · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}
   ${(()=>{ const r = cobrosHoy(DB.actual); const tot = Object.values(r).reduce((a,b)=>a+b,0);
     return plegable('cobros', 'Tus cobros de hoy', 'Total cobrado '+clp(tot)+' · para cuadrar la caja', `<section class="card"><div class="row between"><h2>Tus cobros de hoy</h2><span class="small muted">Para cuadrar la caja</span></div>
     ${['efectivo','debito','tarjeta','transferencia','cajavecina'].filter(k=>k!=='cajavecina'||r[k]).map(k=>`<div class="total-line"><span>${MEDIOS[k]}</span><span class="num">${clp(r[k])}</span></div>`).join('')}
     <hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%"><div class="total-line"><b>Total cobrado</b><b class="num">${clp(tot)}</b></div></section>`); })()}
-  ${(()=>{ const M2 = cardMes(DB.actual); if (!M2) return ''; const mk = mesClave(new Date()), vm = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===DB.actual && mesClave(new Date(p.fecha))===mk).reduce((a,p)=>a+p.total,0); return plegable('mes', 'Mi mes', 'Vendido '+clp(vm)+' en el mes', M2); })()}`:sinVendedor()}
+  ${(()=>{ const M2 = cardMes(DB.actual); if (!M2) return ''; const mk = mesClave(new Date()), vm = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===DB.actual && mesClave(new Date(p.fecha))===mk).reduce((a,p)=>a+p.total,0); return plegable('mes', 'Mi mes', 'Vendido '+clp(vm)+' en el mes', M2); })()}</div>`:sinVendedor()}
   <section class="atajos" aria-label="Acciones rápidas">
     <a class="atajo" href="#clientes">${ico('clientes',22)}<b>Clientes del día</b><span>Visitas del ${DIAS[hoyDia()].toLowerCase()}</span></a>
     <a class="atajo" href="#abastecimiento">${ico('abast',22)}<b>Pedido a la central</b><span>Reposición del camión</span></a>
@@ -357,6 +363,6 @@ function vInicio(){
       ${ult.map(p=>`<tr><td><button type="button" data-a="doc-ver" data-id="${esc(p.id)}" style="all:unset;cursor:pointer;color:var(--accent-ink);font-weight:600">${esc(cli(p.clienteId)?.nombre||'—')}</button><div class="xs muted">${esc(nroDoc(p))} · ${hora(p.fecha)} · ${esc(vend(p.vendedorId)?.nombre||'')}</div></td><td class="r num">${clp(p.total)}</td><td>${celdaPago(p)}</td></tr>`).join('')}
       </tbody></table></div>`:'<div class="empty"><h3>Aún no hay pedidos</h3><p>Los pedidos del día aparecerán aquí.</p></div>'}
     </div>
-  </section>`;
+  </section></div>`;
 }
 

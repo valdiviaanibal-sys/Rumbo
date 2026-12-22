@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.173)', 'inicio', false,
-    AY_LISTA('<b>Dashboard nuevo</b>: el panel de cuero junta ventas, pedidos, clientes, ticket y el gráfico, con el período anterior en línea punteada (toca el gráfico para ver un día). La correa muestra cuánto llevas de la meta del mes: el trinquete es la meta y la marca blanca, dónde deberías ir hoy. La tarjeta «Hoy» muestra las visitas y lo que necesita atención.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.174)', 'inicio', false,
+    AY_LISTA('<b>Mi día y Avance con el estilo del dashboard</b>: las tres pestañas ahora se ven iguales, con el panel de cuero y la correa de la meta del mes. En Mi día, lo que requiere atención va junto al panel en PC y justo debajo en el teléfono. En Avance ves la venta acumulada, el cierre estimado y los días hábiles que quedan.',
+      '<b>Dashboard nuevo</b>: el panel de cuero junta ventas, pedidos, clientes, ticket y el gráfico, con el período anterior en línea punteada (toca el gráfico para ver un día). La correa muestra cuánto llevas de la meta del mes: el trinquete es la meta y la marca blanca, dónde deberías ir hoy. La tarjeta «Hoy» muestra las visitas y lo que necesita atención.',
       '<b>Menú lateral nuevo</b>: en el teléfono toca ☰ arriba a la izquierda; se cierra con «atrás», deslizando hacia la izquierda o tocando fuera. En PC y tablet se contrae a una barra de íconos y Rumbo recuerda cómo lo dejaste. Las pantallas van agrupadas, puedes buscarlas por nombre, y ves tus ventas de hoy y los clientes visitados.',
       '<b>Revisión general</b>: el modo oscuro que eliges dentro de Rumbo ahora se aplica también a facturas pagadas, traspasos, «Por entregar» y diagnóstico de impresora; textos con mejor contraste y el Check list ya no falla con respaldos antiguos.',
       '<b>Eliminar cliente</b> (administrador): en Clientes toca ⋯ junto al cliente; en el teléfono se abre una hoja desde abajo y «Eliminar cliente» está al final, en rojo. También está en Editar cliente.',

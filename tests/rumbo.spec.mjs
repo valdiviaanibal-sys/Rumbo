@@ -1196,3 +1196,26 @@ test('dashboard de cuero: cifras, meta y pendientes cuadran con los datos', asyn
   await page.locator('#dash-vend').selectOption({ index: 2 }); await expect(page.locator('.cuero')).toBeVisible();
   expect(e).toEqual([]);
 });
+
+test('Mi día y Avance: mismo estilo, meta igual en las tres pestañas, sin desbordes y legibles', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'C89', 'C89');
+  const metas = [];
+  for (const v of ['inicio', 'dashboard', 'panel']) {
+    await page.evaluate(v => { location.hash = '#' + v; }, v);
+    await expect(page.locator('.dz .cuero')).toHaveCount(1);
+    metas.push(await page.locator('.co-r').textContent());
+    if (v === 'dashboard') continue;
+    await page.addScriptTag({ content: AXE });
+    for (const t of ['light', 'dark', 'sol']) {
+      await page.evaluate(t => { document.documentElement.dataset.theme = t; }, t); await page.waitForTimeout(300);
+      expect(await page.evaluate(() => axe.run('.dz', { runOnly: ['wcag2a', 'wcag2aa'] }).then(r => r.violations.filter(x => ['serious','critical'].includes(x.impact)).map(x => x.id + ' ' + x.nodes.map(n => n.target).join())))).toEqual([]);
+    }
+    for (const w of [320, 412, 820, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), v + ' ' + w).toBeLessThanOrEqual(0); }
+  }
+  expect(new Set(metas).size).toBe(1);
+  /* con la jornada abierta, la siguiente visita va junto al panel */
+  await page.evaluate(() => { const D = RutaApp._test.db(); D.jornadas.push({ id: 'j-p', vendedorId: D.actual, inicio: new Date().toISOString() }); RutaApp._test.guardar(); location.hash = '#inicio'; });
+  await expect(page.locator('.dz-dia .sig-card')).toBeVisible();
+  expect(e).toEqual([]);
+});

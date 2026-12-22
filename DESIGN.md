@@ -22,7 +22,7 @@ Modo sol: mismo esquema con verde #075A3F y naranja #D94E00, bordes de 2 px y te
 - Texto: Inter 400–700, cifras tabulares (los montos no "bailan").
 
 ## Componentes
-- Dashboard (15-tablero-de-cuero.css): un solo panel de cuero verde con hilo naranja claro, correa de carga para la meta y tarjetas de papel. El cuero no se repite en otras tarjetas.
+- Mi día, Dashboard y Avance (15-tablero-de-cuero.css): un solo panel de cuero verde por pantalla con hilo naranja claro, correa de carga para la meta y tarjetas de papel. El cuero no se repite en otras tarjetas.
 - Menú lateral curvo (08c / 14-menu-lateral-curvo.css): panel verde sólido con lados cóncavos; PC contraíble a íconos, teléfono en cajón. Sin desenfoque; naranja solo en avisos y avance.
 - Barra inferior: Inicio · Clientes · **Pedido (naranja, al centro)** · Abastec. · Más.
 - Estados de cliente por color + ícono (compró, debe, vencido, no compró, siguiente visita).

@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.52 (versión interna 2.174.0 · 22-12-2026)
+- **Mi día y Avance con el estilo «tablero de cuero»**, para que las tres pestañas de inicio se vean iguales.
+  - **Mi día:** panel de cuero con los anillos como instrumentos, correa de la meta del mes (reemplaza la barra «Venta del mes») y pendientes en una tarjeta junto al panel en PC.
+  - **Avance:** venta acumulada en el panel de cuero con meta, cierre estimado y días hábiles que quedan; efectividad ICB al lado.
+  - **Corregido:** en PC los gráficos de Avance se estiraban con letras gigantes; la línea de efectividad se cortaba en los días sin visitas; «vencido» en rojo no se leía sobre el verde; las pestañas quedaban con anchos distintos.
+  - **Corregido en Dashboard:** la tarjeta «Hoy» muestra la dirección del cliente.
+
 ## 2.51 (versión interna 2.173.0 · 22-12-2026)
 - **Dashboard «tablero de cuero».** Panel de ventas en cuero verde con costura, cifra que gira al cambiar, indicadores, período y gráfico con la línea del período anterior.
   - **Correa de meta:** avance del mes contra la suma de metas del filtro, con marca del ritmo esperado a hoy (días hábiles) y lo que falta por día.
