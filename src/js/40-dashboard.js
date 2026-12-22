@@ -42,30 +42,38 @@ function curvaMonotona(P){
   for (let i=0;i<n-1;i++){ const h = dx[i]/3; d += ` C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`; }
   return d;
 }
-function graficoVentas(R, ps){
+function graficoVentas(R, ps, pp){
+  /* período anterior, alineado tramo a tramo con el actual (línea punteada) */
+  const corr = R.desde-R.pDesde, antes = R.B.map(b=>{ let a = b.ini-corr, z = b.fin-corr; if (dashPer==='180'){ const d = new Date(b.ini); a = new Date(d.getFullYear(), d.getMonth()-6, 1).getTime(); z = new Date(d.getFullYear(), d.getMonth()-5, 1).getTime(); }
+    return (pp||[]).reduce((s,p)=>{ const t = new Date(p.fecha).getTime(); return t>=a && t<z ? s+p.total : s; }, 0); });
+  const hayAntes = antes.some(v=>v>0);
   const serie = R.B.map(b=>{ const x = ps.filter(p=>{ const t = new Date(p.fecha).getTime(); return t>=b.ini && t<b.fin; }); return {b, v:x.reduce((a,p)=>a+p.total,0), n:x.length}; });
   const angosto = window.innerWidth < 620;
-  const W = angosto ? 360 : 640, H = angosto ? 230 : 250, L = angosto ? 48 : 56, Rr=14, T=14, Bt=30, iw=W-L-Rr, ih=H-T-Bt;
-  const max = niceMax(Math.max(...serie.map(s=>s.v))), N = serie.length;
+  const W = angosto ? 360 : 640, H = angosto ? 220 : 218, L = angosto ? 48 : 56, Rr=14, T=14, Bt=30, iw=W-L-Rr, ih=H-T-Bt;
+  const max = niceMax(Math.max(...serie.map(s=>s.v), ...antes)), N = serie.length;
   const X = i => L + (N===1 ? iw/2 : i*iw/(N-1)), Y = v => T + ih - v/max*ih;
   const P = serie.map((s,i)=>[X(i), Y(s.v)]);
-  const linea = curvaMonotona(P), area = linea ? linea+` L${X(N-1).toFixed(1)},${T+ih} L${X(0).toFixed(1)},${T+ih} Z` : '';
-  const ult = (()=>{ for (let i=N-1;i>=0;i--) if (serie[i].v>0) return i; return N-1; })();
+  /* la línea llega hasta ahora: las horas que faltan del día no se dibujan en $0 */
+  const fin = Math.max(1, serie.filter(s=>s.b.ini<=Date.now()).length);
+  const linea = curvaMonotona(P.slice(0,fin)), area = linea && fin>1 ? linea+` L${X(fin-1).toFixed(1)},${T+ih} L${X(0).toFixed(1)},${T+ih} Z` : '';
+  const ult = (()=>{ for (let i=N-1;i>=0;i--) if (serie[i].v>0) return i; return fin-1; })();
   const sel = dashPt!=null && dashPt<N ? dashPt : ult, s = serie[sel];
   const cada = Math.ceil(N/(angosto ? 5 : 7));
   const grid = [0,1,2,3,4].map(k=>{ const v = max*k/4, y = Y(v); return `<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" class="g-grid"/><text x="${L-10}" y="${y+4}" text-anchor="end" class="g-ax">${abrevCLP(v)}</text>`; }).join('');
   const xs = serie.map((p,i)=> (i%cada===0 || i===N-1) && !(i!==N-1 && N-1-i<cada) ? `<text x="${X(i)}" y="${H-8}" text-anchor="middle" class="g-ax">${esc(p.b.et)}</text>` : '').join('');
   const hit = serie.map((p,i)=>{ const w = iw/Math.max(1,N-1); return `<rect x="${(X(i)-w/2).toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${ih}" fill="transparent" data-a="dash-pt" data-i="${i}" style="cursor:pointer"><title>${esc(p.b.larga)}: ${clp(p.v)} · ${plural(p.n,'pedido')}</title></rect>`; }).join('');
   const tot = serie.reduce((a,p)=>a+p.v,0);
-  return `<div class="g-read"><span class="g-read-l">${esc(s.b.larga)}</span><b class="tnum">${clp(s.v)}</b><span class="muted small">${plural(s.n,'pedido')}</span></div>
+  return `<div class="g-read"><span class="g-read-l">${esc(s.b.larga)}</span><b class="tnum">${clp(s.v)}</b><span class="muted small">${plural(s.n,'pedido')}${hayAntes?' · antes '+clp(antes[sel]):''}</span></div>
   <svg class="g-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas del período: ${clp(tot)} en total">
     <defs><linearGradient id="g-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${grid}<line x1="${L}" x2="${W-Rr}" y1="${T+ih}" y2="${T+ih}" class="g-base"/>
+    ${hayAntes?`<path d="${curvaMonotona(antes.map((v,i)=>[X(i),Y(v)]))}" class="g-antes"/>`:''}
     ${area?`<path d="${area}" fill="url(#g-fill)"/><path d="${linea}" class="g-line"/>`:''}
     <line x1="${X(sel)}" x2="${X(sel)}" y1="${T}" y2="${T+ih}" class="g-cursor"/>
     <circle cx="${X(sel)}" cy="${Y(s.v)}" r="6" class="g-dot"/>
     ${xs}${hit}
-  </svg>`;
+  </svg>
+  <div class="g-ley" aria-hidden="true"><span><i></i>Este período</span>${hayAntes?'<span><i class="a"></i>Período anterior</span>':''}</div>`;
 }
 const MEDIO_COL = {efectivo:'var(--c1)', transferencia:'var(--c2)', debito:'var(--c3)', tarjeta:'var(--c4)', credito:'var(--c5)', cajavecina:'#DB2777'};
 function donaPagos(ps){
@@ -283,6 +291,51 @@ function vPanel(){
   </div>`;
 }
 
+/* ===== 2.173 · Tablero de cuero: piezas propias =====
+   Rodillo: las cifras giran como un cuentakilómetros, solo cuando el valor cambió. */
+let dashRod = null;
+function rodillo(txt){
+  const gira = dashRod!==txt; dashRod = txt; let n = 0;
+  return `<b class="rod tnum${gira?' gira':''}"><span class="lat-vo">${txt}</span><span aria-hidden="true">${[...txt].map(c=>/\d/.test(c) ? `<i class="rd" style="--d:${c};--i:${n++}"><i>0 1 2 3 4 5 6 7 8 9</i></i>`.replace('0 1 2 3 4 5 6 7 8 9','0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9') : `<i class="rs">${c}</i>`).join('')}</span></b>`;
+}
+/* Vendedores y rutas que abarca el filtro del dashboard */
+function dashAlcance(){
+  const uno = !esAdmin() ? DB.actual : dashVend==='todos' ? null : dashVend;
+  const vs = uno ? [vend(uno)].filter(Boolean) : DB.vendedores.filter(v=>v.activo!==false && v.ruta);
+  return { uno, vs, rutas:[...new Set(vs.map(v=>v.ruta).filter(Boolean))].sort() };
+}
+/* Meta del mes como correa de carga: el trinquete es la meta; la marca, dónde deberías ir hoy */
+function correaMeta(){
+  const A = dashAlcance(), M = A.vs.map(v=>mesVendedor(v.id)).filter(m=>m.metaMes>0);
+  const mes = new Date().toLocaleDateString('es-CL',{month:'long'});
+  if (!M.length) return `<section class="correa sin" aria-label="Meta del mes"><div class="co-h"><h2>Meta de ${esc(mes)}</h2></div><p class="small">${esAdmin()?'Aún no hay meta de venta. <a class="link" href="#vendedores">Definirla en Vendedores →</a>':'Pide al administrador que defina tu meta de venta.'}</p></section>`;
+  const S = k => M.reduce((a,m)=>a+m[k],0), meta = S('metaMes'), venta = S('venta'), falta = Math.max(0, meta-venta), q = M[0].quedan, pct = venta/meta*100, ideal = M[0].trans/M[0].tot*100;
+  const an = Math.min(100, pct), txt = Math.floor(pct)+'%';
+  return `<section class="correa" aria-label="Meta del mes"><div class="co-h"><h2>Meta de ${esc(mes)}</h2><span class="tnum">${falta ? `Faltan <b>${clp(falta)}</b>` : '<b>Meta cumplida</b>'}</span></div>
+    <div class="co-p" role="progressbar" aria-label="Avance de la meta de ${esc(mes)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(an)}" aria-valuetext="${txt}: ${clp(venta)} de ${clp(meta)}">
+      <div class="co-c"><div class="co-f${an>=100?' llena':''}" style="width:${an.toFixed(1)}%">${an>=16?`<b class="tnum">${txt}</b>`:''}</div>${an<16?`<b class="co-n tnum" style="left:${an.toFixed(1)}%">${txt}</b>`:''}<span class="co-hoy" style="left:${ideal.toFixed(1)}%"></span></div>
+      <svg class="co-t" viewBox="0 0 54 60" width="54" height="60" aria-hidden="true"><defs><linearGradient id="co-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F9F8"/><stop offset=".48" stop-color="#AEB9B4"/><stop offset=".52" stop-color="#8A9691"/><stop offset="1" stop-color="#D9E0DD"/></linearGradient></defs><rect x="2" y="3" width="50" height="54" rx="9" fill="url(#co-m)" stroke="#5F6B66"/><rect x="10" y="12" width="34" height="36" rx="5" fill="#14201B"/><g fill="url(#co-m)" stroke="#5F6B66" stroke-width=".8"><path d="M27 15l3 4 5-1 1 5 4 2-2 5 2 5-4 2-1 5-5-1-3 4-3-4-5 1-1-5-4-2 2-5-2-5 4-2 1-5 5 1z"/></g><circle cx="27" cy="30" r="5" fill="#14201B"/></svg></div>
+    <div class="co-r tnum"><span><b>${clp(venta)}</b> de ${clp(meta)}</span><span class="co-l"><i></i>${pct>=ideal ? 'Vas sobre el ritmo de hoy' : 'A hoy deberías llevar '+clp(meta*ideal/100)}</span>${falta && q ? `<span>${clp(falta/q)} por día en ${plural(q,'día hábil','días hábiles')}</span>`:''}</div></section>`;
+}
+/* Hoy: visitas de la ruta y lo que necesita atención, con enlace a cada pantalla */
+function cardHoy(venc){
+  const A = dashAlcance(), vis = visitasHoy();
+  const R = A.rutas.map(r=>{ const L = clientesHoy(r); return { r, L, n:L.filter(c=>vis[c.id]).length }; });
+  const barra = (n,t) => `<span class="ho-b"><i style="width:${t?(n/t*100).toFixed(0):0}%"></i></span>`;
+  let ag;
+  if (!R.some(x=>x.L.length)) ag = '<p class="small muted">Hoy no hay clientes programados.</p>';
+  else if (R.length===1){ const x = R[0], F = x.L.filter(c=>!vis[c.id]); ag = `<div class="ho-r"><span><span><b>${x.n} de ${x.L.length}</b> clientes visitados</span></span>${barra(x.n,x.L.length)}</div>${F.length ? `<ul class="ho-v">${F.slice(0,3).map(c=>`<li><b>${esc(c.nombre)}</b><small>${esc(c.direccion||'Por visitar')}</small></li>`).join('')}</ul>${F.length>3?`<p class="xs muted">y ${F.length-3} más por visitar</p>`:''}` : '<p class="small ho-ok">Todos los clientes de hoy visitados.</p>'}`; }
+  else ag = R.map(x=>`<div class="ho-r"><span><b>Ruta ${esc(x.r)}</b><small class="tnum">${x.L.length?`${x.n} de ${x.L.length}`:'sin clientes hoy'}</small></span>${barra(x.n,x.L.length)}</div>`).join('');
+  const it = [], add = (n, t, s, h, ic, mal) => { if (n) it.push(`<li><a href="#${h}"><span class="ho-i${mal?' mal':''}">${ico(ic,18)}</span><span><b>${t}</b><small class="tnum">${s}</small></span>${ico('chev',16)}</a></li>`); };
+  add(venc.length, plural(venc.length,'documento vencido','documentos vencidos'), clp(venc.reduce((a,p)=>a+saldoPed(p),0))+' por cobrar', 'cobranza', 'cobranza', true);
+  const h0 = new Date(); h0.setHours(0,0,0,0); const pv = DB.pedidos.filter(p=>vigente(p) && !p.pagado && dashScope(p) && saldoPed(p)>0 && venceDe(p)>=h0.getTime() && venceDe(p)<h0.getTime()+7*DIA_MS);
+  add(pv.length, plural(pv.length,'documento vence','documentos vencen')+' en 7 días', clp(pv.reduce((a,p)=>a+saldoPed(p),0))+' por cobrar', 'cobranza', 'cobro');
+  const en = DB.pedidos.filter(p=>pendEntrega(p) && dashScope(p)); add(en.length, plural(en.length,'entrega pendiente','entregas pendientes'), clp(en.reduce((a,p)=>a+p.total,0))+' en pedidos', 'reparto', 'reparto');
+  const fa = DB.pedidos.filter(p=>pendFact(p) && dashScope(p)); add(fa.length, plural(fa.length,'venta','ventas')+' sin facturar', clp(fa.reduce((a,p)=>a+p.total,0)), 'documentos', 'documentos');
+  const tr = trLista().filter(t=>t.estado==='enviado' && A.vs.some(v=>v.id===t.destinoId)); add(tr.length, plural(tr.length,'traspaso')+' por recibir', 'Confirma la mercadería', 'traspasos', 'traspaso');
+  return `<section class="card ho"><div class="row between"><h2>Hoy</h2><a class="link" href="#clientes">Ver clientes →</a></div>${ag}
+    <h3>Necesita atención</h3>${it.length?`<ul class="ho-p">${it.join('')}</ul>`:'<p class="small ho-ok">Todo al día.</p>'}</section>`;
+}
 function vDashboard(){
   const R = dashRango(dashPer);
   const ps = dashPeds(R.desde, R.hasta), pp = dashPeds(R.pDesde, R.pHasta);
@@ -298,40 +351,39 @@ function vDashboard(){
   const topG = Object.values(ganAgg).sort((a,b)=>b.v-a.v).slice(0,5).map(x=>({t:nomProd(x.t), s:x.u.toLocaleString('es-CL')+' un', v:Math.round(x.v)}));
   const top = Object.values(prodAgg).sort((a,b)=>b.v-a.v).slice(0,5).map(x=>({t:nomProd(x.t), s:x.u.toLocaleString('es-CL')+' un', v:x.v}));
   const porVend = esAdmin() && dashVend==='todos' ? DB.vendedores.map(v=>{ const x = ps.filter(p=>p.vendedorId===v.id); return {t:v.nombre, s:(v.ruta?'Ruta '+v.ruta+' · ':'')+plural(x.length,'pedido'), v:x.reduce((a,p)=>a+p.total,0)}; }).filter(f=>f.v>0).sort((a,b)=>b.v-a.v) : null;
-  const recientes = DB.pedidos.filter(dashScope).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
-  const kpi = (ico_, cls, t, v, d) => `<div class="dk"><span class="dk-i ${cls}">${ico_}</span><div class="dk-b"><span class="dk-t">${t}</span><b class="dk-v tnum">${v}</b>${d}</div></div>`;
   const ahora = new Date();
-  return `
+  const dato = (t, v, d) => `<div><dt>${t}</dt><dd><b class="tnum">${v}</b>${d}</dd></div>`;
+  return `<div class="dz">
   <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="false">Mi día</a><a href="#dashboard" role="tab" aria-selected="true">Dashboard</a><a href="#panel" role="tab" aria-selected="false">Avance</a></div>
-  <header class="dash-h"><div><p class="eyebrow">${esc(ambito)}</p><h1>Dashboard</h1><p class="muted small">Ventas ${R.comp}${pp.length?'':' (ese período no tiene ventas: los % aparecen cuando haya con qué comparar)'}. Actualizado a las ${ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}</p></div>
-    <div class="dash-f">${esAdmin()?`<select class="input" id="dash-vend" aria-label="Ruta o vendedor"><option value="todos">Todas las rutas</option>${DB.vendedores.filter(v=>v.activo!==false).map(v=>`<option value="${esc(v.id)}" ${dashVend===v.id?'selected':''}>${esc(v.nombre)}${v.ruta?' · '+esc(v.ruta):''}</option>`).join('')}</select>`:''}
-      <div class="seg" role="group" aria-label="Período">${DASH_PER.map(([k,t])=>`<button type="button" data-a="dash-per" data-k="${k}" aria-pressed="${dashPer===k}">${t}</button>`).join('')}</div></div></header>
+  <header class="dash-h"><div><p class="eyebrow">${esc(ambito)}</p><h1>Dashboard</h1><p class="muted small">Actualizado a las ${ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}</p></div>
+    <div class="dash-f">${esAdmin()?`<select class="input" id="dash-vend" aria-label="Ruta o vendedor"><option value="todos">Todas las rutas</option>${DB.vendedores.filter(v=>v.activo!==false).map(v=>`<option value="${esc(v.id)}" ${dashVend===v.id?'selected':''}>${esc(v.nombre)}${v.ruta?' · '+esc(v.ruta):''}</option>`).join('')}</select>`:''}</div></header>
   ${DB.ejemplo && DB.pedidos.filter(p=>p.demo).length===0 ? `<div class="notice info row between"><span>Con los datos de ejemplo hay pocas ventas. Carga un historial de ejemplo de 12 meses para ver el dashboard completo.</span><button class="btn sm" type="button" data-a="dash-demo">Cargar historial de ejemplo</button></div>`:''}
-  <section class="dkpis" aria-label="Indicadores">
-    ${kpi('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>','i1','Ventas',clp(M.v),dashDelta(M.v,Mp.v))}
-    ${kpi(ico('pedido',22),'i2','Pedidos',M.n.toLocaleString('es-CL'),dashDelta(M.n,Mp.n))}
-    ${kpi(ico('clientes',22),'i3','Clientes atendidos',M.c.toLocaleString('es-CL'),dashDelta(M.c,Mp.c))}
-    ${kpi('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>','i4','Ticket promedio',clp(M.t),dashDelta(M.t,Mp.t))}
-  </section>
-  <div class="dgrid">${esAdmin() && dashVend==='todos' ? cardBonoRutas() : cardBono(esAdmin()?dashVend:DB.actual, {wide:true, nombre:esAdmin()})}</div>
-  <div class="dgrid">${cardCobertura()}</div>
-  ${cardFocos() ? `<div class="dgrid">${cardFocos()}</div>` : ''}
-  <div class="dgrid">
-    <section class="card dg-wide"><div class="row between"><h2>Ventas</h2><span class="muted small tnum">Total ${clp(M.v)}</span></div>${graficoVentas(R, ps)}</section>
-    <section class="card"><h2>Ventas por forma de pago</h2>${donaPagos(ps)}</section>
+  <div class="dz-1">
+    <section class="cuero" aria-label="Ventas del período">
+      <div class="cu-h"><h2>Ventas</h2><div class="seg" role="group" aria-label="Período">${DASH_PER.map(([k,t])=>`<button type="button" data-a="dash-per" data-k="${k}" aria-pressed="${dashPer===k}">${t}</button>`).join('')}</div></div>
+      <div class="cu-t"><div class="cu-v">${rodillo(clp(M.v))}<p>${dashDelta(M.v,Mp.v)}<span>${Mp.v?R.comp:''}</span></p></div>
+        <dl class="cu-d">${dato('Pedidos',M.n.toLocaleString('es-CL'),Mp.n?dashDelta(M.n,Mp.n):'')}${dato('Clientes',M.c.toLocaleString('es-CL'),Mp.c?dashDelta(M.c,Mp.c):'')}${dato('Ticket promedio',clp(M.t),Mp.t?dashDelta(M.t,Mp.t):'')}</dl></div>
+      ${graficoVentas(R, ps, pp)}
+    </section>
+    ${cardHoy(venc)}
   </div>
+  ${correaMeta()}
   <div class="dgrid">
     <section class="card"><div class="row between"><h2>Productos más vendidos</h2>${hayCosto?`<div class="seg" role="group" aria-label="Ordenar por">${[['venta','Venta'],['ganancia','Ganancia']].map(([k,t])=>`<button type="button" data-a="dash-prodv" data-v="${k}" aria-pressed="${dashProdV===k}">${t}</button>`).join('')}</div>`:''}</div>
       ${hayCosto && dashProdV==='ganancia' ? `<p class="rk-sum tnum">Ganancia estimada <b>${clpG(Math.round(gan))}</b> · margen <b>${ventaCon?Math.round(gan/ventaCon*100):0}%</b> (costo cargado en el ${ventaTot?Math.round(ventaCon/ventaTot*100):0}% de lo vendido)</p>${ranking(topG, clpG, Math.round(gan))}` : ranking(top, clp, totProd)}</section>
+    <div class="dz-col">
     ${porVend ? `<section class="card"><h2>Ventas por vendedor</h2>${ranking(porVend, clp, porVend.reduce((a,f)=>a+f.v,0))}</section>` : ''}
     <section class="card"><div class="row between"><h2>Cobranza</h2><a class="link" href="#documentos">Ver documentos →</a></div>
       <div class="cob"><div><span class="dk-t">Por cobrar</span><b class="tnum">${clp(deuda.reduce((a,p)=>a+saldoPed(p),0))}</b><span class="muted small">${plural(deuda.length,'documento')}</span></div>
       <div><span class="dk-t">Vencido</span><b class="tnum" style="color:${venc.length?'#D92D20':'inherit'}">${clp(venc.reduce((a,p)=>a+saldoPed(p),0))}</b><span class="muted small">${plural(venc.length,'documento')}</span></div></div>
       ${venc.length?`<ul class="barras" style="margin-top:12px">${venc.slice(0,3).map(p=>`<li class="row between"><span class="bar-t">${esc(cli(p.clienteId)?.nombre||'—')}<small class="muted">${esc(nroDoc(p))} · ${fechaDM(new Date(p.fecha))}</small></span><b class="tnum">${clp(saldoPed(p))}</b></li>`).join('')}</ul>`:''}
     </section>
+    </div>
+    <section class="card"><h2>Ventas por forma de pago</h2>${donaPagos(ps)}</section>
   </div>
+  <div class="dz-2">${cardCobertura()}<div class="dz-col">${esAdmin() && dashVend==='todos' ? cardBonoRutas() : cardBono(esAdmin()?dashVend:DB.actual, {wide:true, nombre:esAdmin()})}${cardFocos()||''}</div></div>
   ${cardUltVentas(dashScope)}
-  <footer class="dash-foot">© ${ahora.getFullYear()} ${esc(DB.empresa?.razon||'Rumbo')} · Rumbo v${VERSION} · Datos guardados en este teléfono</footer>`;
+  <footer class="dash-foot">© ${ahora.getFullYear()} ${esc(DB.empresa?.razon||'Rumbo')} · Rumbo v${VERSION} · Datos guardados en este teléfono</footer></div>`;
 }
 /* Historial de ejemplo (solo con datos de ejemplo): 12 meses de ventas pagadas, marcadas demo:true */
 function cargarHistorialDemo(){

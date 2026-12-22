@@ -1166,3 +1166,33 @@ test('menú lateral en PC: se contrae, lo recuerda y llega a todas las pantallas
   expect(new URL(page.url()).hash).toBe('#vendedores');
   expect(e).toEqual([]);
 });
+
+test('dashboard de cuero: cifras, meta y pendientes cuadran con los datos', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234');
+  await page.evaluate(() => { location.hash = '#dashboard'; });
+  await page.locator('[data-a="dash-demo"]').click();
+  const num = t => Number(t.replace(/[^\d]/g, ''));
+  for (const k of ['7', 'hoy', '180', '30']) {
+    await page.locator(`.cuero [data-k="${k}"]`).click();
+    await expect(page.locator(`.cuero [data-k="${k}"]`)).toHaveAttribute('aria-pressed', 'true');
+  }
+  const esperado = await page.evaluate(() => {
+    const D = RutaApp._test.db(), h = new Date(); h.setHours(0,0,0,0); const n = new Date(), M = new Date(n.getFullYear(), n.getMonth(), 1);
+    const ok = D.pedidos.filter(p => !p.anulado && !p.anterior), vs = D.vendedores.filter(v => v.activo !== false && v.ruta && (v.metaMes || v.meta)).map(v => v.id);
+    return { v30: ok.filter(p => new Date(p.fecha) >= new Date(h.getTime() - 29*864e5) && new Date(p.fecha) < new Date(h.getTime() + 864e5)).reduce((a,p) => a+p.total, 0),
+      mes: ok.filter(p => new Date(p.fecha) >= M && vs.includes(p.vendedorId)).reduce((a,p) => a+p.total, 0) };
+  });
+  expect(num(await page.locator('.cuero .rod .lat-vo').textContent())).toBe(Math.round(esperado.v30));
+  expect(num(await page.locator('.co-r b').first().textContent())).toBe(Math.round(esperado.mes));
+  await expect(page.locator('.cuero .g-antes')).toHaveCount(1);
+  await expect(page.locator('.ho-p a[href="#cobranza"]').first()).toBeVisible();
+  await page.addScriptTag({ content: AXE });
+  for (const t of ['light', 'dark', 'sol']) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, t); await page.waitForTimeout(300);
+    expect(await page.evaluate(() => axe.run('.dz', { runOnly: ['wcag2a', 'wcag2aa'] }).then(r => r.violations.filter(x => ['serious','critical'].includes(x.impact)).map(x => x.id + ' ' + x.nodes.map(n => n.target).join())))).toEqual([]);
+  }
+  for (const w of [320, 412, 820, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); }
+  await page.locator('#dash-vend').selectOption({ index: 2 }); await expect(page.locator('.cuero')).toBeVisible();
+  expect(e).toEqual([]);
+});

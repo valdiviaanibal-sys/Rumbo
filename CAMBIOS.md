@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.51 (versión interna 2.173.0 · 22-12-2026)
+- **Dashboard «tablero de cuero».** Panel de ventas en cuero verde con costura, cifra que gira al cambiar, indicadores, período y gráfico con la línea del período anterior.
+  - **Correa de meta:** avance del mes contra la suma de metas del filtro, con marca del ritmo esperado a hoy (días hábiles) y lo que falta por día.
+  - **Hoy:** visitas por ruta (o próximos clientes) y pendientes: vencidos, por vencer en 7 días, entregas, ventas sin facturar y traspasos.
+  - **Orden nuevo:** ventas → meta → productos, vendedores, cobranza y pagos → cobertura, bono y focos → últimas ventas. No se quitó ningún dato.
+  - **Vista «Hoy»:** la línea llega hasta la hora actual; ya no cae a $0 en las horas que faltan.
+  - **Modo sol:** sin textura ni sombras.
+
 ## 2.50 (versión interna 2.172.0 · 22-12-2026)
 - **Menú lateral curvo.** Panel flotante con lados curvos, resaltado que se desliza, grupos plegables, buscador de pantallas (tecla «/» en PC), avisos reales por pantalla y tarjeta con ventas de hoy y clientes visitados.
   - **PC y tablet:** se contrae a una barra de íconos con etiquetas; la elección se guarda en el equipo.
