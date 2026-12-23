@@ -92,6 +92,8 @@ test('funciona sin internet después de la primera apertura', async ({ page, con
   await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
   await page.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, null, { timeout: 20000 });
   await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
+  /* esperar a que el service worker controle la página y tenga la app guardada (como un teléfono real tras la 1ª apertura) */
+  await page.waitForFunction(async () => { if (!navigator.serviceWorker.controller) return false; const ks = await caches.keys(); for (const k of ks) { const c = await caches.open(k); if (await c.match('index.html')) return true; } return false; }, null, { timeout: 20000 });
   await context.setOffline(true);
   await page.reload();
   await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo, null, { timeout: 15000 });
