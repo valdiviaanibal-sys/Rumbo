@@ -437,6 +437,7 @@ function vMas(){
     ]],
     ['Ventas y cobranza', [
       ['catalogo','Catálogo para clientes', Object.keys(FP).length?'Fotos y carrito, se envía por WhatsApp':'Precios con carrito, se envía por WhatsApp', 'catalogo','#DB2777', ''],
+      ['asistente','Asistente de WhatsApp', (()=>{ const n = wbPendTotal(); return n ? plural(n,'pendiente')+' por revisar · demo' : 'Bot que atiende a tus clientes · demo'; })(), 'bot','#128C4A', wbPendTotal()?String(wbPendTotal()):''],
       ['cobranza','Cobranza', cart.length ? plural(cart.length,'cliente')+' · '+clp(cart.reduce((a,r)=>a+r.total,0)) : 'Sin deudas pendientes', 'cobranza','#16A34A', venc?'Vencido '+clp(venc):''],
       ['documentos','Documentos emitidos', 'Buscar, reimprimir y reenviar', 'documentos','#0891B2', ''],
       ['perdidas','Venta perdida', (()=>{ const t = resumenPerdidas(perdidasDe(DB.actual, desdeDias(7))).reduce((a,r)=>a+r.monto,0); return t ? 'Últimos 7 días: '+clp(t) : 'Lo que pidieron y no tenías'; })(), 'perdidas','#E11D48', ''],

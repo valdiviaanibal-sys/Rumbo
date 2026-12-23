@@ -1,5 +1,16 @@
 # Rumbo — registro de cambios
 
+## 2.54 (versión interna 2.176.0 · 23-12-2026)
+- **Asistente de WhatsApp (DEMO)** en Más → Asistente de WhatsApp. Simula el bot que atendería a tus clientes, con la estética de WhatsApp (claro y oscuro). Tú escribes como el cliente y responde al instante con los datos reales de Rumbo, sin internet y sin costo:
+  - **Saldo:** total, documentos pendientes con vencimiento y el **estado de cuenta en PDF**.
+  - **Precios:** el precio para ese cliente (especial u oferta) y si hay disponible.
+  - **Ofertas** vigentes y especiales del cliente.
+  - **Pedidos en lenguaje normal:** «quiero 10 pan bauducco y 2 cajas de tic tac». Entiende cantidades, cajas/displays y palabras como «una», «dos». Si hay productos parecidos **pregunta cuál** en vez de adivinar.
+  - **¿Cuándo pasan?:** próximo día de ruta y el vendedor de su ruta.
+  - **Hablar con el vendedor** (o si no entiende dos veces): queda aviso en la bandeja.
+  - **Nada se factura solo:** los pedidos quedan en «📥 Por aprobar». Al aprobar se convierten en **encargo** con alarma su día de ruta; al rechazar, el cliente recibe aviso.
+  - Botón «Borrar datos del demo».
+
 ## 2.53 (versión interna 2.175.0 · 23-12-2026)
 - **Comprobante PAGADO adjunto por WhatsApp.** Al completar el pago de una factura, el botón ahora es «Enviar comprobante PAGADO por WhatsApp»:
   - Genera el **PDF de la factura con una franja verde PAGADA** bajo el encabezado: fecha del pago, medio, monto y si la cuenta quedó al día o el saldo restante.

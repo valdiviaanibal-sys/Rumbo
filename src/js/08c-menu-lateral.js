@@ -9,7 +9,7 @@ const LAT_MOVIL = matchMedia('(max-width:880px)');
 const LAT = [
   { items:[['inicio','Inicio','inicio'],['clientes','Clientes del día','clientes'],['pedido','Nuevo pedido','pedido']] },
   { g:'ruta', t:'Mi ruta', i:'mapa', items:[['jornada','Jornada'],['checklist','Check List Flota'],['mapa','Mapa de la ruta'],['reparto','Reparto de pendientes'],['recorrido','Recorrido GPS'],['cierre','Cierre de jornada']] },
-  { g:'ventas', t:'Ventas y cobranza', i:'cobranza', items:[['cobranza','Cobranza'],['documentos','Documentos emitidos'],['catalogo','Catálogo para clientes'],['perdidas','Venta perdida'],['coberturas','Coberturas'],['competencia','Exhibición y competencia']] },
+  { g:'ventas', t:'Ventas y cobranza', i:'cobranza', items:[['cobranza','Cobranza'],['documentos','Documentos emitidos'],['catalogo','Catálogo para clientes'],['asistente','Asistente WhatsApp'],['perdidas','Venta perdida'],['coberturas','Coberturas'],['competencia','Exhibición y competencia']] },
   { g:'stock', t:'Stock y caja', i:'stock', items:[['stock','Mi stock'],['abastecimiento','Abastecimiento'],['traspasos','Traspasos de stock'],['merma','Merma y conteo'],['caja','Movimientos de caja'],['qr','Códigos QR']] },
   { g:'avance', t:'Resultados', i:'panel', items:[['dashboard','Dashboard'],['panel','Avance del mes'],['bono','Mi bono del mes']] },
   { g:'admin', t:'Administración', i:'equipo', items:[['productos','Productos y precios'],['vendedores','Vendedores']] }

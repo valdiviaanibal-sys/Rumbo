@@ -1231,3 +1231,38 @@ test('Mi día y Avance: mismo estilo, meta igual en las tres pestañas, sin desb
   await expect(page.locator('.dz-dia .sig-card')).toBeVisible();
   expect(e).toEqual([]);
 });
+
+test('asistente de WhatsApp (demo): saldo, precio, pedido por aprobar y aprobación a encargo', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page); await checklistHecho(page);
+  const cid = await page.evaluate(() => { const D = RutaApp._test.db(), v = D.vendedores.find(x => x.id === D.actual), c = D.clientes.find(x => x.ruta === v.ruta);
+    D.pedidos.push({ id: 'wbd1', nro: 9801, fecha: new Date(Date.now() - 40*864e5).toISOString(), vendedorId: D.actual, clienteId: c.id, items: [], neto: 42017, iva: 7983, total: 50000, pago: 'credito', doc: 'factura', pagado: false });
+    D.productos.push({ sku: 'WB1', desc: 'Pan Bauducco Molde 500g', precio: 2000, disp: 1 }, { sku: 'WB2', desc: 'Tic Tac Frutas 16g', precio: 500, disp: 12 });
+    D.stock[D.actual] = D.stock[D.actual] || {}; D.stock[D.actual].WB1 = { fisico: 50, transito: 0 }; D.stock[D.actual].WB2 = { fisico: 120, transito: 0 };
+    RutaApp._test.guardar(); location.hash = '#asistente'; return c.id; });
+  await page.selectOption('#wb-cli', cid);
+  const decir = async t => { const n = await page.locator('.wb-m.bot').count(); await page.fill('#wb-in', t); await page.press('#wb-in', 'Enter'); await expect.poll(() => page.locator('.wb-m.bot').count()).toBeGreaterThan(n); await expect(page.locator('#wb-typing')).toHaveCount(0); };
+  await decir('cuanto debo?');
+  await expect(page.locator('.wb-m.bot').filter({ hasText: 'saldo pendiente' }).last()).toContainText('$50.000');
+  await expect(page.locator('.wb-docb').last()).toContainText('Estado_de_cuenta');
+  await decir('precio del pan bauducco');
+  await expect(page.locator('.wb-m.bot').last()).toContainText('Pan Bauducco Molde 500g');
+  await decir('quiero 10 molde bauducco y 2 cajas de tic tac frutas');
+  /* hay dos «tic tac frutas»: pregunta cuál, no adivina */
+  await expect(page.locator('.wb-m.bot').last()).toContainText('varias opciones');
+  await page.locator('.wb-chip', { hasText: 'Tic Tac Frutas 16g' }).click();
+  await expect(page.locator('.wb-m.bot').last()).toContainText('Tu pedido');
+  const ult = page.locator('.wb-m.bot').last();
+  await expect(ult).toContainText('10 un'); await expect(ult).toContainText('2 displays x12'); await expect(ult).toContainText('$32.000');
+  await page.locator('.wb-chip', { hasText: 'Confirmar pedido' }).click();
+  await expect(page.locator('.wb-m.bot').last()).toContainText('Pedido recibido');
+  expect(await page.evaluate(() => RutaApp._test.db().encargos.filter(x => x.origen === 'bot').length)).toBe(0); /* nunca factura ni encarga solo */
+  await decir('quiero hablar con alguien');
+  await page.locator('[data-a="wb-tab"][data-k="band"]').click();
+  await expect(page.locator('.wb-ped')).toHaveCount(1); await expect(page.locator('.wb-av')).toHaveCount(1);
+  await page.locator('[data-a="wb-aprobar"]').click();
+  const enc = await page.evaluate(() => RutaApp._test.db().encargos.filter(x => x.origen === 'bot').map(x => [x.estado, x.total, x.items.length]));
+  expect(enc).toEqual([['pendiente', 32000, 2]]);
+  await expect(page.locator('.wb-ped')).toHaveCount(0);
+  expect(e).toEqual([]);
+});
