@@ -62,6 +62,14 @@ function pdfDoc(p){
   tx(fFecha(p.fecha)+'  -  '+fHora(p.fecha)+' hrs',bx+98,79,{s:8.5,c:'#4a5468',al:'c'});
   tx(p.doc==='pendiente'?'PENDIENTE DE FACTURAR':p.dte?.manual?(p.doc==='boleta'?'Boleta':'Factura')+' electronica N° '+p.dte.folio:dteOficial(p)?'Timbre electronico SII':'Documento interno',bx+98,91,{s:7,b:1,c:p.doc==='pendiente'?'#b45309':'#6b7589',al:'c'});
   y = 126;
+  /* 2.175: franja PAGADA (comprobante de pago para el cliente) */
+  if (p.pagado && vigente(p)){
+    const fP = typeof fpFecha==='function' ? fpFecha(p) : null, med = typeof fpMedios==='function' ? fpMedios(p) : (MEDIOS[m]||m||'');
+    rect(0,112,W,26,'#118544'); rect(M,118,62,14,'#ffffff'); tx('PAGADA',M+31,128.3,{s:8.5,b:1,c:'#118544',al:'c',tc:0.8});
+    tx('Pago recibido'+(fP?' el '+fFecha(fP):'')+(med&&med!=='—'?'  -  '+med:'')+'  -  '+clp(p.total),M+72,128.6,{s:8.5,b:1,c:'#ffffff'});
+    if (!p.dte?.folio && typeof deudaCliente==='function'){ const dq = deudaCliente(p.clienteId); tx(dq>0?'Saldo de la cuenta: '+clp(dq):'Cuenta al dia',W-M,128.6,{s:8,c:'#d7f3e2',al:'r'}); }
+    y = 150;
+  }
 
   /* ---- cliente y venta ---- */
   const hB = 96, wB = (CW-10)/2;

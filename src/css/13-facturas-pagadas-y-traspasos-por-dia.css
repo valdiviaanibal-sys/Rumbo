@@ -207,3 +207,11 @@
 :root[data-theme="dark"] .sg-chips button{color:var(--fg)}
 :root[data-theme="dark"] .sg-chips button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#0B1220}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .sg-chips button{color:var(--fg)}:root:not([data-theme="light"]):not([data-theme="sol"]) .sg-chips button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#0B1220}}
+
+/* 2.175: enviar comprobante PAGADO */
+.fp-wa-box{display:grid;gap:6px}
+.fp-wa-nota{margin:0;font-size:.8rem;line-height:1.35;color:var(--muted);text-align:center}
+.fp-wa-nota a{color:inherit;font-weight:600;text-decoration:underline;white-space:nowrap}
+.fp-wa-box .btn.wa{background:#0F7A41;border-color:#0F7A41;color:#fff;font-size:1rem;gap:8px;min-height:54px;box-shadow:0 6px 16px -8px rgba(15,122,65,.7)}
+.fp-wa-box .btn.wa svg{width:22px;height:22px;margin-right:0!important;flex:none}
+.fp-wa-box .btn.wa:active{transform:translateY(1px)}

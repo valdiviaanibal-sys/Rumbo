@@ -1,5 +1,14 @@
 # Rumbo — registro de cambios
 
+## 2.53 (versión interna 2.175.0 · 23-12-2026)
+- **Comprobante PAGADO adjunto por WhatsApp.** Al completar el pago de una factura, el botón ahora es «Enviar comprobante PAGADO por WhatsApp»:
+  - Genera el **PDF de la factura con una franja verde PAGADA** bajo el encabezado: fecha del pago, medio, monto y si la cuenta quedó al día o el saldo restante.
+  - Abre el menú **Compartir** con el PDF + el mensaje de confirmación («te adjunto el comprobante con el sello PAGADA»). Eliges el chat del cliente (WhatsApp no permite adjuntar archivos desde un enlace directo, por eso se elige el chat).
+  - Si el teléfono no acepta PDF y mensaje juntos, envía el PDF y el mensaje queda **copiado** para pegarlo. Si no hay Compartir, guarda el PDF y abre el chat del cliente con instrucciones.
+  - Cobros en lote: va un PDF por cada factura pagada.
+  - Sigue disponible «o solo el mensaje» (abre el chat directo sin PDF). También en la bandeja «Facturas pagadas» de Inicio.
+  - Cualquier PDF de una factura pagada (Documentos → PDF) ahora lleva la franja PAGADA.
+
 ## 2.52 (versión interna 2.174.0 · 22-12-2026)
 - **Mi día y Avance con el estilo «tablero de cuero»**, para que las tres pestañas de inicio se vean iguales.
   - **Mi día:** panel de cuero con los anillos como instrumentos, correa de la meta del mes (reemplaza la barra «Venta del mes») y pendientes en una tarjeta junto al panel en PC.

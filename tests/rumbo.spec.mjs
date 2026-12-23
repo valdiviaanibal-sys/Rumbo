@@ -738,9 +738,19 @@ test('facturas pagadas: aviso al completar el pago, sello, bandeja en Inicio y b
   await expect(page.locator('.fp-av')).toBeVisible();
   await expect(page.locator('.fp-av h2')).toContainText('Pago completo');
   await expect(page.locator('.fp-deuda')).toBeVisible();
-  await expect(page.locator('.fp-av a.btn.wa')).toHaveAttribute('href', /wa\.me\/.*text=.*PAGADA/);
+  await expect(page.locator('.fp-av .fp-wa-nota a')).toHaveAttribute('href', /wa\.me\/.*text=.*PAGADA/);
+  /* 2.175: el botón comparte el PDF con franja PAGADA + el mensaje */
+  await page.evaluate(() => { window.__sh = null; navigator.canShare = () => true; navigator.share = async d => { window.__sh = { n: d.files.length, nom: d.files[0].name, tipo: d.files[0].type, pdf: await d.files[0].text(), txt: d.text }; }; });
+  await page.locator('.fp-av [data-a="fp-wa-pdf"]').click();
+  await expect.poll(() => page.evaluate(() => window.__sh && window.__sh.n)).toBe(1);
+  const sh = await page.evaluate(() => window.__sh);
+  expect(sh.tipo).toBe('application/pdf'); expect(sh.nom).toMatch(/_PAGADA\.pdf$/);
+  expect(sh.pdf).toContain('(PAGADA)'); expect(sh.pdf).toContain('Pago recibido el');
+  expect(sh.txt).toContain('adjunto el comprobante'); expect(sh.txt).toContain('*PAGADA*');
+  expect(await page.evaluate(() => !!RutaApp._test.db().pedidos.find(p => p.id === 'fp1').fpEnviado)).toBe(true);
   await page.locator('.fp-av [data-a="panel-cerrar"]').click();
   await expect(page.locator('.fp-card')).toBeVisible();
+  await expect(page.locator('.fp-card [data-a="fp-wa-pdf"]').first()).toContainText('comprobante PAGADO');
   await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#documentos'; });
   /* sello y filtro en Documentos */
   await expect(page.locator('.fp-sello.sm').first()).toBeVisible();

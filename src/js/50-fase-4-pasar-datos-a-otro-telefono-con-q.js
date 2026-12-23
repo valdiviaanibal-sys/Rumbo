@@ -587,6 +587,7 @@ document.addEventListener('click', async e=>{
     case 'pago': { const st = estadoPago(el.dataset.ctx); st.pago = el.dataset.k; if (el.dataset.ctx==='cb') renderCobro(); else render(); break; }
     case 'quitar-foto': { const st = estadoPago(el.dataset.ctx); st.foto = null; if (el.dataset.ctx==='cb') renderCobro(); else render(); break; }
     case 'cobrar': { const pc = DB.pedidos.find(x=>x.id===id); if (pc && (pc.pagado || saldoPed(pc)<=0)){ fpYaPagada(pc); break; } cobroSt = {id, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break; }
+    case 'fp-wa-pdf': await fpEnviarPdf(fpDeIds(id)); break;
     case 'fp-wa': { const pw = DB.pedidos.find(x=>x.id===id); if (pw) window.open(fpUrlWa([pw]), '_blank', 'noopener'); break; }
     case 'fp-ver': $('#panel').hidden = true; cobroSt = null; docSel = id; docVolver = vistaActual(); docAbrir = true; irA('documentos'); window.scrollTo(0,0); break;
     case 'fp-visto': fpMarcarVisto(); render(); toast('Listo. Te avisaremos de las próximas facturas pagadas.'); break;
