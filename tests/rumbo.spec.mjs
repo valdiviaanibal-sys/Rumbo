@@ -1247,6 +1247,7 @@ test('asistente de WhatsApp (demo): saldo, precio, pedido por aprobar y aprobaci
   await expect(page.locator('.wb-docb').last()).toContainText('Estado_de_cuenta');
   await decir('precio del pan bauducco');
   await expect(page.locator('.wb-m.bot').last()).toContainText('Pan Bauducco Molde 500g');
+  await expect(page.locator('.wb-pc', { hasText: 'Pan Bauducco Molde 500g' }).locator('.wb-st')).toHaveText(/Disponible/); /* 2.178: antes siempre decía «Consultar» */
   await decir('quiero 10 molde bauducco y 2 cajas de tic tac frutas');
   /* hay dos «tic tac frutas»: pregunta cuál, no adivina */
   await expect(page.locator('.wb-m.bot').last()).toContainText('varias opciones');

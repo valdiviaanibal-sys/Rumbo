@@ -1,5 +1,8 @@
 # Rumbo — registro de cambios
 
+## 2.56 (versión interna 2.178.0 · 23-12-2026)
+- **Asistente de WhatsApp: disponibilidad corregida.** Mostraba siempre «Consultar disponibilidad» aunque hubiera stock: comparaba mal el dato del stock. Ahora revisa el camión del **vendedor de la ruta del cliente** (no el de quien está conectado, por ejemplo el administrador) y descuenta lo apartado por entregas pendientes. También avisa «confirmar stock» en el pedido solo cuando de verdad falta. Revisado el resto de la app: el error estaba solo en el asistente.
+
 ## 2.55 (versión interna 2.177.0 · 23-12-2026)
 - **Asistente de WhatsApp: mejor visualización.**
   - El chat se ajusta al alto exacto de la pantalla, entre la barra superior y la inferior: la caja para escribir ya no queda tapada por el menú, tampoco con el teclado abierto ni con letra grande en el teléfono.

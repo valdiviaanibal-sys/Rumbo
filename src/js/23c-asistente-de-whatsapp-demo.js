@@ -39,8 +39,10 @@ function wbBuscarS(q, max){
     return {p, s: s ? s + (ofertaActiva(p)?0.2:0) : 0};
   }).filter(x=>x.s>=Math.min(3, T.length*2)).sort((a,b)=>b.s-a.s).slice(0, max||5);
 }
+/* stock disponible en el camión del vendedor de la ruta del cliente (descuenta lo apartado por entregas pendientes) */
+function wbStock(cid, sku){ const v = wbVendDe(cli(cid)), vid = v.id || DB.actual; const s = stkVer(vid, sku); return Math.max(0, (s.fisico||0) - (typeof pteReservado==='function' ? pteReservado(vid, sku) : 0)); }
 function wbProdCard(p, cid){
-  const pc = precioCliente(p, cid), st = (typeof stkVenta==='function' ? stkVenta(p.sku) : 1);
+  const pc = precioCliente(p, cid), st = wbStock(cid, p.sku);
   return {sku:p.sku, desc:p.desc, precio:pc.precio, tipo:pc.tipo, antes: pc.precio<p.precio ? p.precio : 0, disp: p.disp>1 ? p.disp : 0, ok: st>0};
 }
 
@@ -72,7 +74,7 @@ function wbPreguntaAmb(){
 }
 function wbMostrarCarro(c, noEnc){
   const its = wbArmarItems(wbSt.ctx.carro||[], c.id); if (!its.length) return [{t:'Todavía no tengo productos en tu pedido. ¿Qué te mando?'}];
-  const sinStock = its.filter(l=>typeof stkVenta==='function' && stkVenta(l.sku) < unidadesItem(l.cant,l.modo,l.disp));
+  const sinStock = its.filter(l=>wbStock(c.id, l.sku) < unidadesItem(l.cant,l.modo,l.disp));
   return [{t:'🛒 *Tu pedido*', card:{tipo:'carro', total:totales(its).total, lineas:its.map(l=>({sku:l.sku, desc:l.desc, cant: l.modo==='display' ? l.cant+' '+envNom(l,l.cant)+' x'+l.disp+' ('+unidadesItem(l.cant,l.modo,l.disp)+' un)' : l.cant+' un', pu: l.precio, sub:lineaSubtotal(l), falta: sinStock.includes(l)}))},
     pie:(noEnc&&noEnc.length?'❓ No encontré: '+noEnc.map(x=>'_'+x+'_').join(', ')+'. ¿Me lo describes de otra forma?\n\n':'')+'¿Lo confirmo? También puedes agregar más productos.', chips:['✅ Confirmar pedido','➕ Agregar más','❌ Cancelar']}];
 }

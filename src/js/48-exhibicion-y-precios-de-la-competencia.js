@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.177)', 'inicio', false,
-    AY_LISTA('<b>Asistente de WhatsApp más claro</b>: el chat ocupa toda la pantalla entre las barras (la caja para escribir siempre se ve, también con el teclado abierto). Precios, saldo y pedido llegan como tarjetas: precio grande, etiqueta OFERTA con %, disponible o no, boleta del pedido con total destacado.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.178)', 'inicio', false,
+    AY_LISTA('<b>Asistente: disponibilidad real</b>: ahora muestra «Disponible» según el camión del vendedor de la ruta del cliente (antes decía siempre «Consultar»).',
+      '<b>Asistente de WhatsApp más claro</b>: el chat ocupa toda la pantalla entre las barras (la caja para escribir siempre se ve, también con el teclado abierto). Precios, saldo y pedido llegan como tarjetas: precio grande, etiqueta OFERTA con %, disponible o no, boleta del pedido con total destacado.',
       '<b>Asistente de WhatsApp (demo)</b>: en Más → Asistente de WhatsApp escribe como si fueras un cliente («¿cuánto debo?», «precio del pan», «quiero 10 bauducco y 2 cajas de tic tac», «¿cuándo pasan?»). Responde con los datos reales de Rumbo. Los pedidos quedan en «Por aprobar»; al aprobar se convierten en encargo. Nada se factura solo.',
       '<b>Comprobante PAGADO por WhatsApp</b>: al completar un pago toca «Enviar comprobante PAGADO». Se arma el PDF con la franja verde PAGADA (fecha, medio y monto) y se abre Compartir con el PDF y el mensaje; eliges el chat del cliente. El mensaje también queda copiado por si WhatsApp no lo pega solo.',
       '<b>Mi día y Avance con el estilo del dashboard</b>: las tres pestañas ahora se ven iguales, con el panel de cuero y la correa de la meta del mes. En Mi día, lo que requiere atención va junto al panel en PC y justo debajo en el teléfono. En Avance ves la venta acumulada, el cierre estimado y los días hábiles que quedan.',
