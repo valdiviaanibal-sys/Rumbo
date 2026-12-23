@@ -66,7 +66,7 @@ function navs(actual){
   const pen = pendientes();
   menuLateral(actual);
   const abajo = [['inicio','Inicio','inicio'],['clientes','Clientes','clientes'],['pedido','Pedido','pedido'],['abastecimiento','Abastec.','abast'],['mas','Más','mas']];
-  const enMas = ['mas','ayuda','recorrido','mapa','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil'].includes(actual);
+  const enMas = ['mas','ayuda','recorrido','mapa','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil','asistente'].includes(actual);
   $('#bottom').innerHTML = abajo.map(([k,t,i])=>{
     const cur = k===actual || (k==='mas' && enMas) || (k==='inicio' && (actual==='dashboard' || actual==='panel'));
     const dot = (k==='abastecimiento' && pen.abastecimiento) || (k==='mas' && (pen.jornada||pen.checklist));

@@ -1,5 +1,12 @@
 # Rumbo — registro de cambios
 
+## 2.55 (versión interna 2.177.0 · 23-12-2026)
+- **Asistente de WhatsApp: mejor visualización.**
+  - El chat se ajusta al alto exacto de la pantalla, entre la barra superior y la inferior: la caja para escribir ya no queda tapada por el menú, tampoco con el teclado abierto ni con letra grande en el teléfono.
+  - Selector de cliente compacto en una línea; cabecera del chat en una sola línea («en línea»).
+  - **Tarjetas** en vez de texto corrido: productos con precio grande, etiqueta **OFERTA −%** o «Precio especial», precio anterior tachado, display y disponibilidad con color; **pedido como boleta** (producto, cantidad, precio c/u, subtotal y total destacado); **saldo** con total grande, vencido en rojo y cada factura con su vencimiento.
+  - «Asistente» marca la pestaña Más en la barra inferior.
+
 ## 2.54 (versión interna 2.176.0 · 23-12-2026)
 - **Asistente de WhatsApp (DEMO)** en Más → Asistente de WhatsApp. Simula el bot que atendería a tus clientes, con la estética de WhatsApp (claro y oscuro). Tú escribes como el cliente y responde al instante con los datos reales de Rumbo, sin internet y sin costo:
   - **Saldo:** total, documentos pendientes con vencimiento y el **estado de cuenta en PDF**.

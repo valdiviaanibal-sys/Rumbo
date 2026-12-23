@@ -39,10 +39,9 @@ function wbBuscarS(q, max){
     return {p, s: s ? s + (ofertaActiva(p)?0.2:0) : 0};
   }).filter(x=>x.s>=Math.min(3, T.length*2)).sort((a,b)=>b.s-a.s).slice(0, max||5);
 }
-function wbLineaPrecio(p, cid){
-  const pc = precioCliente(p, cid), disp = p.disp>1 ? p.disp : 0, st = (typeof stkVenta==='function' ? stkVenta(p.sku) : 1);
-  const tag = pc.tipo==='especial' ? ' _(precio especial para ti)_' : pc.tipo==='oferta' ? ' 🔥 *OFERTA* (antes '+clp(p.precio)+')' : '';
-  return '• *'+p.desc+'*\n   '+clp(pc.precio)+' c/u'+(disp?' · display x'+disp+' = '+clp(pc.precio*disp):'')+tag+'\n   '+(st>0?'✅ Disponible':'⏳ Consultar disponibilidad');
+function wbProdCard(p, cid){
+  const pc = precioCliente(p, cid), st = (typeof stkVenta==='function' ? stkVenta(p.sku) : 1);
+  return {sku:p.sku, desc:p.desc, precio:pc.precio, tipo:pc.tipo, antes: pc.precio<p.precio ? p.precio : 0, disp: p.disp>1 ? p.disp : 0, ok: st>0};
 }
 
 /* ---------- pedido en lenguaje natural ---------- */
@@ -74,17 +73,13 @@ function wbPreguntaAmb(){
 function wbMostrarCarro(c, noEnc){
   const its = wbArmarItems(wbSt.ctx.carro||[], c.id); if (!its.length) return [{t:'Todavía no tengo productos en tu pedido. ¿Qué te mando?'}];
   const sinStock = its.filter(l=>typeof stkVenta==='function' && stkVenta(l.sku) < unidadesItem(l.cant,l.modo,l.disp));
-  return [{t:'🛒 *Tu pedido:*\n\n'+wbResumenCarro(its)+(noEnc&&noEnc.length?'\n\n❓ No encontré: '+noEnc.map(x=>'_'+x+'_').join(', ')+'. ¿Me lo describes de otra forma?':'')+(sinStock.length?'\n\n⏳ '+sinStock.map(l=>l.desc).join(', ')+': hay que confirmar disponibilidad.':'')+'\n\n¿Lo confirmo? También puedes agregar más productos.', chips:['✅ Confirmar pedido','➕ Agregar más','❌ Cancelar']}];
+  return [{t:'🛒 *Tu pedido*', card:{tipo:'carro', total:totales(its).total, lineas:its.map(l=>({sku:l.sku, desc:l.desc, cant: l.modo==='display' ? l.cant+' '+envNom(l,l.cant)+' x'+l.disp+' ('+unidadesItem(l.cant,l.modo,l.disp)+' un)' : l.cant+' un', pu: l.precio, sub:lineaSubtotal(l), falta: sinStock.includes(l)}))},
+    pie:(noEnc&&noEnc.length?'❓ No encontré: '+noEnc.map(x=>'_'+x+'_').join(', ')+'. ¿Me lo describes de otra forma?\n\n':'')+'¿Lo confirmo? También puedes agregar más productos.', chips:['✅ Confirmar pedido','➕ Agregar más','❌ Cancelar']}];
 }
 function wbArmarItems(lst, cid){
   return lst.map(x=>{ const p = prod(x.sku); if (!p) return null; const pc = precioCliente(p, cid);
     return Object.assign({sku:p.sku, desc:p.desc, cant:x.cant, modo:x.modo, disp:p.disp||1, precio:pc.precio}, pc.precio<p.precio?{precioLista:p.precio}:{}, pc.tipo==='especial'?{especial:true}:{}, p.promo?{promo:{n:p.promo.n, m:p.promo.m}}:{});
   }).filter(Boolean);
-}
-function wbResumenCarro(items){
-  const t = totales(items);
-  return items.map((l,i)=>(i+1)+'. *'+l.desc+'*\n    '+(l.modo==='display' ? l.cant+' '+envNom(l,l.cant)+' x'+l.disp+' ('+unidadesItem(l.cant,l.modo,l.disp)+' un)' : l.cant+' un')+' · '+clp(lineaSubtotal(l))).join('\n')
-    + '\n━━━━━━━━━━━━━━\n*Total estimado: '+clp(t.total)+'* _(IVA incl.)_';
 }
 
 /* ---------- motor de respuestas ---------- */
@@ -119,8 +114,8 @@ function wbResponder(txt){
     const d = deudaInfo(c.id); wbSt.fallos = 0;
     if (!d || !d.total) return [{t:'🎉 Tu cuenta está *al día*: no tienes facturas pendientes. ¡Gracias por tu puntualidad!', chips:['🔥 Ofertas','🛒 Hacer un pedido']}];
     const h0 = new Date().setHours(0,0,0,0);
-    const L = d.pend.slice(0,5).map(p=>{ const v = venceDe(p), dd = v ? Math.round((h0-v)/DIA_MS) : 0; return '• '+docEtiqueta(p)+' del '+fechaDMA(fechaLocal(p.fecha))+' — *'+clp(saldoPed(p))+'*'+(dd>0?' ⚠️ vencida hace '+plural(dd,'día'):v?' · vence el '+fechaDMA(fechaLocal(new Date(v).toISOString())):''); });
-    R.push({t:'Tu saldo pendiente es *'+clp(d.total)+'*'+(d.vencido?' (vencido: *'+clp(d.vencido)+'*)':'')+'.\n\n'+L.join('\n')+(d.pend.length>5?'\n… y '+plural(d.pend.length-5,'documento')+' más.':'')});
+    R.push({t:'Este es tu saldo pendiente 👇', card:{tipo:'saldo', total:d.total, vencido:d.vencido||0, mas: Math.max(0, d.pend.length-5),
+      docs: d.pend.slice(0,5).map(p=>{ const v = venceDe(p), dd = v ? Math.round((h0-v)/DIA_MS) : 0; return {doc:docEtiqueta(p), fecha:fechaDMA(fechaLocal(p.fecha)), monto:saldoPed(p), venc: dd>0 ? 'Vencida hace '+plural(dd,'día') : (v ? 'Vence el '+fechaDMA(fechaLocal(new Date(v).toISOString())) : ''), mal: dd>0}; })}});
     R.push({doc:{tipo:'cta', nombre:'Estado_de_cuenta_'+String(c.nombre).replace(/[^\w]+/g,'_').slice(0,24)+'.pdf', det:plural(d.pend.length,'documento')+' · '+clp(d.total)}});
     R.push({t:'Puedes pagar por transferencia o a tu vendedor en la próxima visita. ¿Algo más?', chips:['🚚 ¿Cuándo pasan?','👤 Hablar con el vendedor']});
     return R;
@@ -134,7 +129,7 @@ function wbResponder(txt){
     wbSt.fallos = 0;
     const of = DB.productos.filter(p=>ofertaActiva(p) || precioCliente(p,c.id).tipo==='especial').slice(0,6);
     if (!of.length) return [{t:'Por ahora no hay ofertas vigentes. Pregúntame por cualquier producto y te digo su precio 🙂', chips:['🛒 Hacer un pedido']}];
-    return [{t:'🔥 *Ofertas para ti esta semana:*\n\n'+of.map(p=>wbLineaPrecio(p, c.id)).join('\n\n')+'\n\nPara pedir, escribe por ejemplo: _'+wbEjemplo()+'_', chips:['🛒 Hacer un pedido']}];
+    return [{t:'🔥 *Ofertas para ti esta semana*', card:{tipo:'prods', items:of.map(p=>wbProdCard(p, c.id))}, pie:'Para pedir, escribe por ejemplo:\n_'+wbEjemplo()+'_', chips:['🛒 Hacer un pedido']}];
   }
   /* pedido con cantidades */
   const pp = /\d|\b(una?|dos|tres|cuatro|cinco|seis|diez|doce)\s+\w/.test(n) ? wbParsePedido(txt) : {items:[], noEnc:[], amb:[]};
@@ -152,7 +147,7 @@ function wbResponder(txt){
   const enc = wbBuscar(txt, 4);
   if (enc.length){
     wbSt.fallos = 0;
-    return [{t:(enc.length>1?'Encontré estos productos:\n\n':'')+enc.map(p=>wbLineaPrecio(p, c.id)).join('\n\n')+'\n\n¿Cuántos te mando? Escribe por ejemplo _'+'6 '+enc[0].desc.split(' ').slice(0,2).join(' ').toLowerCase()+'_', chips:['🛒 Hacer un pedido']}];
+    return [{t: enc.length>1 ? 'Encontré '+enc.length+' productos:' : 'Aquí está 👇', card:{tipo:'prods', items:enc.map(p=>wbProdCard(p, c.id))}, pie:'¿Cuántos te mando? Escribe por ejemplo _6 '+enc[0].desc.split(' ').slice(0,2).join(' ').toLowerCase()+'_', chips:['🛒 Hacer un pedido']}];
   }
   if (/^(hola|buen|hey|alo|ola|saludos)/.test(n)) return [wbBienvenida(c)];
   if (/gracias|chao|adios|nos vemos/.test(n)) return [{t:'¡De nada! 🙌 Que tengas un buen día. Aquí estoy cuando me necesites.'}];
@@ -199,7 +194,19 @@ function wbRechazar(id){
 function wbClientes(){ return DB.clientes.filter(c=>wbVisible(c.id)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))); }
 function wbBurbuja(m){
   if (m.doc) return `<div class="wb-m bot"><div class="wb-b wb-doc"><button type="button" class="wb-docb" data-a="wb-doc" data-k="${esc(m.doc.tipo)}"><span class="wb-pdf" aria-hidden="true">PDF</span><span><b>${esc(m.doc.nombre)}</b><small>${esc(m.doc.det||'')}</small></span></button><time>${wbHora(m.f)}</time></div></div>`;
-  return `<div class="wb-m ${m.de==='yo'?'yo':'bot'}"><div class="wb-b">${wbFmt(m.t)}<time>${wbHora(m.f)}${m.de==='yo'?' <span class="wb-ticks" aria-label="leído">✓✓</span>':''}</time></div></div>`;
+  return `<div class="wb-m ${m.de==='yo'?'yo':'bot'}"><div class="wb-b${m.card?' wb-ancha':''}">${m.t?`<div class="wb-tx">${wbFmt(m.t)}</div>`:''}${m.card?wbCardHtml(m.card):''}${m.pie?`<div class="wb-tx wb-pie">${wbFmt(m.pie)}</div>`:''}<time>${wbHora(m.f)}${m.de==='yo'?' <span class="wb-ticks" aria-label="leído">✓✓</span>':''}</time></div></div>`;
+}
+function wbCardHtml(k){
+  if (k.tipo==='prods') return `<div class="wb-pcs">${k.items.map(x=>`<div class="wb-pc">${fotoHtml(x.sku,52)}<div class="wb-pc-i"><b class="wb-pc-n">${esc(x.desc)}</b>
+    <div class="wb-pc-p"><span class="wb-precio">${clp(x.precio)}</span><small>c/u</small>${x.tipo==='oferta'?`<span class="wb-tag of">OFERTA${x.antes?' −'+Math.round((1-x.precio/x.antes)*100)+'%':''}</span>`:x.tipo==='especial'?'<span class="wb-tag es">Precio especial</span>':''}</div>
+    ${x.antes?`<s class="wb-antes">Antes ${clp(x.antes)}</s>`:''}${x.disp?`<span class="wb-pc-d">Display x${x.disp} · <b>${clp(x.precio*x.disp)}</b></span>`:''}
+    <span class="wb-st ${x.ok?'ok':'no'}">${x.ok?'● Disponible':'● Consultar disponibilidad'}</span></div></div>`).join('')}</div>`;
+  if (k.tipo==='carro') return `<div class="wb-rec">${k.lineas.map(l=>`<div class="wb-rl">${fotoHtml(l.sku,40)}<div class="wb-rl-i"><b>${esc(l.desc)}</b><span>${esc(l.cant)} · ${clp(l.pu)} c/u${l.falta?' · <em>confirmar stock</em>':''}</span></div><b class="wb-rl-s">${clp(l.sub)}</b></div>`).join('')}
+    <div class="wb-rt"><span>Total estimado <small>IVA incl.</small></span><b>${clp(k.total)}</b></div></div>`;
+  if (k.tipo==='saldo') return `<div class="wb-sal"><div class="wb-sal-h"><span>Saldo pendiente</span><b>${clp(k.total)}</b>${k.vencido?`<em>Vencido ${clp(k.vencido)}</em>`:''}</div>
+    ${k.docs.map(d=>`<div class="wb-sd"><div><b>${esc(d.doc)}</b><span>Emitida el ${esc(d.fecha)}</span></div><div class="r"><b>${clp(d.monto)}</b>${d.venc?`<span class="${d.mal?'mal':''}">${esc(d.venc)}</span>`:''}</div></div>`).join('')}
+    ${k.mas?`<p class="wb-sd-mas">… y ${plural(k.mas,'documento')} más</p>`:''}</div>`;
+  return '';
 }
 const wbChips = ch => ch && ch.length ? `<div class="wb-chips" role="group" aria-label="Respuestas rápidas">${ch.map(x=>`<button type="button" class="wb-chip" data-a="wb-chip" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
 function wbBandejaHtml(){
@@ -223,20 +230,34 @@ function vAsistente(){
   const c = cli(wbSt.cid);
   if (c && !wbSt.msgs.length){ const w = wbBienvenida(c); wbSt.msgs.push({de:'bot', t:w.t, f:new Date().toISOString()}); wbSt.chips = w.chips; }
   const np = wbPendTotal();
-  return `<div class="wb">
+  setTimeout(wbAjustar, 0);
+  return `<div class="wb wb-${wbSt.tab}">
     <div class="wb-top"><h1>Asistente de WhatsApp</h1><span class="wb-demo">DEMO</span></div>
     <p class="small muted" style="margin:-4px 0 10px">Escribe como si fueras el cliente. El asistente responde con los datos reales de Rumbo: saldos, precios, ofertas, día de ruta y pedidos.</p>
     <div class="seg wb-tabs" role="tablist"><button type="button" role="tab" data-a="wb-tab" data-k="chat" aria-pressed="${wbSt.tab==='chat'}">💬 Chat</button><button type="button" role="tab" data-a="wb-tab" data-k="band" aria-pressed="${wbSt.tab==='band'}">📥 Por aprobar${np?` <span class="wb-n">${np}</span>`:''}</button></div>
     ${wbSt.tab==='band' ? `<div id="wb-band">${wbBandejaHtml()}</div>` : `
-    <div class="field wb-cli"><label for="wb-cli">Escribes como el cliente</label><select class="input" id="wb-cli">${L.map(x=>`<option value="${esc(x.id)}"${x.id===wbSt.cid?' selected':''}>${esc(x.nombre)}${deudaCliente(x.id)>0?' · debe '+clp(deudaCliente(x.id)):''}</option>`).join('')}</select></div>
+    <div class="field wb-cli"><label for="wb-cli">Escribes como el cliente</label><select class="input" id="wb-cli" aria-label="Escribes como el cliente">${L.map(x=>`<option value="${esc(x.id)}"${x.id===wbSt.cid?' selected':''}>${esc(x.nombre)}${deudaCliente(x.id)>0?' · debe '+clp(deudaCliente(x.id)):''}</option>`).join('')}</select></div>
     <div class="wb-phone">
-      <div class="wb-head"><span class="wb-av-ico" aria-hidden="true">${esc((wbEmp()[0]||'R').toUpperCase())}</span><div><b>${esc(wbEmp())}</b><small id="wb-estado">en línea · responde al instante</small></div><button type="button" class="wb-reset" data-a="wb-reiniciar" aria-label="Reiniciar conversación" title="Reiniciar conversación">↺</button></div>
+      <div class="wb-head"><span class="wb-av-ico" aria-hidden="true">${esc((wbEmp()[0]||'R').toUpperCase())}</span><div><b>${esc(wbEmp())}</b><small id="wb-estado">en línea</small></div><button type="button" class="wb-reset" data-a="wb-reiniciar" aria-label="Reiniciar conversación" title="Reiniciar conversación">↺</button></div>
       <div class="wb-msgs" id="wb-msgs" aria-live="polite">${wbSt.msgs.map(wbBurbuja).join('')}<div id="wb-chips-box">${wbChips(wbSt.chips)}</div></div>
       <form class="wb-in" id="wb-form" autocomplete="off"><input class="input" id="wb-in" placeholder="Escribe un mensaje" aria-label="Mensaje del cliente" enterkeyhint="send"><button type="submit" class="wb-send" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button></form>
     </div>
     <details class="wb-ej"><summary>Ideas para probar</summary><ul>${['¿Cuánto debo?','Precio del '+((DB.productos[0]?.desc||'pan').split(' ')[0].toLowerCase()),'¿Tienen ofertas?',wbEjemplo(),'¿Cuándo pasan?','Quiero hablar con alguien'].map(x=>`<li><button type="button" class="wb-chip" data-a="wb-chip" data-k="${esc(x)}">${esc(x)}</button></li>`).join('')}</ul></details>`}
   </div>`;
 }
+/* El chat ocupa justo el alto visible entre la barra superior y la barra inferior (también con el teclado abierto) */
+function wbAjustar(fijar){
+  const ph = $('.wb-phone'), cl = $('.wb-cli'); if (!ph || !cl) return;
+  const vv = window.visualViewport, alto = vv ? vv.height : innerHeight;
+  const top = document.querySelector('header.top'), hTop = top ? top.getBoundingClientRect().height : 0;
+  const bot = $('#bottom'), hBot = bot && getComputedStyle(bot).display!=='none' && alto > 520 ? (innerHeight - bot.getBoundingClientRect().top) : 0;
+  const hCli = cl.getBoundingClientRect().height;
+  ph.style.height = Math.max(360, Math.round(alto - hTop - hBot - hCli - 22)) + 'px';
+  if (fijar !== false){ const y = cl.getBoundingClientRect().top + scrollY - hTop - 6; window.scrollTo({top: Math.max(0, y)}); }
+  wbScroll();
+}
+if (window.visualViewport) visualViewport.addEventListener('resize', ()=>{ if (location.hash==='#asistente' && wbSt.tab==='chat') wbAjustar(); });
+addEventListener('resize', ()=>{ if (location.hash==='#asistente' && wbSt.tab==='chat') wbAjustar(false); });
 function wbScroll(){ const m = $('#wb-msgs'); if (m) m.scrollTop = m.scrollHeight; }
 function wbPush(m){
   m.f = m.f || new Date().toISOString(); wbSt.msgs.push(m);
@@ -252,11 +273,11 @@ async function wbEnviar(txt){
   let R; try { R = wbResponder(txt); } catch(err){ console.warn('asistente', err); R = [{t:'Uy, tuve un problema para responder. Le aviso a tu vendedor 🙏'}]; }
   for (let i = 0; i < R.length; i++){
     await new Promise(r=>setTimeout(r, i ? 450 : 750));
-    $('#wb-typing')?.remove(); const m = R[i]; wbPush({de:'bot', t:m.t, doc:m.doc});
+    $('#wb-typing')?.remove(); const m = R[i]; wbPush({de:'bot', t:m.t, doc:m.doc, card:m.card, pie:m.pie});
     if (i < R.length-1){ box?.insertAdjacentHTML('beforeend', '<div class="wb-m bot" id="wb-typing"><div class="wb-b wb-dots"><i></i><i></i><i></i></div></div>'); wbScroll(); }
     if (m.chips) wbSt.chips = m.chips;
   }
-  if (est) est.textContent = 'en línea · responde al instante';
+  if (est) est.textContent = 'en línea';
   if (wbSt.chips?.length && box){ box.insertAdjacentHTML('beforeend', `<div id="wb-chips-box">${wbChips(wbSt.chips)}</div>`); wbScroll(); }
   wbOcupado = false; $('#wb-in')?.focus({preventScroll:true});
 }
