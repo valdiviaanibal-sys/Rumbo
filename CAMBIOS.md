@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.58 (versión interna 2.180.0 · 24-12-2026)
+- **Auditoría visual con letra grande**: recorre 30 pantallas **y sus paneles de detalle** (documento, encargo, factura pagada, por entregar, traspaso, caja, bono…) como administrador y vendedor, con letra grande (125%), a 340/360 px y en modo oscuro. Busca palabras partidas letra por letra, elementos aplastados, desbordes y errores. Además se revisó que el precio unitario salga igual en todas las salidas.
+- Encontrado y corregido:
+  - **Botón «Entregado ✓» aplastado** en el detalle del documento (se partía «En-tre-ga-do» en vertical): su contenedor podía encogerse junto a nombres largos. Ya no se encoge ni se parte.
+  - **Texto de precio demasiado largo** en la entrega: ahora una sola línea corta «1 disp x12 · $293 c/u · $3.516». Se quitaron las notas internas («según el nombre», «igual que…») de todos los documentos y del ticket.
+  - **Encargo por WhatsApp sin precio unitario** en líneas por display: ahora incluye «($293 c/u)» igual que el comprobante y la confirmación.
+- Prueba automática nueva: ticket, WhatsApp, confirmación y encargo deben mostrar el mismo precio unitario. Resultado final: 0 palabras partidas, 0 desbordes, 0 errores y 0 fallas de contraste en todos los modos; 60 pruebas OK.
+
 ## 2.57 (versión interna 2.179.0 · 24-12-2026)
 - **Precio unitario también en productos cuyo nombre no dice las unidades.** Caso real: en una confirmación, «Tic Tac Diversión Frutas **12 Uds.** 16 G» mostraba «display $3.516 · $293 c/u», pero «Tic Tac Menta 16 G» y «Tic Tac Naranja 16 G» no, porque están en *display x1* y su nombre no dice cuántas trae.
   - Ahora Rumbo deduce las unidades del **producto hermano**: misma marca (2 primeras palabras), mismo gramaje y precio de display parecido (±15%). Solo si todos los hermanos coinciden; si hay dudas, no adivina. Aplica en confirmación por WhatsApp, ticket, PDF, encargos y detalle del documento.

@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.179)', 'inicio', false,
-    AY_LISTA('<b>Precio unitario en todos los display</b>: si el nombre no dice las unidades (ej. «Tic Tac Menta 16 G» en display x1), Rumbo las toma del producto hermano de la misma marca, gramaje y precio. En Productos → «Corregir display x1» aparecen con la sugerencia y puedes cambiar el número antes de corregir.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.180)', 'inicio', false,
+    AY_LISTA('<b>Entrega más clara</b>: el botón «Entregado ✓» ya no se aplasta con nombres largos o letra grande, y cada línea muestra corto «1 disp x12 · $293 c/u». El encargo por WhatsApp también muestra el precio unitario.',
+      '<b>Precio unitario en todos los display</b>: si el nombre no dice las unidades (ej. «Tic Tac Menta 16 G» en display x1), Rumbo las toma del producto hermano de la misma marca, gramaje y precio. En Productos → «Corregir display x1» aparecen con la sugerencia y puedes cambiar el número antes de corregir.',
       '<b>Asistente: disponibilidad real</b>: ahora muestra «Disponible» según el camión del vendedor de la ruta del cliente (antes decía siempre «Consultar»).',
       '<b>Asistente de WhatsApp más claro</b>: el chat ocupa toda la pantalla entre las barras (la caja para escribir siempre se ve, también con el teclado abierto). Precios, saldo y pedido llegan como tarjetas: precio grande, etiqueta OFERTA con %, disponible o no, boleta del pedido con total destacado.',
       '<b>Asistente de WhatsApp (demo)</b>: en Más → Asistente de WhatsApp escribe como si fueras un cliente («¿cuánto debo?», «precio del pan», «quiero 10 bauducco y 2 cajas de tic tac», «¿cuándo pasan?»). Responde con los datos reales de Rumbo. Los pedidos quedan en «Por aprobar»; al aprobar se convierten en encargo. Nada se factura solo.',

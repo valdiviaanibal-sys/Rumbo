@@ -38,7 +38,7 @@ const clpU = v => clp(Math.round(v));
 /* texto corto para documentos: «Caja x12: $6.248 · Unitario: $521» */
 function txtPreciosLinea(l){
   const x = preciosLinea(l); if (!x) return '';
-  return (x.env.charAt(0).toUpperCase()+x.env.slice(1))+' x'+x.disp+': '+clp(x.pDisp)+' · Unitario: '+clpU(x.pUnit)+(x.inferido?(x.ref?' ('+x.disp+' un, igual que '+x.ref.desc+')':' ('+x.disp+' un según el nombre)'):'');
+  return (x.env.charAt(0).toUpperCase()+x.env.slice(1))+' x'+x.disp+' '+clp(x.pDisp)+' · '+clpU(x.pUnit)+' c/u';
 }
 
 /* ---------- Asistente de corrección ---------- */

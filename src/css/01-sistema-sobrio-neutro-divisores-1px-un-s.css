@@ -292,3 +292,8 @@ td.cat-env{min-width:170px}
 .hist>li{padding:12px;border-radius:12px;background:var(--surface-2)}
 .hist ul{margin:6px 0 0;padding-left:18px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* 2.180: el botón «Entregado ✓ / Pendiente» nunca se aplasta (su envoltorio podía encogerse junto a textos largos) */
+.ent-l>span:first-child{flex:1 1 auto}
+.ent-l .ent-b{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ent-l .btn{white-space:nowrap}

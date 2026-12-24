@@ -37,7 +37,7 @@ function encTextoCliente(e){
   const L = [];
   if (emp.razon) L.push('*'+String(emp.razon).toUpperCase()+'*', '');
   L.push('📝 *PEDIDO RECIBIDO · '+encNro(e)+'*', '', 'Hola '+saludo+', recibimos tu pedido por WhatsApp. Queda así:', '');
-  e.items.forEach((l,i)=>{ const xp = preciosLinea(l); L.push((i+1)+'. *'+l.desc+'*', '    '+(xp ? l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+clp(xp.pDisp)+' c/'+envNom(l,1) : unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un × '+clp(l.precio))+' = *'+clp(lineaSubtotal(l))+'*'); });
+  e.items.forEach((l,i)=>{ const xp = preciosLinea(l); L.push((i+1)+'. *'+l.desc+'*', '    '+(xp ? l.cant+' '+envNom(l,l.cant)+' x'+xp.disp+' · '+clp(xp.pDisp)+' c/'+envNom(l,1)+' ('+clpU(xp.pUnit)+' c/u)' : unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un × '+clp(l.precio))+' = *'+clp(lineaSubtotal(l))+'*'); });
   L.push('', '━━━━━━━━━━━━━━━━━━━━', '*Total estimado: '+clp(e.total)+'* _(IVA incluido)_', '━━━━━━━━━━━━━━━━━━━━', '');
   L.push('🚚 *Entrega:* '+(e.para ? encDiaTx(e.para) : 'en tu próxima visita')+(dirCli(c)?'\n📍 '+dirCli(c):''));
   L.push('🧾 La factura o boleta se emite al momento de la entrega.');

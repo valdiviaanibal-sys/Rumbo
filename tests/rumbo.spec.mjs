@@ -1283,3 +1283,17 @@ test('2.179: display x1 sin unidades en el nombre toma las del producto hermano'
   await page.getByRole('button', { name: /Revisar|Corregir/ }).first().click().catch(() => {});
   expect(e).toEqual([]);
 });
+
+test('2.180: el precio unitario sale igual en ticket, WhatsApp, confirmación y encargo', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234');
+  const r = await page.evaluate(() => { const T = RutaApp._test, D = T.db();
+    D.productos.push({ sku: 'TU1', desc: 'Tic Tac Uva Frutas 12 Uds. 16 G', precio: 3516, disp: 1 }, { sku: 'TU2', desc: 'Tic Tac Uva Menta 16 G', precio: 3516, disp: 1 });
+    const c = D.clientes[0], its = ['TU1', 'TU2'].map(s => ({ sku: s, desc: D.productos.find(p => p.sku === s).desc, cant: 1, modo: 'display', disp: 1, precio: 3516 }));
+    const p = { id: 'tu', nro: 9601, fecha: new Date().toISOString(), vendedorId: D.actual, clienteId: c.id, items: its, neto: 5909, iva: 1123, total: 7032, pago: 'efectivo', doc: 'boleta', entregado: true };
+    const en = { id: 'tue', nro: 961, creado: new Date().toISOString(), vendedorId: D.actual, clienteId: c.id, items: its, neto: 5909, iva: 1123, total: 7032, para: new Date().toISOString().slice(0, 10), estado: 'pendiente' };
+    D.pedidos.push(p); (D.encargos ||= []).push(en); T.guardar();
+    return { ticket: T.textoTicket(p), wa: T.textoWhatsApp(p), conf: T.textoConfirma(p), enc: T.encTextoCliente(en) }; });
+  for (const [k, txt] of Object.entries(r)) { const n = (txt.match(/\$293 c\/u/g) || []).length; expect(n, k).toBe(2); expect(txt, k).not.toMatch(/según el nombre|igual que/); }
+  expect(e).toEqual([]);
+});
