@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,B
 @media (prefers-color-scheme:dark){.trx{background:#16264d;color:#a9c1ff}}
 .badge{position:absolute;top:8px;left:8px;background:var(--of);color:#fff;font:700 11px inherit;font-family:inherit;padding:3px 7px;border-radius:7px}
 .info{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.d{font-weight:650;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.d{font-weight:650;font-size:13.5px;line-height:1.25;overflow-wrap:break-word}
 .sku{color:var(--muted);font-size:11px}
 .pm{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#FFF1E6;color:#B5410B;font-size:11px;font-weight:700}
 .pr{margin-top:auto;display:flex;flex-direction:column;gap:1px}

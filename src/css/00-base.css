@@ -241,7 +241,7 @@ td.r,th.r{text-align:right} tr.err td{background:var(--row-err)}
 .mes-ls{list-style:none;margin:8px 0 0;padding:0}.mes-ls li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .mes-ck{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--accent-fg);font-size:17px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0}
 .mes-ck[aria-pressed="true"]{background:var(--ok,#16a34a);border-color:var(--ok,#16a34a)}
-.mes-ls .nm{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.mes-ls small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.mes-ls .nm{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:break-word}.mes-ls small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .mes-ls .mt{text-align:right;font-size:13px;font-weight:700;white-space:nowrap}
 .cl-days button{flex:1 1 0;min-width:40px;min-height:52px;padding:6px 2px 8px;border:0;background:transparent;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;border-radius:8px 8px 0 0;font:inherit}
 .cl-days button span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
@@ -276,7 +276,7 @@ td.r,th.r{text-align:right} tr.err td{background:var(--row-err)}
 .cli-main{min-width:0;display:flex;flex-direction:column;gap:2px}
 .cli-name{margin:0;font-size:15px;font-weight:600;letter-spacing:-.005em;color:var(--fg)}
 .cli.hecho .cli-name{color:var(--muted)}
-.cli-meta{margin:0;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.cli-meta{margin:0;font-size:13px;color:var(--soft);overflow-wrap:break-word}
 .cli-tel{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;text-decoration:none;border-bottom:1px dotted var(--line-2)}
 .cli-tel:hover{color:var(--accent)}
 .cli-state{margin:4px 0 0;display:flex;align-items:center;gap:8px;font-size:12px}
@@ -357,3 +357,6 @@ details[open]>summary::after{content:"−"}
 }
 @keyframes cmenuUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cmenu{animation:none}}
+/* 2.181: botones de filtro (seg) — cada opción en una sola línea; si no caben, pasan completas a la fila siguiente */
+.seg{max-width:100%}
+.seg button{flex:0 1 auto;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}

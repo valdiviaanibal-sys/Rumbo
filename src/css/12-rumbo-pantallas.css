@@ -151,7 +151,7 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 /* --- 2.133: formas de pago sin desbordes: columnas según el tamaño de letra (2 si la letra del teléfono es grande) --- */
 .pago-grid{font-size:13px;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr))}
 .pago-grid .pago-t{min-width:0;overflow:hidden}
-.pago-grid .pago-l{display:block;max-width:100%;hyphens:manual;overflow-wrap:anywhere}
+.pago-grid .pago-l{display:block;max-width:100%;hyphens:manual;overflow-wrap:break-word}
 
 /* --- 2.135: letra grande del teléfono (Android/iPhone) --- */
 /* Cajas de cifras: columnas según el tamaño de letra; las cifras nunca se cortan con «…» */
@@ -173,8 +173,9 @@ details.ocultable>summary::after,details.ocultable>summary::before{display:none!
 /* Cierre: «Antes de cerrar · 3 de 6 listos» sin montarse */
 .ck-lh{flex-wrap:wrap;gap:2px 10px}
 /* Selectores (Hoy/7 días/30 días/Todo…): columnas según tamaño de letra; con letra grande quedan en pares */
-.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.4em),1fr))}
-.seg>*{min-width:0}
+/* 2.181: cada opción en UNA línea, ancho según su texto; llenan la fila y las que no caben bajan completas (antes: columnas fijas de 5,4 letras que partían «Sin confirmar · 0»). */
+.seg{display:flex;flex-wrap:wrap}
+.seg>*{flex:1 1 auto;min-width:0;white-space:nowrap}
 
 /* --- 2.137: catálogo web al día y publicar con un toque --- */
 .cw-pubw{display:grid;gap:8px;margin:4px 0 12px}
@@ -362,3 +363,5 @@ html,body{overflow-x:clip}
 .bs-man input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#000;color:#fff;font:inherit;font-size:20px;letter-spacing:.08em;padding:0 12px;font-variant-numeric:tabular-nums}
 .bs-man .cc-btn{flex:none;width:90px}
 .bs-man small{font-size:12.5px;min-height:1.2em;color:#FFD43B}.bs-man small[data-k="2"]{color:#2BD576}
+/* 2.181: filtros dentro de formularios: mismo criterio (antes columnas fijas de 84px) */
+.field .seg:not(.seg-v){display:flex;flex-wrap:wrap}

@@ -59,7 +59,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 .sig-b b{font-size:19px;line-height:1.2}.sig-acc{gap:8px;flex-wrap:wrap;margin-top:10px}.sig-acc .btn{flex:1 1 auto}
 @media (max-width:380px){.an svg{width:76px;height:76px}.an-c{width:76px;height:76px}.an-c b{font-size:15px}}
 .pd-cli-q{margin:4px 0 12px}
-.ficha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 16px}.ficha-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ficha-g b{font-size:15px;overflow-wrap:anywhere}
+.ficha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 16px}.ficha-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ficha-g b{font-size:15px;overflow-wrap:break-word}
 .deuda-det{grid-column:1/-1;margin-top:4px;min-width:0}.deuda-det>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent-ink);padding:6px 0}.deuda-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.deuda .deuda-l .btn{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}.deuda .deuda-l .btn.ghost{background:transparent}.deuda-l li{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);display:grid;gap:4px;min-width:0}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
@@ -244,7 +244,7 @@ body.ui-grande .chip{min-height:40px}
 .icb-l.hecho{opacity:.6}.icb-l.hecho b.mono{text-decoration:line-through}
 .ent-lista{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .ent-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.ent-l>span{min-width:0;overflow-wrap:anywhere}
+.ent-l>span{min-width:0;overflow-wrap:break-word}
 .ent-l .btn{flex:none;border-color:var(--warn-fg,#9a4a06);color:var(--warn-fg,#9a4a06)}
 .ent-l .btn.ok{border-color:var(--ok-fg,#13703f);color:var(--ok-fg,#13703f)}
 .env-ed{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -258,7 +258,7 @@ td.cat-env{min-width:170px}
   .table-wrap tr.cat-tr td:first-child .cat-sku{display:none}
   .cat-m{display:flex;gap:12px;align-items:center;font-weight:400}
   .cat-mt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-  .cat-mt b{font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+  .cat-mt b{font-weight:650;line-height:1.25;overflow-wrap:break-word}
 }
 .prod.agotado .pd-foto img{filter:grayscale(1)}
 .prod.agotado .pd-foto{border-color:#d4d4d4}
@@ -297,3 +297,12 @@ td.cat-env{min-width:170px}
 .ent-l>span:first-child{flex:1 1 auto}
 .ent-l .ent-b{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .ent-l .btn{white-space:nowrap}
+
+/* 2.181: línea de entrega en dos pisos — el nombre usa todo el ancho y las acciones van debajo, a la derecha.
+   Con 1 o 3 botones, letra grande o nombres largos nada se aplasta ni se parte. */
+.ent-l{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
+.ent-l>span:first-child{flex:1 1 100%;min-width:0}
+.ent-l .ent-b{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+.ent-l .ent-b .pte-st{flex:1 1 100%;text-align:left}
+.ent-l .btn{min-height:44px}
+@media (min-width:720px){.ent-l{flex-wrap:nowrap;align-items:center}.ent-l>span:first-child{flex:1 1 auto}.ent-l .ent-b{flex:0 0 auto;max-width:50%}}

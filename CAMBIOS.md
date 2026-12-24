@@ -1,5 +1,13 @@
 # Rumbo — registro de cambios
 
+## 2.59 (versión interna 2.181.0 · 24-12-2026)
+- **Corrección de raíz de textos aplastados** (reporte: «PAPA / FRITA / CORTE…» y «CRUNCHI / S» en la entrega, con «Pendiente» + «Entregué menos…»).
+  - **Línea de entrega en dos pisos:** el nombre usa todo el ancho y los botones van debajo, a la derecha, con 1, 2 o 3 botones, nombres largos y letra muy grande. En pantallas anchas (tablet/PC) vuelve a una sola fila.
+  - **Ninguna palabra se parte a la mitad en toda la app:** 24 reglas que permitían cortar en cualquier letra ahora solo cortan si la palabra sola no cabe en la línea.
+  - **Filtros (Hoy/7 días, Todos/Pagadas/Sin confirmar…):** antes eran columnas fijas de ~5 letras que partían «Sin confirmar · 0» en 3 líneas. Ahora cada opción va en una línea y las que no caben bajan completas.
+  - **Facturas pagadas en Inicio:** con nombres de cliente largos el monto baja a su propia línea en vez de aplastar el nombre.
+- **Auditoría visual reforzada:** ahora incluye letra al 140%, líneas pendientes con nombres largos en mayúsculas, entregas parciales y una regla nueva que detecta textos apilados palabra por palabra. Se comprobó que la versión anterior fallaba esta auditoría y que esta la pasa: 0 problemas en 6 configuraciones (admin/vendedor, letra 100/125/140%, oscuro), 0 errores, 0 desbordes y 0 fallas de contraste. 59 pruebas OK.
+
 ## 2.58 (versión interna 2.180.0 · 24-12-2026)
 - **Auditoría visual con letra grande**: recorre 30 pantallas **y sus paneles de detalle** (documento, encargo, factura pagada, por entregar, traspaso, caja, bono…) como administrador y vendedor, con letra grande (125%), a 340/360 px y en modo oscuro. Busca palabras partidas letra por letra, elementos aplastados, desbordes y errores. Además se revisó que el precio unitario salga igual en todas las salidas.
 - Encontrado y corregido:
