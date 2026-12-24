@@ -1267,3 +1267,19 @@ test('asistente de WhatsApp (demo): saldo, precio, pedido por aprobar y aprobaci
   await expect(page.locator('.wb-ped')).toHaveCount(0);
   expect(e).toEqual([]);
 });
+
+test('2.179: display x1 sin unidades en el nombre toma las del producto hermano', async ({ page }) => {
+  const e = sinErrores(page);
+  await entrar(page, 'admin', '1234');
+  const r = await page.evaluate(() => { const D = RutaApp._test.db(), T = RutaApp._test;
+    D.productos.push({ sku: 'TT1', desc: 'Tic Tac Diversion Frutas 12 Uds. 16 G', precio: 3516, disp: 1 }, { sku: 'TT2', desc: 'Tic Tac Menta 16 G', precio: 3516, disp: 1 },
+      { sku: 'TT3', desc: 'Tic Tac Naranja 16 G', precio: 3516, disp: 1 }, { sku: 'TT4', desc: 'Tic Tac Menta 49 G', precio: 9000, disp: 1 });
+    T.guardar();
+    const L = sku => T.preciosLinea({ sku, desc: D.productos.find(p => p.sku === sku).desc, cant: 1, modo: 'display', disp: 1, precio: 3516 });
+    return { a: L('TT1'), b: L('TT2'), c: L('TT3'), d: L('TT4') }; });
+  expect(Math.round(r.a.pUnit)).toBe(293); expect(Math.round(r.b.pUnit)).toBe(293); expect(Math.round(r.c.pUnit)).toBe(293);
+  expect(r.d).toBeNull(); /* otro gramaje: no adivina */
+  await page.evaluate(() => { location.hash = '#productos'; });
+  await page.getByRole('button', { name: /Revisar|Corregir/ }).first().click().catch(() => {});
+  expect(e).toEqual([]);
+});

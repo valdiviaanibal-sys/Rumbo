@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.57 (versión interna 2.179.0 · 24-12-2026)
+- **Precio unitario también en productos cuyo nombre no dice las unidades.** Caso real: en una confirmación, «Tic Tac Diversión Frutas **12 Uds.** 16 G» mostraba «display $3.516 · $293 c/u», pero «Tic Tac Menta 16 G» y «Tic Tac Naranja 16 G» no, porque están en *display x1* y su nombre no dice cuántas trae.
+  - Ahora Rumbo deduce las unidades del **producto hermano**: misma marca (2 primeras palabras), mismo gramaje y precio de display parecido (±15%). Solo si todos los hermanos coinciden; si hay dudas, no adivina. Aplica en confirmación por WhatsApp, ticket, PDF, encargos y detalle del documento.
+  - **«Corregir display x1»** (Productos/Inicio) ahora también lista esos productos con la sugerencia explicada («Sugerimos 12 porque Tic Tac Diversión Frutas 12 Uds. es de la misma marca, gramaje y precio») y un campo **Unidades por display** editable antes de corregir. Corregirlos deja el display bien configurado para siempre (recomendado).
+
 ## 2.56 (versión interna 2.178.0 · 23-12-2026)
 - **Asistente de WhatsApp: disponibilidad corregida.** Mostraba siempre «Consultar disponibilidad» aunque hubiera stock: comparaba mal el dato del stock. Ahora revisa el camión del **vendedor de la ruta del cliente** (no el de quien está conectado, por ejemplo el administrador) y descuenta lo apartado por entregas pendientes. También avisa «confirmar stock» en el pedido solo cuando de verdad falta. Revisado el resto de la app: el error estaba solo en el asistente.
 

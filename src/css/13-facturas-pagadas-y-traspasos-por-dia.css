@@ -215,3 +215,10 @@
 .fp-wa-box .btn.wa{background:#0F7A41;border-color:#0F7A41;color:#fff;font-size:1rem;gap:8px;min-height:54px;box-shadow:0 6px 16px -8px rgba(15,122,65,.7)}
 .fp-wa-box .btn.wa svg{width:22px;height:22px;margin-right:0!important;flex:none}
 .fp-wa-box .btn.wa:active{transform:translateY(1px)}
+
+/* 2.179: unidades por display editables en «Corregir display x1» */
+.dc-n{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;font-size:.88rem;font-weight:600}
+.dc-n .input{width:96px;min-height:44px;text-align:center;font-size:16px;font-weight:700}
+.dc-ref{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#FFF7E6;border:1px solid #F5C36B;color:#5B3200}
+:root[data-theme="dark"] .dc-ref{background:#3A2A12;border-color:#7A5418;color:#FCE3B5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .dc-ref{background:#3A2A12;border-color:#7A5418;color:#FCE3B5}}
