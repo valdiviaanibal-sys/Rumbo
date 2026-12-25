@@ -325,7 +325,7 @@ async function alTocar(e){
       const q = Number(el.dataset.q)||1; const st = stkVenta(sku).fisico, maxQ = env ? Math.floor(st/pp.disp) : st; carro.items[sku] = {cant:Math.max(1, Math.min(q, maxQ||1)), modo:env?'display':'unidad'}; carro.paso = 2; persistirBorrador(); irA('pedido'); toast('Agregado al pedido de '+c.nombre+'.'); break; }
     case 'vo-ver': vencOfAbierta = vencOfAbierta===id ? null : id; render(); break;
     case 'venc-quitar': { const x = (DB.venc||[]).find(v=>v.id===id); confirmar('Quitar vencimiento', (x?((prod(x.sku)||{}).desc||x.sku)+' · vence '+fechaDMA(x.fecha)+'. ':'')+'Se deja de avisar por este lote.', ()=>{ DB.venc = (DB.venc||[]).filter(v=>v.id!==id); vencEd = null; guardar(); render(); toast('Vencimiento quitado.'); }, 'Quitar'); break; }
-    case 'venc-ed': vencEd = id; render(); setTimeout(()=>{ const f = $('#f-venc-ed'); if (f){ f.scrollIntoView({block:'center'}); $('#ve-fecha')?.focus(); } }, 50); break;
+    case 'venc-ed': vencEd = id; render(); setTimeout(()=>{ const f = $('#f-venc-ed'); if (f){ f.scrollIntoView({block:'center'}); if (!f.contains(document.activeElement)) $('#ve-fecha')?.focus(); } }, 50); break;
     case 'venc-ed-x': vencEd = null; render(); break;
     case 'prod-venc': { const sku = el.dataset.sku; prodVenc = prodVenc===sku ? null : sku; render(); if (prodVenc) setTimeout(()=>{ const f = $('#f-venc-prod'); if (f){ f.scrollIntoView({block:'center'}); $('#pv-fecha')?.focus(); } }, 50); break; }
     case 'correo-codigo': { const c = (DB.correoCierre ||= {}); if (!c.clave){ c.clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,'0')).join(''); guardar(); } copiar(codigoScript(c.clave), el); break; }

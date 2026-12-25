@@ -87,13 +87,15 @@ test('accesibilidad: sin errores graves (axe, WCAG AA)', async ({ page }) => {
   expect(graves).toEqual([]);
 });
 
+/* sin internet recién cuando la app terminó de guardarse (waitForFunction no espera funciones async) */
+const guardada = page => expect.poll(() => page.evaluate(async () => !!navigator.serviceWorker.controller && !!(await caches.match('index.html'))), { timeout: 20000 }).toBe(true);
 test('funciona sin internet después de la primera apertura', async ({ page, context }) => {
   await page.goto('/index.html');
   await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
-  await page.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, null, { timeout: 20000 });
+  await expect.poll(() => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }), { timeout: 20000 }).toBe(true);
   await page.reload(); await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo);
   /* esperar a que el service worker controle la página y tenga la app guardada (como un teléfono real tras la 1ª apertura) */
-  await page.waitForFunction(async () => { if (!navigator.serviceWorker.controller) return false; const ks = await caches.keys(); for (const k of ks) { const c = await caches.open(k); if (await c.match('index.html')) return true; } return false; }, null, { timeout: 20000 });
+  await guardada(page);
   await context.setOffline(true);
   await page.reload();
   await page.waitForFunction(() => window.RutaApp && window.RutaApp._listo, null, { timeout: 15000 });

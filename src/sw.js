@@ -7,7 +7,8 @@ const CACHE = '__CACHE__';
 const BASE = __BASE__;
 const EXTERNOS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => /^(\.\/)?(assets|vendor)\//.test(u) ? u : new Request(u, { cache: 'reload' }))   /* assets y vendor llevan su versión en el nombre: no se descargan dos veces */
+   )).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'rumbo-compartido').map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -166,7 +166,7 @@ test('sin señal: abre de inmediato con señal colgada, con página ajena y sin 
     try { const b = readFileSync('dist' + f); r.writeHead(200, { 'content-type': tipos[f.split('.').pop()] || 'application/octet-stream' }); r.end(b); } catch (_) { r.writeHead(404); r.end(); } });
   await new Promise(x => srv.listen(4191, x)); const c = await browser.newContext({ serviceWorkers: 'allow' }), p = await c.newPage();
   try {
-    await p.goto('http://localhost:4191/'); await listo(p); await p.waitForFunction(async () => !!navigator.serviceWorker.controller && !!(await caches.match('index.html')));
+    await p.goto('http://localhost:4191/'); await listo(p); await expect.poll(() => p.evaluate(async () => !!navigator.serviceWorker.controller && !!(await caches.match('index.html'))), { timeout: 20000 }).toBe(true);
     await p.waitForLoadState('networkidle');
     for (const m of ['lento', 'portal', 'error', 'corte']) { modo = m; if (m === 'corte') { srv.closeAllConnections(); srv.close(); }
       await p.goto('about:blank'); const t = Date.now(); await p.goto('http://localhost:4191/', { waitUntil: 'commit' }); await listo(p); expect(Date.now() - t).toBeLessThan(5000);
