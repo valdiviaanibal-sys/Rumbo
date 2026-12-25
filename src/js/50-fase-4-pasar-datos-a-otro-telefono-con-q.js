@@ -146,7 +146,7 @@ function render_(){
   const m = modo();
   const enApp = m==='app';
   document.querySelector('.top').hidden = !enApp; document.querySelector('.shell').hidden = !enApp; $('#bottom').hidden = !enApp; $('#auth').hidden = enApp;
-  if (!enApp){ $('#auth').innerHTML = m==='setup' ? vSetup() : vLogin(); $('#modal').hidden = true; $('#panel').hidden = true; const f = $(m==='setup'?'#s-nombre':($('#l-usuario').value?'#l-pin':'#l-usuario')); f && f.focus(); return; }
+  if (!enApp){ $('#auth').innerHTML = m==='setup' ? vSetup() : m==='login' ? vLogin() : vBienvenida(); $('#modal').hidden = true; $('#panel').hidden = true; if (m!=='setup' && m!=='login') return; const f = $(m==='setup'?'#s-nombre':($('#l-usuario').value?'#l-pin':'#l-usuario')); f && f.focus(); return; }
   $('#auth').innerHTML = '';
   if (!esAdmin()) DB.actual = sesionUser().id;
   const v = vistaActual();
@@ -170,7 +170,7 @@ function render_(){
   if (v==='mapa'){ mapaSeguirYo(mapaCfg().yo); setTimeout(mapaPintar, 0); } else { mapaSeguirYo(false); if (mapaObj){ try { mapaObj.remove(); } catch(_){} mapaObj = null; } }
 }
 function vistaSegura(v){
-  try { return avisoGuardado() + RENDER[v](); }
+  try { return avisoGuardado() + avisoRescate() + RENDER[v](); }
   catch(e){ regError('Pantalla '+v+': '+(e && e.message), e && e.stack); console.error(e);
     return avisoGuardado()+`<div class="card"><div class="empty"><h3>Esta pantalla tuvo un problema</h3><p>Tus datos están guardados. Vuelve al inicio e inténtalo de nuevo. Si se repite, copia el reporte en Más → Perfil y respaldo → Estado del teléfono.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>`; }
 }
@@ -200,7 +200,13 @@ function abastLinea(sku, delta, modo, fijo){
 }
 
 document.addEventListener('keydown', e=>{ if (e.key==='Escape' && menuCli){ const id = menuCli; menuCli = null; render(); document.querySelector('[data-a=cli-menu][data-id="'+id+'"]')?.focus(); } });
-document.addEventListener('click', async e=>{
+/* 2.182: estas acciones esperan algo (foto, ubicación, red) a mitad de camino: un segundo toque no las repite */
+const UNA_SOLA = new Set(['confirmar-pedido','confirmar-cobro','caja-cupon','dev-guardar','aud-guardar','abrir-jornada','cierre-confirmar','correo-prueba','correo-respaldo','correo-reintentar','nube-subir','nube-restaurar','nube-seguir','copia-restaurar','respaldo-hacer','respaldo-bajar','ck-reintentar']);
+document.addEventListener('click', e=>{
+  const el = e.target.closest && e.target.closest('[data-a]'), a = el && el.dataset.a;
+  return a && UNA_SOLA.has(a) ? unaVez('a:'+a, ()=>alTocar(e)) : alTocar(e);
+});
+async function alTocar(e){
   const nav = e.target.closest('a[href^="#"]');
   if (nav && nav.getAttribute('href')==='#'+vistaActual()){ docSel = null; abSel = null; render(); return; }
   if (menuCli){
@@ -209,6 +215,7 @@ document.addEventListener('click', async e=>{
   }
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
+  if (a.startsWith('bv-')){ await bvAccion(a); return; }
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
   if (a.startsWith('dc-') && dcAccion(a, el)) return;
   if (a.startsWith('trc-') && trcAccion(a, el)) return;
@@ -322,13 +329,17 @@ document.addEventListener('click', async e=>{
     case 'venc-ed-x': vencEd = null; render(); break;
     case 'prod-venc': { const sku = el.dataset.sku; prodVenc = prodVenc===sku ? null : sku; render(); if (prodVenc) setTimeout(()=>{ const f = $('#f-venc-prod'); if (f){ f.scrollIntoView({block:'center'}); $('#pv-fecha')?.focus(); } }, 50); break; }
     case 'correo-codigo': { const c = (DB.correoCierre ||= {}); if (!c.clave){ c.clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,'0')).join(''); guardar(); } copiar(codigoScript(c.clave), el); break; }
-    case 'correo-prueba': { const c = correoCfg(); (DB.colaCorreo ||= []).push({id:uid(), asunto:'Prueba de Rumbo', cuerpo:'Si recibiste este correo, el envío automático del cierre del día está funcionando. Debe venir un PDF adjunto; si no lo trae, actualiza el código del script (paso 2).\n\nRumbo '+VERSION, para:c.para, creado:new Date().toISOString(), pdf:pdfBase64(pdfTexto('PRUEBA DE RESPALDO\nRumbo '+VERSION+'\nSi puedes leer este PDF, el adjunto funciona.','Prueba')), nombre:'prueba_respaldo.pdf'}); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Correo de prueba enviado a '+c.para+'. Revisa tu bandeja (y Spam).' : 'Sin internet: el correo de prueba quedó en cola.', 6000); break; }
-    case 'correo-respaldo': { const c = correoCfg(); if (!correoListo()){ toast('Primero activa el correo.'); break; } const D = datosCierre(), u = D.u||{}; (DB.colaCorreo ||= []).push(Object.assign({id:uid(), asunto:'Respaldo del día · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+clp(D.total), cuerpo:textoCorreoCierre(D, null), para:c.para, creado:new Date().toISOString()}, adjuntoRespaldo(D))); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Respaldo PDF enviado a '+c.para+'.' : 'Sin internet: el respaldo quedó en cola.', 5000); break; }
-    case 'correo-reintentar': { const n = await enviarCorreos(); render(); toast(n ? plural(n,'correo')+' enviado'+(n>1?'s':'')+'.' : 'No se pudo enviar. Revisa la conexión.', 5000); break; }
+    case 'correo-prueba': { const c = correoCfg(); (DB.colaCorreo ||= []).push({id:uid(), asunto:'Prueba de Rumbo', cuerpo:'Si recibiste este correo, el envío automático del cierre del día está funcionando. Debe venir un PDF adjunto; si no lo trae, actualiza el código del script (paso 2).\n\nRumbo '+VERSION, para:c.para, creado:new Date().toISOString(), pdf:pdfBase64(pdfTexto('PRUEBA DE RESPALDO\nRumbo '+VERSION+'\nSi puedes leer este PDF, el adjunto funciona.','Prueba')), nombre:'prueba_respaldo.pdf'}); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Correo de prueba enviado a '+c.para+'. Revisa tu bandeja (y Spam).' : correoMotivo(), 8000); break; }
+    case 'correo-respaldo': { const c = correoCfg(); if (!correoListo()){ toast('Primero activa el correo.'); break; } const D = datosCierre(), u = D.u||{}; (DB.colaCorreo ||= []).push(Object.assign({id:uid(), asunto:'Respaldo del día · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+clp(D.total), cuerpo:textoCorreoCierre(D, null), para:c.para, creado:new Date().toISOString()}, adjuntoRespaldo(D))); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Respaldo PDF enviado a '+c.para+'.' : correoMotivo(), 8000); break; }
+    case 'correo-reintentar': { const n = await enviarCorreos(true); render(); toast(n ? plural(n,'correo')+' enviado'+(n>1?'s':'')+'.' : correoMotivo(), 8000); break; }
     case 'copia-restaurar': await restaurarCopia(el.dataset.k); break;
     case 'fp-zip': try { toast('Preparando ZIP…'); const b = await fotosZip(); bajar(b, 'fotos-productos-'+hoy()+'.zip'); toast(plural(Object.keys(FP).length,'foto')+' en el ZIP.'); } catch(e){ toast('No se pudo armar el ZIP. Revisa la conexión e inténtalo otra vez.'); } break;
     case 'nube-subir': nubeSt.pendiente = true; await nubeSubir('manual'); break;
     case 'nube-auto': { const s = nubeSes(); if (s){ s.auto = s.auto===false; nubeGuardarSes(s); toast(s.auto?'Respaldo automático activado.':'Respaldo automático en pausa: respalda con «Respaldar ahora».'); render(); } break; }
+    case 'nube-seguir': nubeDecidir(false); nubeSt.pendiente = true; await nubeSubir('manual'); break;
+    case 'nube-lista-ver': nubeSt.ocupado = true; nubeSt.error = ''; render(); try { nubeSt.lista = await nubeListar(); } catch(err){ nubeSt.error = err.message; } nubeSt.ocupado = false; render(); break;
+    case 'rescate-ok': RESCATE = null; render(); break;
+    case 'correo-llego': DB.colaCorreo = (DB.colaCorreo||[]).filter(m=>!m.dudoso); DB.correoError = ''; guardar(); render(); toast('Quitado de la cola.'); break;
     case 'nube-lista': nubeSt.lista = null; nubeSt.error = ''; render(); break;
     case 'nube-restaurar': await nubeRestaurar(el.dataset.k); break;
     case 'nube-salir': confirmar('Salir de la cuenta de respaldo', 'Este teléfono deja de respaldar en la nube. Tus respaldos siguen guardados en tu cuenta y puedes volver a entrar cuando quieras.', ()=>{ nubeGuardarSes(null); nubeSt = { ocupado:false, error:'', lista:null, pendiente:false, msg:'' }; render(); }, 'Salir'); break;
@@ -425,7 +436,7 @@ document.addEventListener('click', async e=>{
     case 'exp-prod': exportarProductos(); break;
     /* jornada */
     case 'abrir-jornada': { if (ckBloquea()){ confirmar('Ruta bloqueada', msgCk(), ()=>irA('checklist'), 'Ir al check list', 'Cerrar'); break; }
-      el.disabled=true; el.textContent='Buscando ubicación…'; const g = await gps(); DB.jornadas.push({id:uid(),vendedorId:DB.actual,inicio:new Date().toISOString(),gpsIni:g}); guardar(); render(); toast('Jornada abierta'+(g?'':' (sin GPS)')+'.'); break; }
+      el.disabled=true; el.textContent='Buscando ubicación…'; const g = await conLimite(gps(), 12000); if (jornadaAbierta()) break; DB.jornadas.push({id:uid(),vendedorId:DB.actual,inicio:new Date().toISOString(),gpsIni:g}); guardar(); render(); toast('Jornada abierta'+(g?'':' (sin GPS)')+'.'); break; }
     case 'cerrar-jornada': confirmar('Cerrar jornada','Se registra la hora de término de tu día.', async ()=>{ const g = await gps(); const j = jornadaAbierta(); if (j){ j.fin=new Date().toISOString(); j.gpsFin=g; guardar(); render(); toast('Jornada cerrada.'); } },'Cerrar jornada'); break;
     /* clientes */
     case 'cob-ir': diaSel = 'mes'; break;
@@ -923,7 +934,7 @@ document.addEventListener('click', async e=>{
     case 'respaldo-copiar': copiar(JSON.stringify(DB), el); marcarRespaldo(); break;
     case 'borrar-todo': confirmar('Borrar todos los datos','Se elimina todo lo guardado en este teléfono: productos, clientes, vendedores, pedidos y registros.',()=>{DB=migrar({rutas:['C88','C89','C90'],ck:{config:DB.ck.config,historial:[],cola:[]}});SES=null;guardarSes();guardar();carro=null;render();toast('Datos borrados.');},'Borrar todo'); break;
   }
-});
+}
 document.addEventListener('input', e=>{
   const t = e.target;
   if (t.id==='buscar'){ carro.q = t.value; const q = norm(carro.q); const L = $('#lista-prod'); L.innerHTML = listaPedidoHtml() || '<p class="muted">Sin resultados.</p>'; resultadosBajoBuscador(t, L); }
@@ -1188,15 +1199,14 @@ document.addEventListener('change', e=>{
   if (t.id==='imp-vend'){ imp.vendId=t.value; render(); }
   if (t.name==='politica'){ imp.politica=t.value; render(); }
   if (t.id==='respaldo-subir' && t.files[0]){
-    const fr = new FileReader();
-    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos, comp = crudo._comp; delete crudo._fotos; delete crudo._comp; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ nuevo.trazas = unirTrazas(nuevo.trazas, DB.trazas).t; DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(async n=>{ let k = 0; if (comp && typeof comp==='object') for (const [id,d] of Object.entries(comp)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await FOTOS.put(id, d); k++; } catch(_){} } } render(); toast('Respaldo restaurado'+(n||k?' con '+[n?plural(n,'foto')+' de productos':'', k?plural(k,'comprobante')+' con foto':''].filter(Boolean).join(' y '):'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Rumbo.'); } };
-    fr.readAsText(t.files[0]); t.value='';
+    subirRespaldo(t.files[0]); t.value='';
   }
 });
-document.addEventListener('submit', async e=>{
-  e.preventDefault();
+document.addEventListener('submit', e=>{ e.preventDefault(); return unaVez('f:'+e.target.id, ()=>alEnviar(e)); });
+async function alEnviar(e){
   const f = e.target;
   if (f.id==='f-guia-url'){ guiaQR($('#guia-url').value); return; }
+  if (f.id==='f-bv-nube'){ await bvEntrarNube(f); return; }
   if (f.id==='f-nube'){ nubeForm(f, (e.submitter && e.submitter.dataset.v) || 'entrar'); return; }
   if (f.id==='f-login'){
     const us = norm($('#l-usuario').value), pin = $('#l-pin').value.trim(), err = $('#l-error');
@@ -1428,7 +1438,7 @@ document.addEventListener('submit', async e=>{
     } else { guardar(); toast('Check list guardado.'+(jornadaAbierta()?'':' Ya puedes abrir la ruta.')); }
     render();
   }
-});
+}
 document.addEventListener('dragover', e=>{ const d=e.target.closest&&e.target.closest('[data-drop]'); if(d){e.preventDefault(); d.classList.add('over');} });
 document.addEventListener('dragleave', e=>{ const d=e.target.closest&&e.target.closest('[data-drop]'); if(d) d.classList.remove('over'); });
 document.addEventListener('drop', e=>{ const d=e.target.closest&&e.target.closest('[data-drop]'); if(d){ e.preventDefault(); d.classList.remove('over'); leerArchivo(e.dataTransfer.files[0], d.dataset.drop); } });

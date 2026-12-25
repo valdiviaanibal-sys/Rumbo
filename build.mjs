@@ -14,11 +14,12 @@ const js = unir('js'), css = unir('css'), jsqr = leer(`${S}/vendor/jsqr.js`), qr
 const nombres = { app: `assets/app.${huella(js)}.js`, css: `assets/app.${huella(css)}.css`, jsqr: `assets/jsqr.${huella(jsqr)}.js` };
 writeFileSync(`${D}/${nombres.app}`, js); writeFileSync(`${D}/${nombres.css}`, css); writeFileSync(`${D}/${nombres.jsqr}`, jsqr);
 
+const XLSX_LOCAL = 'vendor/xlsx-0.18.5/xlsx.full.min.js';   // 2.182: viaja con la app: Excel funciona sin internet desde la primera vez
 const XLSX = '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>';
 let html = leer(`${S}/index.html`);
 const poner = (marca, valor) => { if (!html.includes(marca)) throw new Error('Falta la marca ' + marca); html = html.replace(marca, () => valor); };
 poner('<!--@qrgen-->', `<script id="qrgen-src">${qrgen}</script>`);
-poner('<!--@scripts-->', `<script defer src="${nombres.jsqr}"></script>\n<script defer src="${nombres.app}"></script>\n${XLSX}`);
+poner('<!--@scripts-->', `<script defer src="${nombres.jsqr}"></script>\n<script defer src="${nombres.app}"></script>\n<script defer src="${XLSX_LOCAL}"></script>`);
 poner('<!--@estilos-->', `<link rel="stylesheet" href="${nombres.css}">`);
 writeFileSync(`${D}/index.html`, html);
 
@@ -48,8 +49,8 @@ cpSync(`${S}/static`, D, { recursive: true });
     console.log('Catálogo web: cargador desde la nube + respaldo.html');
   }
 }
-const base = ['./', 'index.html', 'manifest.webmanifest', 'iconos/brujula-192.png', 'iconos/brujula-512.png', 'iconos/brujula-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr, 'vendor/zxing-3.1.9/zxing-reader.js', 'vendor/zxing-3.1.9/zxing_reader.wasm'];
-const version = huella(html + js + css);
+const base = ['./', 'index.html', 'manifest.webmanifest', 'iconos/brujula-192.png', 'iconos/brujula-512.png', 'iconos/brujula-maskable-512.png', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', nombres.app, nombres.css, nombres.jsqr, XLSX_LOCAL, 'vendor/zxing-3.1.9/zxing-reader.js', 'vendor/zxing-3.1.9/zxing_reader.wasm'];
+const version = huella(html + js + css + leer(`${S}/sw.js`));
 writeFileSync(`${D}/sw.js`, leer(`${S}/sw.js`).replace('__CACHE__', 'rumbo-' + version).replace('__BASE__', JSON.stringify(base)));
 console.log('Rumbo compilado:', { index_kb: Math.round(html.length / 1024), app_kb: Math.round(js.length / 1024), css_kb: Math.round(css.length / 1024), modulos_js: readdirSync(`${S}/js`).length, modulos_css: readdirSync(`${S}/css`).length, version });
 

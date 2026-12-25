@@ -46,8 +46,14 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.181)', 'inicio', false,
-    AY_LISTA('<b>Textos que ya no se parten</b>: en la entrega el nombre del producto va a lo ancho y los botones («Pendiente», «Entregué menos…») debajo. Los filtros muestran cada opción en una línea. Ninguna palabra se corta a la mitad en toda la app, también con letra muy grande.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.182)', 'inicio', false,
+    AY_LISTA('<b>Datos más protegidos</b>: si lo guardado se daña, Rumbo abre la otra copia del teléfono y te avisa; nunca pone datos de ejemplo encima. Si tienes Rumbo abierto en dos ventanas, solo una guarda.',
+      '<b>Respaldo a la vista</b>: en Inicio ves «Respaldado hoy 18:40» o «Sin respaldo hace 3 días». Tócalo para respaldar.',
+      '<b>Cambio de teléfono más fácil</b>: al abrir Rumbo por primera vez eliges «Recuperar mis datos», «Empezar de cero» o mirar un ejemplo. En la nube, cada teléfono guarda su propio respaldo.',
+      '<b>Sin registros dobles</b>: tocar dos veces en pedidos, cobros, caja o cierre ya no duplica nada.',
+      '<b>Correo del cierre</b>: dice «enviado» solo si Google lo confirma; si falla, te muestra el motivo.',
+      '<b>Abre al instante con mala señal</b>, y Excel funciona sin internet.',
+      '<b>Textos que ya no se parten</b>: en la entrega el nombre del producto va a lo ancho y los botones («Pendiente», «Entregué menos…») debajo. Los filtros muestran cada opción en una línea. Ninguna palabra se corta a la mitad en toda la app, también con letra muy grande.',
       '<b>Entrega más clara</b>: el botón «Entregado ✓» ya no se aplasta con nombres largos o letra grande, y cada línea muestra corto «1 disp x12 · $293 c/u». El encargo por WhatsApp también muestra el precio unitario.',
       '<b>Precio unitario en todos los display</b>: si el nombre no dice las unidades (ej. «Tic Tac Menta 16 G» en display x1), Rumbo las toma del producto hermano de la misma marca, gramaje y precio. En Productos → «Corregir display x1» aparecen con la sugerencia y puedes cambiar el número antes de corregir.',
       '<b>Asistente: disponibilidad real</b>: ahora muestra «Disponible» según el camión del vendedor de la ruta del cliente (antes decía siempre «Consultar»).',

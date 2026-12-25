@@ -1,11 +1,13 @@
 /* Rumbo: funciona sin internet.
-   La app (index.html) se busca primero en internet para recibir versiones nuevas; sin señal se usa la copia guardada.
+   2.182: la app se abre SIEMPRE desde la copia del teléfono (al instante, aunque la señal sea mala o una red wifi muestre su
+   propia página). Cada versión se descarga completa y aparte: si falta un archivo o llega una respuesta con error, no se instala
+   y sigue la anterior. La versión nueva se usa al volver a abrir.
    Librerías y letras externas se guardan la primera vez y luego se usan desde el teléfono. */
 const CACHE = '__CACHE__';
 const BASE = __BASE__;
 const EXTERNOS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'rumbo-compartido').map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -29,9 +31,8 @@ self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin && u.pathname.includes('/catalogo/')) return; /* catálogo web: siempre desde internet, nunca reemplaza la app */
-  if (r.mode === 'navigate' || (u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname))) {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return res; })
-      .catch(() => caches.match('index.html').then(x => x || caches.match('./'))));
+  if (u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(c => c.match('index.html')).then(hit => hit || fetch(r)));
     return;
   }
   if (u.origin === location.origin || EXTERNOS.test(r.url)) {

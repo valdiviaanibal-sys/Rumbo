@@ -40,6 +40,7 @@ async function recuperarTrazasDeCopias(aviso){
     return tot; } catch(_){ if (aviso) toast('No pude revisar las copias automáticas.'); return 0; }
 }
 async function copiaAutomatica(){
+  if (NUEVO || !puedeGuardar()) return false;
   _copiaUlt = Date.now();
   /* antes de pisar la copia más reciente, recupera recorridos que estén en ella y no en los datos actuales */
   try { const prev = await COPIAS.get('ultima'); if (prev && prev.datos && prev.datos.indexOf('"trazas"')>=0){ const d = JSON.parse(prev.datos); const r = unirTrazas(DB.trazas, d.trazas); if (r.n){ DB.trazas = r.t; try { DB._ts = Date.now(); guardarSeguro(JSON.stringify(DB)); } catch(_){} } } } catch(_){}
@@ -83,7 +84,7 @@ async function restaurarCopia(k){
     if (k!=='deshacer') await COPIAS.put('deshacer', {fecha:new Date().toISOString(), datos:JSON.stringify(DB), n:resumenDatos(DB), ver:VERSION});
     nuevo.trazas = unirTrazas(nuevo.trazas, DB.trazas).t;
     DB = nuevo; if (DB.vendedores.some(v=>v.id===quien)) DB.actual = quien;
-    DB._ts = Date.now(); guardarSeguro(JSON.stringify(DB)); copiasLista = null; render(); toast('Listo: datos restaurados.');
+    copiasLista = null; guardar(); render(); toast('Listo: datos restaurados.');
   }, 'Restaurar');
 }
 const diasSinRespaldo = () => DB.ultRespaldo ? Math.floor((Date.now()-new Date(DB.ultRespaldo).getTime())/DIA_MS) : null;

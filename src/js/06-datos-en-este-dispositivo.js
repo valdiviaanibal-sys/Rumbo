@@ -78,8 +78,6 @@ function migrar(x){
       if (PEELERZ.test(String(p.desc||'').trim())){ p.env = 'tira'; p.disp = 5; p.venta = 'envase'; p.cajaOk = true; }
       else if (SOLO_DISPLAY.has(k)){ p.venta = 'envase'; if (FIX_DISP[k] && (Number(p.disp)||1)<=1) p.disp = FIX_DISP[k]; }
       else delete p.venta; }); }
-  if (!x.correoFix1){ x.correoFix1 = true;   // correo del cierre ya configurado (script de Gmail de Valdivia); solo si aún no hay uno
-    if (!(x.correoCierre && x.correoCierre.url)){ x.correoCierre = {para:'valdivia.anibal@gmail.com', url:'https://script.google.com/macros/s/AKfycbxPalFAj0vq8bwY4ZhtV7PbENrzw2y4YSlJzeEGHSe2JHbidDgRPNkQhjPUlXqXzMh3/exec', clave:'1bcedbaaa7828c551d1f6ab1'}; migroProd = true; } }
   x.v = 2; return x;
 }
 
@@ -97,15 +95,11 @@ const ALMA = (()=>{
   function guardar(json){ ultTam = json.length*2; pend = json; try { localStorage.setItem(KEY, json); } catch(_){ try { localStorage.removeItem(KEY); } catch(__){} } vaciar(); return true; }
   addEventListener('pagehide', ()=>{ if (pend !== null) vaciar(); });
   document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='hidden' && pend !== null) vaciar(); });
-  return {leer, guardar, tam:()=>ultTam, estado:()=>ok, abrir};
+  return {leer, guardar, poner:escribir, tam:()=>ultTam, estado:()=>ok, abrir};
 })();
 let ALMA_INI = null;
 async function cargarAlmacen(){ try { ALMA_INI = await ALMA.leer(KEY); } catch(_){ ALMA_INI = null; } }
 const tsDe = j => { const m = /"_ts":(\d+)/.exec(j.slice(-80)) || /"_ts":(\d+)/.exec(j); return m ? +m[1] : 0; };
-function cargar(){
-  try { let s = localStorage.getItem(KEY); if (ALMA_INI && (!s || tsDe(ALMA_INI) >= tsDe(s))) s = ALMA_INI; if (s) { DB = migrar(JSON.parse(s)); if (migroProd){ migroProd = false; guardar(); } return; } } catch(e){}
-  DB = migrar(ejemplo());
-}
 let ultGuardado = null;
 /* ===== 2.78: Confiabilidad =====
    1) Si el teléfono no deja guardar (memoria llena), se libera espacio del historial GPS y se avisa con un aviso fijo; la copia automática sigue en otra memoria.
@@ -115,6 +109,7 @@ let ultGuardado = null;
 const KEY_ERR = 'rumbo_err';
 let falloGuardado = false, _errUltToast = 0;
 function guardarSeguro(json){
+  if (!puedeGuardar()) return true;   /* 2.182: otra ventana activa o datos en recuperación: no se escribe */
   try { return ALMA.guardar(json); } catch(e){ try { localStorage.setItem(KEY, json); return true; } catch(_){ return false; } }
 }
 function liberarEspacio(){
@@ -167,6 +162,8 @@ function modoApertura(){ try { if (document.referrer.startsWith('android-app://'
 function tiempoDesde(f){ const s = Math.max(0, (Date.now()-new Date(f).getTime())/1000); return s<90 ? 'un momento' : s<3600 ? Math.round(s/60)+' min' : s<86400 ? Math.round(s/3600)+' h' : Math.round(s/86400)+' días'; }
 
 function guardar(){
+  if (!puedeGuardar()) return;
+  if (!lsLee(KEY_MARCA)) lsPon(KEY_MARCA, '1');
   DB._ts = Date.now();
   let ok = guardarSeguro(JSON.stringify(DB));
   if (!ok){ liberarEspacio(); ok = guardarSeguro(JSON.stringify(DB)); }

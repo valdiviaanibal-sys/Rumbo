@@ -185,7 +185,7 @@ function estadoDatos(){
   const on = navigator.onLine !== false;
   const h = ultGuardado ? hora(ultGuardado.toISOString()) : '';
   if (pend) return `<span class="sync warn">● Guardado en el teléfono · ${plural(pend,'envío pendiente','envíos pendientes')}${on?'':' (sin conexión)'}</span>`;
-  const nb = nubeEstadoCorto(); return `<span class="sync">● Todo guardado en el teléfono${h?' · '+h:''}${on?'':' · sin conexión'}${nb?' · ☁️ '+esc(nb.replace(/^En la nube /,'')):''}</span>`;
+  return `<span class="sync">● Todo guardado en el teléfono${h?' · '+h:''}${on?'':' · sin conexión'}</span>`;
 }
 function deltaTxt(hoyV, antV, etq){
   if (!antV) return `<span class="kd neu">Sin ventas el ${etq} a esta hora</span>`;
@@ -325,7 +325,7 @@ function vInicio(){
   ${DB.ejemplo?`<div class="notice info row between"><span>Estás viendo datos de ejemplo. Cuando cargues tus productos, clientes y vendedores, bórralos.</span><button class="btn sm" data-a="borrar-ejemplo" type="button">Borrar datos de ejemplo</button></div>`:''}
   <div class="${lado?'dz-1 dz-dia':''}">
   <section class="band cuero">
-    <div class="hero-top"><div>${estadoDatos()}<h1>${saludo}${u?', '+esc(u.nombre.split(' ')[0]):''}</h1><p class="muted small" style="margin-top:4px">${esc(fecha)}${u&&u.ruta?' · Ruta '+esc(u.ruta):''}</p><p style="margin-top:10px">${ja?'<span class="pill ok">Jornada abierta desde '+hora(ja.inicio)+'</span>':'<span class="pill neutral">Jornada cerrada</span>'}</p></div>
+    <div class="hero-top"><div>${estadoDatos()}<h1>${saludo}${u?', '+esc(u.nombre.split(' ')[0]):''}</h1><p class="muted small" style="margin-top:4px">${esc(fecha)}${u&&u.ruta?' · Ruta '+esc(u.ruta):''}</p><p style="margin-top:10px">${ja?'<span class="pill ok">Jornada abierta desde '+hora(ja.inicio)+'</span>':'<span class="pill neutral">Jornada cerrada</span>'} ${chipRespaldo()}</p></div>
     <a class="btn primary" href="#pedido">${ico('pedido',18)}Nuevo pedido</a></div>
     ${u?`${heroAnillos(u, mios, ventaYo, delDia, vis, visitados, porCobrar)}
     <div style="display:flex;flex-direction:column;gap:10px">

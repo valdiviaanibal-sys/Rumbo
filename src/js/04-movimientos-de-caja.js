@@ -42,7 +42,8 @@ function validarCaja(st){
   }
   return '';
 }
-async function guardarCaja(){
+function guardarCaja(){ return unaVez('caja', guardarCaja_); }
+async function guardarCaja_(){
   const st = cajSt; const id = uid(); const fotoId = st.foto ? 'k_'+id : null;
   if (fotoId) await FOTOS.put(fotoId, st.foto);
   const datos = {fecha:new Date().toISOString(), vendedorId:DB.actual, tipo:st.tipo, monto:parsePrecio(st.monto), numero:String(st.numero||'').trim(), terminal: CAJA_TIPOS[st.tipo].terminal ? String(st.terminal||'').trim() : '', nota:String(st.nota||'').trim(), cat: st.tipo==='gasto' ? st.cat : '', destinoId: st.tipo==='traspaso' ? st.destino : '', fotoId};
@@ -66,7 +67,8 @@ function campoFoto(ctx, foto, ayuda){
     :`<div class="foto-dos"><label class="btn primary" for="${ctx}-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="${ctx}-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">${esc(ayuda)}</span>`}
     <input type="file" id="${ctx}-foto-cam" data-foto="${ctx}" accept="image/*" capture="environment" hidden><input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
 }
-async function guardarCupon(){
+function guardarCupon(){ return unaVez('cupon', guardarCupon_); }
+async function guardarCupon_(){
   const st = cajSt; const m = parsePrecio(st.monto);
   if (!m || m<=0){ toast('Escribe primero el monto del depósito.'); $('#caja-monto')?.focus(); return; }
   if (!st.cupon){ toast('Sube la imagen del cupón.'); return; }

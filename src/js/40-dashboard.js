@@ -363,7 +363,7 @@ function vDashboard(){
   const dato = (t, v, d) => `<div><dt>${t}</dt><dd><b class="tnum">${v}</b>${d}</dd></div>`;
   return `<div class="dz">
   <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="false">Mi día</a><a href="#dashboard" role="tab" aria-selected="true">Dashboard</a><a href="#panel" role="tab" aria-selected="false">Avance</a></div>
-  <header class="dash-h"><div><p class="eyebrow">${esc(ambito)}</p><h1>Dashboard</h1><p class="muted small">Actualizado a las ${ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}</p></div>
+  <header class="dash-h"><div><p class="eyebrow">${esc(ambito)}</p><h1>Dashboard</h1><p class="muted small">Actualizado a las ${ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}</p>${chipRespaldo()}</div>
     <div class="dash-f">${esAdmin()?`<select class="input" id="dash-vend" aria-label="Ruta o vendedor"><option value="todos">Todas las rutas</option>${DB.vendedores.filter(v=>v.activo!==false).map(v=>`<option value="${esc(v.id)}" ${dashVend===v.id?'selected':''}>${esc(v.nombre)}${v.ruta?' · '+esc(v.ruta):''}</option>`).join('')}</select>`:''}</div></header>
   ${DB.ejemplo && DB.pedidos.filter(p=>p.demo).length===0 ? `<div class="notice info row between"><span>Con los datos de ejemplo hay pocas ventas. Carga un historial de ejemplo de 12 meses para ver el dashboard completo.</span><button class="btn sm" type="button" data-a="dash-demo">Cargar historial de ejemplo</button></div>`:''}
   <div class="dz-1">

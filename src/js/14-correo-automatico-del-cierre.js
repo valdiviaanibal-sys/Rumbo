@@ -10,10 +10,14 @@ const CLAVE = '${clave}';
 function doPost(e){
   const d = JSON.parse(e.postData.contents || '{}');
   if (d.clave !== CLAVE) return ContentService.createTextOutput('clave incorrecta');
+  // si el mismo correo llega dos veces, se envía una sola
+  const memoria = CacheService.getScriptCache();
+  if (d.id && memoria.get(d.id)) return ContentService.createTextOutput('ok');
   const op = { to: d.para, subject: d.asunto, body: d.cuerpo, name: 'Rumbo' };
   if (d.html) op.htmlBody = d.html;
   if (d.pdf) op.attachments = [Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', d.nombre || 'respaldo.pdf')];
   MailApp.sendEmail(op);
+  if (d.id) memoria.put(d.id, '1', 21600);
   return ContentService.createTextOutput('ok');
 }`;
 }
@@ -232,18 +236,41 @@ function adjuntoRespaldo(D, j){
   const u = D.u||{}, titulo = 'Respaldo '+(u.nombre||'')+(u.ruta?' Ruta '+u.ruta:'')+' '+hoy();
   try { return {pdf:pdfBase64(pdfCierre(D, j)), nombre:'respaldo_'+(u.ruta||'ruta')+'_'+hoy()+'.pdf'}; } catch(e){ return {}; }
 }
-async function enviarCorreos(){
+/* 2.182: un correo solo cuenta como enviado si el script de Google responde «ok».
+   - «clave incorrecta» u otra respuesta: queda en cola con el motivo.
+   - No se pudo leer la respuesta aunque hay internet: queda «sin confirmar» y NO se reintenta solo (podría llegar repetido).
+   - Nunca hay dos envíos a la vez. */
+let _correoEnv = null;
+function enviarCorreos(manual){ return _correoEnv || (_correoEnv = enviarCorreos_(manual===true).finally(()=>{ _correoEnv = null; })); }
+async function enviarUno(c, m){
+  const ab = new AbortController(), t = setTimeout(()=>ab.abort(), 45000);
+  try {
+    const r = await fetch(c.url, {method:'POST', signal:ab.signal, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({id:m.id, clave:c.clave, para:m.para, asunto:m.asunto, cuerpo:m.cuerpo, html:m.html||'', pdf:m.pdf, nombre:m.nombre})});
+    const x = (await r.text()).trim();
+    if (r.ok && x==='ok') return 'ok';
+    if (/clave incorrecta/i.test(x)) return 'La clave de Rumbo no es la misma que la del script de Google.';
+    if (/quota|too many times|límite|demasiadas veces/i.test(x)) return 'Google alcanzó su límite de correos por hoy. Se reintentará mañana.';
+    return 'El script de Google respondió con un error'+(r.ok?'':' ('+r.status+')')+'.';
+  } catch(_){
+    if (navigator.onLine===false) return 'sin-red';
+    try { await conLimite(fetch(c.url, {mode:'no-cors', cache:'no-store'}).then(()=>1), 8000).then(x=>{ if (!x) throw 0; }); return 'dudoso'; } catch(_){ return 'sin-red'; }
+  } finally { clearTimeout(t); }
+}
+async function enviarCorreos_(manual){
   const cola = DB.colaCorreo || []; if (!cola.length || !correoListo()) return 0;
-  if (typeof navigator!=='undefined' && navigator.onLine===false) return 0;
-  const c = correoCfg(); let n = 0;
+  if (navigator.onLine===false){ DB.correoError = 'Sin internet.'; return 0; }
+  const c = correoCfg(); let n = 0; DB.correoError = '';
   for (const m of cola.slice()){
-    try {
-      await fetch(c.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({clave:c.clave, para:m.para, asunto:m.asunto, cuerpo:m.cuerpo, html:m.html||'', pdf:m.pdf, nombre:m.nombre})});
-      DB.colaCorreo = DB.colaCorreo.filter(x=>x.id!==m.id); (DB.correosEnviados ||= []).push({id:m.id, asunto:m.asunto, para:m.para, fecha:new Date().toISOString()}); DB.correosEnviados = DB.correosEnviados.slice(-30); n++;
-    } catch(e){ m.intentos = (m.intentos||0)+1; break; }
+    if (m.dudoso && !manual) continue;
+    const r = await enviarUno(c, m);
+    if (r==='ok'){ DB.colaCorreo = (DB.colaCorreo||[]).filter(x=>x.id!==m.id); (DB.correosEnviados ||= []).push({id:m.id, asunto:m.asunto, para:m.para, fecha:new Date().toISOString()}); DB.correosEnviados = DB.correosEnviados.slice(-30); n++; guardar(); continue; }
+    m.intentos = (m.intentos||0)+1;
+    if (r==='dudoso'){ m.dudoso = true; DB.correoError = 'No pudimos confirmar si el correo salió. Revisa tu bandeja antes de reenviarlo.'; continue; }
+    DB.correoError = r==='sin-red' ? 'Sin internet.' : r; break;
   }
   guardar(); return n;
 }
+const correoMotivo = () => (DB.correoError||'Sin internet.')+' El correo quedó en cola.';
 function encolarCorreoCierre(D, j){
   const c = correoCfg(); if (!c.para) return false;
   const u = D.u || {}, asunto = 'Cierre de jornada · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+clp(D.total);
@@ -256,6 +283,7 @@ function cardCorreo(){
   return `<section class="card" id="correo"><h2>Correo automático del cierre</h2>
     <p class="small muted">Al cerrar el día, el resumen (ventas, cobros, caja y visitas) se envía solo a estos correos, con el <b>respaldo del día en PDF adjunto</b> (detalle de cada venta, cobros y caja). Si no hay señal, queda en cola y sale cuando vuelva internet.</p>
     ${correoListo()?`<p class="small"><span class="pill ok">Activo</span> ${ult?'Último envío: '+esc(fechaHora(ult.fecha)):'Aún no se ha enviado ninguno.'}${cola?` · <b>${plural(cola,'correo')} en cola</b>`:''}</p>`:`<p class="small"><span class="pill warn">Sin activar</span> Completa los 3 pasos.</p>`}
+    ${cola && DB.correoError?`<p class="nb-err small" role="alert">${esc(DB.correoError)}</p>`:''}${(DB.colaCorreo||[]).some(m=>m.dudoso)?'<button class="btn sm" type="button" data-a="correo-llego" style="align-self:flex-start">Sí me llegó: quitar de la cola</button>':''}
     <form id="f-correo" class="grid2" autocomplete="off">
       <div class="field" style="grid-column:1/-1"><label for="co-para">1. Enviar a (puedes poner varios, separados por coma)</label><input class="input" id="co-para" type="text" inputmode="email" value="${esc(c.para||'')}" placeholder="tucorreo@gmail.com, supervisor@empresa.cl"></div>
       <div class="field"><label for="co-centro">Centro (aparece en la rendición, ej. IR06)</label><input class="input" id="co-centro" type="text" maxlength="12" value="${esc((DB.empresa&&DB.empresa.centro)||'')}" placeholder="IR06"></div>
@@ -269,18 +297,23 @@ function cardCorreo(){
     </form>
     <p class="xs muted">Los correos salen desde tu Gmail (límite de Google: 100 al día).</p></section>`;
 }
-async function confirmarCierre(){
+function confirmarCierre(){ return unaVez('cierre', confirmarCierre_); }
+async function confirmarCierre_(){
   const j = jornadaAbierta(); if (!j) return;
-  const D = datosCierre(), cont = parsePrecio(cierreSt.efectivo);
+  const cont = parsePrecio(cierreSt.efectivo);
   if (cierreSt.efectivo==='' || cont==null){ toast('Escribe el efectivo contado antes de cerrar (si no tienes efectivo, escribe 0).', 5000); const i = $('#cierre-efectivo'); i && i.focus(); return; }
-  const g = await gps();
+  const btn = document.querySelector('[data-a="cierre-confirmar"]'); if (btn){ btn.disabled = true; btn.textContent = 'Cerrando…'; }
+  const g = await conLimite(gps(), 8000);
+  if (j.fin) return;
+  const D = datosCierre();
   j.fin = new Date().toISOString(); j.gpsFin = g;
   j.cierre = {ventas:D.ventas.length, total:D.total, porMedio:D.porMedio, cobros:D.totCobros, esperado:D.cajaTot.saldo, contado:cont, diferencia:cont-D.cajaTot.saldo, visitados:D.visitados.length, clientesDia:D.deHoy.length, sinCompra:D.sinCompra.length, pendEntrega:D.pendEnt.length};
   if (cierreSt.rendir!==false && cont>0){ const mov = {id:uid(), fecha:new Date().toISOString(), vendedorId:DB.actual, tipo:'rendicion', monto:cont, numero:'', terminal:'', nota:'Rendición al cerrar la jornada'+(cont-D.cajaTot.saldo?' · diferencia '+clp(cont-D.cajaTot.saldo):''), cat:'', destinoId:'', fotoId:null}; DB.caja.push(mov); j.cierre.rendido = cont; }
   guardar();
   const enCola = encolarCorreoCierre(D, j);
-  if (enCola && correoListo()){ const n = await enviarCorreos(); toast(n ? 'Jornada cerrada. Resumen enviado por correo.' : 'Jornada cerrada. El correo quedó en cola: se enviará cuando haya internet.', 5000); }
-  else toast('Jornada cerrada.', 4000);
+  toast('Jornada cerrada.', 4000);
+  /* el correo sale aparte: cerrar no espera a Google y el aviso solo dice «enviado» si Google lo confirmó */
+  if (enCola && correoListo()) enviarCorreos().then(n=>{ toast(n ? 'Resumen del cierre enviado por correo.' : 'Jornada cerrada. '+correoMotivo(), 6000); if (['perfil','inicio'].includes(vistaActual())) render(); });
   cierreSt = {efectivo:'', rendir:true};
   try { nubeSt.pendiente = !!nubeSes(); nubeSubir('auto'); } catch(_){}
   if (!enMarco) await hacerRespaldo();

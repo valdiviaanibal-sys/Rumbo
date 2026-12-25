@@ -90,7 +90,8 @@ function leerForm(src){
   if (!pregs.length) throw new Error('El formulario no tiene preguntas que la app pueda llenar.');
   return {formId, titulo:String(data[1][8]||data[3]||'Formulario'), preguntas:pregs};
 }
-async function enviarCola(){
+async function enviarCola(){ return (await unaVez('ck-cola', enviarCola_)) || 0; }
+async function enviarCola_(){
   if (!DB.ck.cola.length) return 0;
   let ok = 0;
   for (const item of DB.ck.cola.slice()){

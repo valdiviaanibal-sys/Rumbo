@@ -67,7 +67,7 @@ function vPerfil(){
   ${cardNube()}
   <section class="card"><h2>Respaldo</h2>
     <p class="small muted">Todo se guarda en este teléfono. Haz un respaldo cada cierto tiempo y guárdalo en Drive o en tu correo. Último respaldo: <b>${diasSinRespaldo()===null?'nunca':diasSinRespaldo()===0?'hoy':'hace '+plural(diasSinRespaldo(),'día')}</b>.</p>
-    <div class="row">${enMarco?'':'<button class="btn primary" type="button" data-a="respaldo-hacer">Guardar respaldo (Drive, correo, WhatsApp)</button><button class="btn" type="button" data-a="respaldo-bajar">Descargar respaldo</button>'}<button class="btn" type="button" data-a="respaldo-copiar">Copiar respaldo</button><label class="btn" for="respaldo-subir">Restaurar desde archivo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>
+    <div class="row">${enMarco?'':'<button class="btn primary" type="button" data-a="respaldo-hacer">Guardar respaldo (Drive, correo, WhatsApp)</button><button class="btn" type="button" data-a="respaldo-bajar">Descargar respaldo</button>'}<button class="btn" type="button" data-a="respaldo-copiar">Copiar respaldo</button><label class="btn" for="respaldo-subir">Restaurar desde archivo</label></div>
     <p class="xs muted">${plural(DB.productos.length,'producto')} · ${plural(DB.clientes.length,'cliente')} · ${plural(DB.vendedores.length,'vendedor','vendedores')} · ${plural(DB.pedidos.length,'pedido')} · ${plural(DB.abast.length,'pedido a la central','pedidos a la central')}</p>
     ${htmlCopias()}
   </section>
@@ -304,7 +304,7 @@ function enviarSolCorreo(L){
   if (!correoListo()){ toast('El correo automático no está configurado. Pídele al administrador que lo active en Perfil.', 5000); return; }
   const u = yo()||{}, pdf = pdfSolicitudes(L);
   (DB.colaCorreo ||= []).push({id:uid(), asunto:'Solicitud de precio de oferta por vencimiento · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+plural(L.length,'producto'), cuerpo:textoSolCorreo(L), para:c.correo, creado:new Date().toISOString(), pdf:pdfBase64(pdf), nombre:nombreSolPdf(L)});
-  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {correo:new Date().toISOString()}); delete s.reenviar; }); guardar(); render(); enviarCorreos().then(n=>toast(n?'Correo enviado a la central.':'Correo en cola: se envía al tener internet.', 4000)).catch(()=>toast('Correo en cola.'));
+  L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {correo:new Date().toISOString()}); delete s.reenviar; }); guardar(); render(); enviarCorreos().then(n=>toast(n?'Correo enviado a la central.':correoMotivo(), 4000)).catch(()=>toast('Correo en cola.'));
 }
 /* 2.93: solicitudes de oferta plegables, con color por estado y filtros */
 let solF = 'todos';

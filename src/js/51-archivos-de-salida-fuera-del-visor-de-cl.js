@@ -1,5 +1,7 @@
 /* ================= Archivos de salida (fuera del visor de Claude) ================= */
+function excelListo(){ if (typeof XLSX!=='undefined') return true; toast('No se pudo cargar el generador de Excel. Conéctate a internet, cierra Rumbo y vuelve a abrirlo.', 7000); return false; }
 function exportarProductos(){
+  if (!excelListo()) return;
   const cab = ['Categoría','Familia','Código (SKU)','Descripción','Envase (Caja o Display)','Unidades por envase','Se vende por','Precio unit. IVA incl.'];
   const V = {ambos:'Ambos', envase:'Solo envase', unidad:'Solo unidades'};
   const filas = ordenCat(DB.productos.slice()).map(p=>[catDe(p), famDe(p), p.sku, p.desc, envTit(p), Number(p.disp)||1, V[ventaDe(p)], p.precio]);
@@ -8,14 +10,14 @@ function exportarProductos(){
 function bajar(blob, nombre){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
 function libro(hoja, filas){ const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(filas), hoja); return wb; }
 function descargarPlantilla(kind){
-  if (typeof XLSX==='undefined') return;
+  if (!excelListo()) return;
   if (kind==='clientes') XLSX.writeFile(libro('Clientes',[['Código','Nombre','RUT','Dirección','Día de visita','Ruta','Días de crédito'],['1001','Almacén Doña Rosa','76.123.456-7','Av. Colón 123','Lunes y Jueves','C89',7]]), 'plantilla_clientes_ruta_app.xlsx');
   else if (kind==='precios') XLSX.writeFile(libro('Precios',[['SKU','Descripción','Precio con IVA']].concat(DB.productos.map(p=>[p.sku,p.desc,listaAct(p)]))), 'precios_ruta_app_'+hoy()+'.xlsx');
   else if (kind==='stock') XLSX.writeFile(libro('Stock',[['SKU','Descripción','Cantidad','Ruta']].concat(DB.productos.length ? DB.productos.map(p=>[p.sku,p.desc,'',yo()?.ruta||'']) : [['10045','Galleta soda 140 g',10,'C89']])), 'plantilla_stock_ruta_app.xlsx');
   else XLSX.writeFile(libro('Productos',[['Categoría','Familia','Código','Descripción','Unidad de venta','Precio con IVA'],['Marco Polo','Galletas','10045','Galleta soda 140 g','D24',9360],['Marco Polo','Papas fritas','10046','Papas fritas 100 g','UN',990]]), 'plantilla_productos_ruta_app.xlsx');
 }
 function exportarPedidos(){
-  if (typeof XLSX==='undefined') return;
+  if (!excelListo()) return;
   const filas = [['Fecha','Vendedor','Ruta','Cliente','SKU','Descripción','Modo','Cantidad',(preciosConIva()?'Precio unit. IVA incl.':'Precio unit. neto'),(preciosConIva()?'Subtotal IVA incl.':'Subtotal neto'),'Medio de pago','N° operación','Documento','Pagado','Fecha de cobro']];
   DB.pedidos.filter(vigente).forEach(p=>p.items.forEach(l=>filas.push([new Date(p.fecha).toLocaleString('es-CL'),vend(p.vendedorId)?.nombre||'',vend(p.vendedorId)?.ruta||'',cli(p.clienteId)?.nombre||'',l.sku,l.desc,l.modo,l.cant,l.precio,lineaSubtotal(l),MEDIOS[p.cobro?.pago||p.pago]||p.pago,(p.cobro||p.pagoInfo||{}).numero||'',p.doc,p.pagado?'Sí':'No',p.cobro?new Date(p.cobro.fecha).toLocaleString('es-CL'):''])));
   XLSX.writeFile(libro('Pedidos',filas), 'pedidos_ruta_app_'+hoy()+'.xlsx');
@@ -162,7 +164,7 @@ function pdfDoc(p){
   return new Blob([bytes], {type:'application/pdf'});
 }
 function exportarDocs(){
-  if (typeof XLSX==='undefined') return;
+  if (!excelListo()) return;
   const desde = docRango==='todo' ? 0 : Date.now() - Number(docRango)*86400000;
   const filas = [['N° documento','Fecha','Tipo','Cliente','RUT','Neto','IVA','Total','Forma de pago','N° operación','RUT transferente','Banco','Pagado','Con foto','Abonado','Saldo','Entrega']];
   DB.pedidos.filter(p=>(esAdmin() || p.vendedorId===DB.actual) && new Date(p.fecha).getTime()>=desde && (!docCli || p.clienteId===docCli) && (!docTipo || (p.doc||'factura')===docTipo)).sort((a,b)=>a.fecha.localeCompare(b.fecha))
@@ -170,13 +172,13 @@ function exportarDocs(){
   XLSX.writeFile(libro('Documentos',filas), 'documentos_ruta_app_'+hoy()+'.xlsx');
 }
 function exportarCaja(){
-  if (typeof XLSX==='undefined') return;
+  if (!excelListo()) return;
   const filas = [['Fecha','Vendedor','Ruta','Movimiento','Detalle','Destino','Monto','Terminal','N° comprobante / transacción','Con foto','Estado']];
   DB.caja.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(m=>filas.push([new Date(m.fecha).toLocaleString('es-CL'),vend(m.vendedorId)?.nombre||'',vend(m.vendedorId)?.ruta||'',(CAJA_TIPOS[m.tipo]||{}).t||m.tipo,[m.cat,m.nota].filter(Boolean).join(' · '),m.tipo==='traspaso'?(vend(m.destinoId)?.nombre||''):'',m.monto,m.terminal||'',m.numero||'',m.fotoId?'Sí':'No',m.anulado?'Anulado':'Vigente']));
   XLSX.writeFile(libro('Caja',filas), 'caja_ruta_app_'+hoy()+'.xlsx');
 }
 function exportarAbast(a){
-  if (typeof XLSX==='undefined' || !a) return;
+  if (!a || !excelListo()) return;
   const v = vend(a.vendedorId);
   const filas = [['Ruta','Vendedor','Fecha','SKU','Descripción','Cantidad pedida','Unidad','Total unidades','Cantidad recibida']].concat(a.lineas.map(l=>[v?.ruta||'',v?.nombre||'',new Date(a.envio).toLocaleString('es-CL'),l.sku,l.desc,l.cant,l.modo==='unidad'?'Unidad':'Display',l.cant*abU(l),a.recibido?.[l.sku] ?? '']));
   XLSX.writeFile(libro('Abastecimiento',filas), 'abastecimiento_'+(v?.ruta||'')+'_'+fechaLocal(a.envio)+'.xlsx');

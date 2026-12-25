@@ -15,7 +15,7 @@ function guardarSes(){ try { if (SES) localStorage.setItem(KEY_SES, JSON.stringi
 const sesionUser = () => { const u = SES && SES.dia===hoy() ? vend(SES.uid) : null; return u && u.activo ? u : null; };
 const esAdmin = () => sesionUser()?.rol==='admin';
 const hayAdmin = () => DB.vendedores.some(v=>v.rol==='admin' && v.pinHash && v.activo);
-const modo = () => !hayAdmin() ? 'setup' : !sesionUser() ? 'login' : 'app';
+const modo = () => RESCATE && RESCATE.tipo==='bloqueado' ? 'rescate' : NUEVO ? 'bienvenida' : !hayAdmin() ? 'setup' : !sesionUser() ? 'login' : 'app';
 const SOLO_ADMIN = ['productos','vendedores'];
 function msgCk(){ return hoyDia()===1 ? 'Hoy es lunes: debes realizar el Check List Flota antes de abrir la ruta.' : 'No se realizó el Check List Flota de esta semana (corresponde el lunes). Debes hacerlo antes de abrir la ruta.'; }
 function vLogin(){
@@ -42,7 +42,7 @@ function vLogin(){
         <button class="btn block" type="submit">Cambiar contraseña y entrar</button>
       </form></section>`:''}
     <p class="xs muted">Si no tienes tu usuario o contraseña, pídeselos al administrador. La sesión dura hasta el final del día.</p>
-    ${DB.ejemplo || !DB.pedidos.length ? `<div class="notice small" style="display:grid;gap:8px"><span><b>¿Vienes de otro teléfono o de la versión anterior?</b> Trae tus usuarios, clientes y ventas con tu archivo de respaldo. <b>¿Respaldas en la nube?</b> Entra con un usuario de ejemplo (admin / 1234) y ve a Más → Perfil y respaldo → Respaldo en la nube → Restaurar.</span><label class="btn sm" for="respaldo-subir" style="justify-self:start">Restaurar respaldo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>` : ''}
+    ${DB.ejemplo || !DB.pedidos.length ? `<div class="notice small" style="display:grid;gap:8px"><span>${DB.ejemplo?'<b>Datos de ejemplo:</b> entra con admin / 1234 o con C89 / C89. ':''}<b>¿Ya usabas Rumbo?</b> Trae tus usuarios, clientes y ventas desde la nube o desde un archivo.</span><button class="btn sm" type="button" data-a="bv-recuperar" style="justify-self:start">Recuperar mis datos</button></div>` : ''}
   </div></div></div>`;
 }
 function vSetup(){

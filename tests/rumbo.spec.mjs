@@ -230,7 +230,7 @@ test('nube: crear cuenta respalda solo, y se puede restaurar el respaldo', async
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.locator('.nb-st')).toContainText('Último respaldo', { timeout: 10000 });
   expect(subidas).toBe(1);
-  const k = Object.keys(store)[0]; expect(k).toMatch(/^u1\/\d{4}-\d{2}-\d{2}\.json$/);
+  const k = Object.keys(store)[0]; expect(k).toMatch(/^u1\/\d{4}-\d{2}-\d{2}_C89-[a-z0-9]{6}\.json$/);
   const nCli = await page.evaluate(() => RutaApp._test.db().clientes.length);
   expect(JSON.parse(store[k]).clientes.length).toBe(nCli);
   // se pierde un cliente y se recupera desde la nube
@@ -916,7 +916,7 @@ test('corrección de traspasos por el administrador: ruta, producto, diferencias
 });
 
 test('impresora: diagnóstico y alternativas cuando no hay Bluetooth directo (Samsung Internet)', async ({ browser }) => {
-  const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36', viewport: { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'rumbo_bienvenida', value: '1' }] }] }, userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36', viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage(); const e = sinErrores(page);
   await entrar(page, 'admin', '1234'); await checklistHecho(page);
   const id = await page.evaluate(() => RutaApp._test.db().pedidos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha))[0].id);

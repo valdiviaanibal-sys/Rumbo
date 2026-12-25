@@ -1,5 +1,18 @@
 # Rumbo — registro de cambios
 
+## 2.60 (versión interna 2.182.0 · 25-12-2026)
+- **Protección de datos** (auditoría completa: 11 fallas corregidas, cada una con su prueba automática en `tests/proteccion.spec.mjs`):
+  - **Nube:** cada teléfono guarda su propio archivo del día. Un teléfono nuevo con datos de ejemplo ya no reemplaza el respaldo bueno: muestra los que hay y espera a que elijas.
+  - **Datos dañados:** se abre la otra copia sana (memoria principal, espejo o copias automáticas) y se avisa. Si no hay ninguna, no se guarda nada encima y se ofrece recuperarlos.
+  - **Dos ventanas:** solo la última abierta guarda; la otra lo avisa.
+  - **Doble toque:** cierre, caja, cobros, pedidos, devoluciones y formularios no se registran dos veces.
+  - **Correo del cierre:** «enviado» solo si el script responde «ok»; si no, queda en cola con el motivo. Si no se puede confirmar, no se reenvía solo.
+  - **Datos privados fuera del código:** se quitó el correo y la clave que venían de fábrica. Los teléfonos ya configurados los conservan en sus datos.
+  - **Sin señal:** la app abre siempre desde el teléfono, al instante; una página ajena o un error del servidor no la reemplazan.
+  - **Restaurar archivo:** rechaza archivos que no son de Rumbo y guarda antes una copia para deshacer.
+  - **Excel:** la librería viaja con la app y funciona sin internet desde la primera vez; si falta, avisa.
+- **Nuevo:** pantalla de primer uso (recuperar, empezar de cero o ejemplo) y estado del respaldo en Inicio y Dashboard.
+
 ## 2.59 (versión interna 2.181.0 · 24-12-2026)
 - **Corrección de raíz de textos aplastados** (reporte: «PAPA / FRITA / CORTE…» y «CRUNCHI / S» en la entrega, con «Pendiente» + «Entregué menos…»).
   - **Línea de entrega en dos pisos:** el nombre usa todo el ancho y los botones van debajo, a la derecha, con 1, 2 o 3 botones, nombres largos y letra muy grande. En pantallas anchas (tablet/PC) vuelve a una sola fila.
