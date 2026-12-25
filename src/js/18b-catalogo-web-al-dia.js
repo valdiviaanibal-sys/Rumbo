@@ -100,6 +100,10 @@ function catPublicarHtml(sel, waOk){
 }
 /* Aviso en Inicio */
 function tareaCatalogo(){
+  /* 2.183: el catálogo nunca se publicó en la nube → los clientes ven la copia de respaldo, con precios antiguos */
+  try { if (!DB.catWeb?.nube && !DB.catWeb?.publicado && (nubeSes() || DB.catWeb?.foto)) return nubeSes()
+      ? ['', '🛒 Tus clientes ven un catálogo antiguo: todavía no lo publicas en la nube.', '#catalogo', 'Publicar']
+      : ['', '🛒 Tus clientes ven un catálogo antiguo. Entra a tu cuenta de la nube y publícalo.', '#perfil', 'Entrar']; } catch(_){}
   try { const w = DB.catWeb; if (!w || !w.foto) return null; const r = catWebCambios(); if (!r || !(r.volvio || r.agoto || r.precio)) return null;
     return ['', '🛒 Tu catálogo web está desactualizado: '+catWebCambiosTxt({...r, nuevos:0})+'. Publícalo de nuevo para que tus clientes vean lo correcto.', '#catalogo', 'Publicar']; } catch(_){ return null; }
 }

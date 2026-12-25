@@ -294,7 +294,7 @@ function vInicio(){
   { const lg = u ? llegoGrupos() : []; if (lg.length) tareas.unshift(['info', '📣 Llegó lo que '+plural(lg.length,'cliente pidió','clientes pidieron')+' y no tenías ('+clp(lg.reduce((a,g)=>a+g.monto,0))+'). Avísales y recupera la venta.', '#perdidas', 'Avisar']); }
   const pe = u ? DB.pedidos.filter(x=>pendEntrega(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; if (pe.length) tareas.unshift(['', plural(pe.length,'pedido')+' pendiente'+(pe.length>1?'s':'')+' de entrega a clientes.', '#reparto', 'Armar reparto']);
   { const dr = diasSinRespaldo(); if (u && DB.pedidos.length && (dr===null || dr>=3)) tareas.push(['', dr===null ? 'Aún no has hecho un respaldo de tus datos. Si pierdes el teléfono, pierdes pedidos y clientes.' : 'Tu último respaldo fue hace '+plural(dr,'día')+'.', '#perfil', 'Respaldar']); }
-  { const tc = u ? tareaCatalogo() : null; if (tc) tareas.push(tc); }
+  { const tc = u ? tareaCatalogo() : null; if (tc) tareas[/antiguo/.test(tc[1])?'unshift':'push'](tc); }
   { const to = u ? tareaOfertas() : null; if (to) tareas.push(to); }
   { const tm = tareaMantencion(); if (tm) tareas.push(tm); }
   { const te = u ? tareaEncargos() : null; if (te) tareas.unshift(te); if (u) encAvisoDia(); }

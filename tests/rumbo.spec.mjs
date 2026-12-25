@@ -1299,3 +1299,78 @@ test('2.180: el precio unitario sale igual en ticket, WhatsApp, confirmación y 
   for (const [k, txt] of Object.entries(r)) { const n = (txt.match(/\$293 c\/u/g) || []).length; expect(n, k).toBe(2); expect(txt, k).not.toMatch(/según el nombre|igual que/); }
   expect(e).toEqual([]);
 });
+
+/* ---------- 2.183: camión del pedido, vigencia y aviso de catálogo sin publicar ---------- */
+const catCamion = async (page, context, dias = 5) => {
+  await entrar(page);
+  const html = await page.evaluate(d => { const f = new Date(); f.setDate(f.getDate() + d); const v = f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
+    return RutaApp._test.htmlCatalogo({ ...RutaApp._test.catDefaults(), wa: '56912345678', clienteId: null, vence: v }); }, dias);
+  const cat = await context.newPage(); const wa = [], err = [];
+  cat.on('pageerror', e => err.push(String(e)));
+  await cat.route('https://wa.me/**', r => { wa.push(r.request().url()); r.fulfill({ status: 204 }); });
+  await cat.route('https://catalogo.prueba/**', r => r.fulfill({ body: html, contentType: 'text/html' }));
+  await cat.goto('https://catalogo.prueba/');
+  const paso2 = async () => { const cards = cat.locator('#grid > .card'); for (const i of [0, 1]) await cards.nth(i).locator('button').last().click();
+    await cat.locator('#ver').click(); await cat.locator('.cx-go').click();
+    await cat.locator('#f-n').fill('Vibemarket'); await cat.locator('#f-r').fill('78.071.616-9'); await cat.locator('#f-d').fill('Hornillas #96'); };
+  return { cat, wa, err, paso2 };
+};
+
+test('camión: carga una caja por producto, doble toque abre WhatsApp una sola vez y se puede volver', async ({ page, context }) => {
+  const { cat, wa, err, paso2 } = await catCamion(page, context); await paso2();
+  await cat.evaluate(() => { const b = document.querySelector('#enviar'); b.click(); b.click(); });
+  await expect(cat.locator('.kb .k-boxes > g')).toHaveCount(2);
+  await expect(cat.locator('.k-fin')).toContainText('Pedido listo');
+  await expect.poll(() => wa.length).toBe(1);
+  await expect(cat.locator('#k-wa')).toHaveAttribute('href', /wa\.me\/56912345678\?text=/);
+  await cat.locator('[data-cx="k-volver"]').click(); await expect(cat.locator('#enviar')).toBeVisible();
+  expect(err).toEqual([]);
+});
+
+test('camión: sin señal espera sin abrir WhatsApp y sigue solo al volver', async ({ page, context }) => {
+  const { cat, wa, paso2 } = await catCamion(page, context); await paso2();
+  await context.setOffline(true);
+  await cat.locator('#enviar').click();
+  await expect(cat.locator('.kb.wait')).toBeVisible(); await expect(cat.locator('.k-fin')).toContainText('sin enviar');
+  await expect(cat.locator('#k-wa')).toBeVisible(); expect(wa.length).toBe(0);
+  await context.setOffline(false);
+  await expect(cat.locator('.k-fin')).toContainText('Pedido listo'); await expect.poll(() => wa.length).toBe(1);
+});
+
+test('camión: si cierra el carrito a mitad de camino no se abre WhatsApp', async ({ page, context }) => {
+  const { cat, wa, err, paso2 } = await catCamion(page, context); await paso2();
+  await cat.locator('#enviar').click(); await cat.locator('.cx-h [data-cerrar], .cx [data-cerrar]').first().click();
+  await expect(cat.locator('#sheet')).toBeHidden(); await cat.waitForTimeout(3000);
+  expect(wa.length).toBe(0); expect(err).toEqual([]);
+});
+
+test('camión: en iPhone se abre con el botón y con movimiento reducido llega directo al final', async ({ page, context }) => {
+  const { cat, wa, paso2 } = await catCamion(page, context);
+  await cat.emulateMedia({ reducedMotion: 'reduce' });
+  await cat.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Safari' })); await cat.reload();
+  await paso2(); await cat.locator('#enviar').click();
+  await expect(cat.locator('.k-fin')).toContainText('Pedido listo', { timeout: 1500 });
+  await cat.waitForTimeout(400); expect(wa.length).toBe(0);
+});
+
+test('catálogo: vigencia — el último día dice «hasta hoy»', async ({ page, context }) => {
+  const a = await catCamion(page, context, 0); await expect(a.cat.locator('.venc')).toHaveCount(0); await a.paso2(); await expect(a.cat.locator('.cx-ht')).toContainText('hasta hoy');
+});
+
+test('catálogo: vencido avisa y lo escribe en el mensaje, que Rumbo igual lee', async ({ page, context }) => {
+  const b = await catCamion(page, context, -1); await expect(b.cat.locator('.venc')).toContainText('Precios por confirmar');
+  await b.paso2(); await b.cat.locator('#enviar').click(); await expect.poll(() => b.wa.length).toBe(1);
+  const msg = decodeURIComponent(new URL(b.wa[0]).searchParams.get('text')); expect(msg).toContain('Precios por confirmar');
+  const r = await page.evaluate(t => RutaApp._test.detalleARa(t), msg); expect(r.split('~')[0].split(',').length).toBe(2);
+});
+
+test('inicio: avisa si el catálogo nunca se publicó en la nube', async ({ page, context }) => {
+  await context.route('https://oefyzfggniaqpxyftbyh.supabase.co/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await entrar(page);
+  await page.evaluate(() => { localStorage.setItem('rumbo_nube', JSON.stringify({ email: 'prueba@rumbo.cl', uid: 'u1', at: 'tok', rt: 'r', exp: Date.now() + 3600e3 })); location.hash = '#catalogo'; });
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('Tus clientes ven un catálogo antiguo').first()).toBeVisible();
+  await page.evaluate(() => { RutaApp._test.db().catWeb = { nube: true }; location.hash = '#catalogo'; });
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await expect(page.getByText('Tus clientes ven un catálogo antiguo')).toHaveCount(0);
+});

@@ -225,6 +225,19 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10p
 .cx-dg button{flex:none;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;font-size:14px;padding:8px;cursor:pointer}
 .cx-como{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--bg)}.cx-como p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
 @media (min-width:700px){.sheet.cxs{align-items:center;justify-content:center}.sheet.cxs>.cx{max-width:560px;height:88vh;border-radius:22px}}
+/* Camión del pedido */
+.kb{position:relative;display:block;width:100%;height:76px;border-radius:16px;background:#0B3A2D;color:#fff;overflow:hidden}
+.kb .road{position:absolute;left:0;right:0;bottom:0;height:12px;background:#06241B}
+.kb .road::after{content:"";position:absolute;left:0;right:-40px;top:5px;height:2px;background:repeating-linear-gradient(90deg,#F4F7F5 0 16px,transparent 16px 40px);opacity:.65}
+.kb svg{position:absolute;left:0;bottom:6px;width:132px;height:60px;overflow:visible;transform:translateX(-150px)}
+.kb .msg{position:absolute;left:158px;right:12px;top:0;bottom:12px;display:flex;align-items:center;font-weight:700;font-size:15px;line-height:1.25}
+.kb .hz{opacity:0}.kb.wait .msg{color:#FFC79E}.kb.wait .hz{animation:khz 1s steps(1) infinite}
+@keyframes khz{0%{opacity:1}50%{opacity:.15}}
+.k-fin{display:flex;flex-direction:column;gap:3px}.k-fin b{font-size:19px;color:var(--ok)}.k-fin span{font-size:14px;color:var(--fg);line-height:1.4}
+.k-fin.w b{color:var(--of)}
+a.cx-wa{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.kb.wait .hz{animation:none;opacity:1}}
+.venc{margin:0;padding:12px 16px;background:var(--of-bg);color:var(--fg);font-size:14px;line-height:1.45}
 `;
 const CAT_JS = String.raw`
 (function(){
@@ -246,7 +259,8 @@ function total(){ return items().reduce(function(a,s){ return a+sub(P[s],C[s],md
 var $ = function(s){ return document.querySelector(s); };
 function esOf(p){ return !!(p.o || p.pm); }
 function ahorro(p){ return p.l && p.l>p.p ? p.l-p.p : 0; }
-function diasRest(){ var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(D.vence||''); if (!m) return null; var f = new Date(+m[3], +m[2]-1, +m[1], 23, 59, 59); return Math.ceil((f - Date.now())/864e5); }
+function diasRest(){ var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(D.vence||''); if (!m) return null; var h = new Date(); return Math.round((Date.UTC(+m[3], +m[2]-1, +m[1]) - Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()))/864e5); }
+function vencido(){ var d = diasRest(); return d!=null && d<0; }
 function nOf(){ return D.p.filter(function(p){ return esOf(p) && !p.a; }).length; }
 function tarjetaV(p){
   var c = C[p.s]||0, m = md(p), a = ahorro(p);
@@ -260,7 +274,7 @@ function tarjetaV(p){
 function vitrina(){
   var l = D.p.filter(function(p){ return esOf(p) && !p.a; }).sort(function(a,b){ return (b.l?(b.l-b.p)/b.l:0)-(a.l?(a.l-a.p)/a.l:0); });
   if (!l.length) return '';
-  var d = diasRest(), cnt = d==null ? '' : '<div class="cnt'+(d<=2?' urg':'')+'"><b>'+(d<=0?'Hoy':d)+'</b><span>'+(d<=0?'último día':d===1?'día':'días')+'</span></div>';
+  var d = diasRest(), cnt = d==null || d<0 ? '' : '<div class="cnt'+(d<=2?' urg':'')+'"><b>'+(d<=0?'Hoy':d)+'</b><span>'+(d<=0?'último día':d===1?'día':'días')+'</span></div>';
   return '<section class="vit" aria-label="Ofertas de la semana"><div class="vit-h"><div><small>🔥 Ofertas de la semana</small><h2>'+l.length+' producto'+(l.length>1?'s':'')+' con precio rebajado</h2></div>'+cnt+'</div>'+
     '<div class="vit-l">'+l.slice(0,12).map(tarjetaV).join('')+'</div>'+
     '<button class="vit-ver" data-f="of">Ver todas las ofertas →</button></section>';
@@ -366,7 +380,7 @@ function sugeridos(){
 function encabezado(){
   var dias = diasRest();
   return '<header class="cx-h"><span class="cx-grab" aria-hidden="true"></span>'+
-    '<div class="cx-ht"><div><h2 id="cx-tit">'+(PASO===1?'Tu pedido':'Entrega y envío')+'</h2><small>'+(D.emp?esc(D.emp)+' · ':'')+(dias!=null&&dias>=0?'precios válidos '+(dias===0?'hasta hoy':dias===1?'hasta mañana':'por '+dias+' días'):'precios válidos hasta el '+esc(D.vence))+'</small></div>'+
+    '<div class="cx-ht"><div><h2 id="cx-tit">'+(PASO===1?'Tu pedido':'Entrega y envío')+'</h2><small>'+(D.emp?esc(D.emp)+' · ':'')+(dias!=null&&dias>=0?'precios válidos '+(dias===0?'hasta hoy':dias===1?'hasta mañana':'por '+dias+' días'):'precios por confirmar')+'</small></div>'+
     '<button class="cx-cl" data-cerrar aria-label="Cerrar">'+IC.x+'</button></div>'+
     '<ol class="cx-st" aria-label="Pasos"><li class="'+(PASO===1?'on':'ok')+'"><button data-paso="1"'+(PASO===1?' aria-current="step"':'')+'><i>'+(PASO>1?IC.ok:'1')+'</i>Pedido</button></li><li class="'+(PASO===2?'on':'')+'"><button data-paso="2"'+(PASO===2?' aria-current="step"':'')+'><i>2</i>Entrega y envío</button></li></ol></header>';
 }
@@ -389,7 +403,7 @@ function abrir(paso){
       '<div><span>Productos</span><span>'+its.length+' · '+udsTot()+' unidades</span></div>'+
       (ah>0?'<div><span>Precio normal</span><span>'+clp(t+ah)+'</span></div><div class="dc"><span>Descuentos</span><span>−'+clp(ah)+'</span></div>':'')+
       '<div class="tt"><span>Total estimado</span><span>'+clp(t)+'</span></div>'+
-      '<p>'+(D.iva?'Precios con IVA incluido.':'Precios netos, más IVA.')+' Válidos hasta el '+esc(D.vence)+'. Sujeto a confirmación de stock.</p>'+
+      '<p>'+(D.iva?'Precios con IVA incluido.':'Precios netos, más IVA.')+(vencido()?' Precios por confirmar: eran válidos hasta el ':' Válidos hasta el ')+esc(D.vence)+'. Sujeto a confirmación de stock.</p>'+
       '<button class="cx-vac" id="vaciar">'+(VAC?'¿Seguro? Toca otra vez para vaciar':'Vaciar pedido')+'</button></section>';
   } else {
     b += '<button class="cx-mini" data-paso="1"><span class="cx-th">'+its.slice(0,4).map(function(s){ return P[s].i?'<img alt="" src="'+P[s].i+'">':'<i></i>'; }).join('')+'</span><span><b>'+its.length+(its.length===1?' producto':' productos')+' · '+clp(t)+'</b><small>Toca para revisar o cambiar</small></span></button>';
@@ -508,9 +522,53 @@ function enviar(){
     cod.push(s+'*'+c+m); });
   L.push('━━━━━━━━━━━━━━━━━━', '*TOTAL ESTIMADO: '+clp(total())+'*'+(D.iva?' _(IVA incluido)_':' _(neto)_'));
   if (f.o) L.push('', '*Observaciones:* '+f.o);
+  if (vencido()) L.push('', '_Precios por confirmar: el catálogo valía hasta el '+D.vence+'_');
   L.push('', '_Pedido sujeto a confirmación de stock y precios vigentes._', '_N° de pedido: '+tq.id+'_');
   var url = 'https://wa.me/'+D.wa+'?text='+encodeURIComponent(L.join('\n'));
-  location.href = url;
+  camion(url);
+}
+/* ---------- Camión del pedido: carga las cajas y parte; sin señal espera ---------- */
+var KSVG = '<svg viewBox="0 0 132 60" aria-hidden="true"><ellipse cx="66" cy="55" rx="60" ry="3" fill="#000" opacity=".28"/><rect x="5" y="14" width="80" height="30" fill="#8fa79c"/><g class="k-boxes"></g><g class="k-cover"><rect x="3" y="4" width="84" height="40" rx="4" fill="#fff"/><rect x="3" y="4" width="84" height="6" rx="3" fill="#e3ebe7"/></g><rect x="3" y="26" width="84" height="18" rx="3" fill="#fff"/><rect x="3" y="38" width="84" height="6" fill="#d3dfd9"/><g class="k-logo"><circle cx="45" cy="25" r="10" fill="#0b3a2d"/><path d="M51 19l-4 8-8 4 4-8z" fill="#fff"/><path d="M51 19l-4 8-4-4z" fill="#ff8a3d"/></g><path d="M89 14h17c3 0 5 1 7 4l9 13c2 2 3 4 3 7v8H89z" fill="#ff8a3d"/><path d="M89 38h36v8H89z" fill="#d9641c"/><path d="M96 19h10c2 0 3 .6 4 2l7 11H96z" fill="#d8f0ff"/><path d="M96 19h6l-6 9z" fill="#fff" opacity=".7"/><rect x="95" y="36" width="7" height="2" rx="1" fill="#7a3409"/><rect x="121" y="37" width="5" height="5" rx="1.5" fill="#fff3c4"/><g class="hz" fill="#ffd23d"><rect x="120" y="35" width="7" height="8" rx="2"/><rect x="0" y="34" width="6" height="8" rx="2"/></g><rect x="3" y="44" width="123" height="4" fill="#1c2824"/><g class="k-wheels"></g></svg>';
+function camion(url){
+  var pie = document.querySelector('.cx-f2'), its = items(), n = Math.min(4, its.length);
+  if (!pie || !pie.animate){ location.href = url; return; }
+  if (pie.getAttribute('data-k')) return;   /* un solo pedido por toque */
+  pie.setAttribute('data-k','1');
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  pie.innerHTML = '<div class="kb"><span class="road"></span>'+KSVG+'<span class="msg">Cargando tu pedido</span></div><div role="status" class="k-fin" hidden></div>';
+  var kb = pie.querySelector('.kb'), svg = kb.querySelector('svg'), msg = kb.querySelector('.msg'), fin = pie.querySelector('.k-fin');
+  var q = function(c){ return svg.querySelector('.k-'+c); }, vivo = function(){ return document.contains(pie); };
+  q('wheels').innerHTML = [24,104].map(function(x){ return '<g style="transform-origin:'+x+'px 48px"><circle cx="'+x+'" cy="48" r="8.5" fill="#111816"/><circle cx="'+x+'" cy="48" r="4" fill="#cfd9d4"/><path d="M'+(x-4)+' 48h8M'+x+' 44v8" stroke="#5c6b64" stroke-width="1.5"/></g>'; }).join('');
+  var h = ''; for (var i=0;i<n;i++) h += '<g><rect x="'+(8+19*i)+'" y="13" width="17" height="17" rx="1.5" fill="'+(i%2?'#c98a4b':'#dba062')+'"/><path d="M'+(8+19*i)+' 13h17v4h-17z" fill="#eec08a"/><path d="M'+(14.5+19*i)+' 13h4v7h-4z" fill="#a8672c"/></g>';
+  q('boxes').innerHTML = h; q('cover').style.transformOrigin = '45px 44px'; q('cover').style.transform = 'scaleY(.45)'; q('logo').style.opacity = 0;
+  var bx = [].slice.call(q('boxes').children); bx.forEach(function(b){ b.style.transform = 'translateY(-70px)'; });
+  function mv(el, fr, ms, ea, de){ return el.animate(fr, {duration:quieto?1:ms, delay:quieto?0:(de||0), easing:ea||'ease-out', fill:'both'}).finished; }
+  function X(x){ return {transform:'translateX('+x+'px)'}; }
+  function gira(g, ms, ea){ [].forEach.call(q('wheels').children, function(w){ mv(w, [{transform:'rotate(0deg)'},{transform:'rotate('+g+'deg)'}], ms, ea); }); }
+  var boton = '<a class="btn wa cx-wa" id="k-wa" target="_blank" rel="noopener">'+IC.wa+'Abrir WhatsApp</a>';
+  function ponUrl(){ var a = pie.querySelector('#k-wa'); if (a) a.href = url; }
+  function senal(){
+    if (navigator.onLine !== false) return Promise.resolve();
+    kb.classList.add('wait'); msg.textContent = 'Sin señal'; fin.hidden = false; fin.classList.add('w');
+    fin.innerHTML = '<b>Pedido guardado, sin enviar</b><span>El camión parte cuando vuelva la señal. Tu pedido queda guardado en este teléfono.</span>'+boton; ponUrl();
+    return new Promise(function(r){ window.addEventListener('online', function(){ fin.innerHTML = ''; kb.classList.remove('wait'); fin.hidden = true; fin.classList.remove('w'); msg.textContent = ''; r(); }, {once:true}); });
+  }
+  /* Si el teléfono congela la animación (pantalla apagada, ahorro de energía), igual se llega al final */
+  var paso = function(p, ms){ return Promise.race([p, new Promise(function(r){ setTimeout(r, ms); })]); };
+  var ent = 'cubic-bezier(.2,.7,.3,1)', sal = 'cubic-bezier(.6,0,.9,.6)';
+  gira(540, 420, ent);
+  paso(mv(svg, [X(-150),X(14)], 420, ent), 1200).then(function(){
+    return paso(Promise.all(bx.map(function(b,i){ return mv(b, [{transform:'translateY(-70px)'},{transform:'translateY(0)',offset:.75},{transform:'translateY(-3px)',offset:.88},{transform:'translateY(0)'}], 250, 'ease-in', i*85); })), 1400);
+  }).then(function(){ mv(q('logo'), [{opacity:0},{opacity:1}], 140, 'ease-out', 90); return paso(mv(q('cover'), [{transform:'scaleY(.45)'},{transform:'scaleY(1)'}], 170), 900); })
+  .then(function(){ if (vivo()) return senal(); })
+  .then(function(){ if (!vivo()) return; msg.textContent = ''; gira(1080, 520, sal); return paso(mv(svg, [X(14),{transform:'translateX(6px)',offset:.18},X(kb.clientWidth+30)], 520, sal), 1400); })
+  .then(function(){
+    if (!vivo()) return;   /* cerró el carrito: no se abre WhatsApp */
+    pie.innerHTML = '<div role="status" class="k-fin"><b>✓ Pedido listo</b><span>Falta un paso: toca <b style="font-size:inherit;color:inherit">enviar</b> dentro de WhatsApp.</span></div>'+boton+'<button class="btn" data-cx="k-volver">Volver al pedido</button>';
+    ponUrl(); pie.querySelector('[data-cx="k-volver"]').onclick = function(e){ e.stopPropagation(); abrir(2); };
+    /* En iPhone, WhatsApp solo se abre directo desde un toque: ahí se usa el botón. En los demás se abre solo. */
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) location.href = url;
+  }).catch(function(){ location.href = url; });
 }
 /* ---------- Visor de fotos ---------- */
 var VZ = null;
@@ -575,6 +633,7 @@ window.addEventListener('popstate', function(){ if (VZ) return vzCerrar(true); v
 document.addEventListener('keydown', function(e){ if (!VZ) return; if (e.key==='Escape') vzCerrar(); else if (e.key==='ArrowRight') vzIr(1); else if (e.key==='ArrowLeft') vzIr(-1); });
 document.addEventListener('click', function(e){ var im = e.target.closest('.card .ph img'); if (!im || VZ) return; var card = im.closest('.card'); e.stopPropagation(); vzAbrir(card.getAttribute('data-s')); }, true);
 
+if (vencido()){ var av = document.createElement('p'); av.className = 'venc'; av.setAttribute('role','note'); av.innerHTML = '<b>Precios por confirmar.</b> Este catálogo valía hasta el '+esc(D.vence)+'. Haz tu pedido igual y tu vendedor te confirma los precios.'; var top0 = document.querySelector('header.top'); if (top0) top0.insertAdjacentElement('afterend', av); }
 pintar();
 })();
 `;
@@ -603,7 +662,7 @@ function htmlCatalogo(o){
   const ogImg = /^https:\/\//.test(urlCat) ? urlCat.replace(/catalogo\/?$/, '')+'catalogo-og.jpg' : '';
   const meta = '<meta name="description" content="'+esc(desc)+'"><meta name="theme-color" content="#0B4A39"><meta property="og:type" content="website"><meta property="og:title" content="'+esc(titulo)+'"><meta property="og:description" content="'+esc(desc)+'">'+(urlCat?'<meta property="og:url" content="'+esc(urlCat)+'">':'')+(ogImg?'<meta property="og:image" content="'+esc(ogImg)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':'');
   const conOf = datos.p.some(x=>(x.o||x.pm)&&!x.a);
-  const maxAh = OFM ? Math.max(0, ...prods.map(x=>ofertaInfo(x.p, c?.id).ahorroPct)) : 0, dRest = Math.round((Date.parse(o.vence+'T23:59:59')-Date.now())/DIA_MS);
+  const maxAh = OFM ? Math.max(0, ...prods.map(x=>ofertaInfo(x.p, c?.id).ahorroPct)) : 0, dRest = Math.round((Date.parse(o.vence+'T12:00:00')-Date.parse(hoy()+'T12:00:00'))/DIA_MS);
   const json = JSON.stringify(datos).replace(/</g,'\\u003c');
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title>'+meta+'<style>'+CAT_CSS+'</style></head><body'+(OFM?' class="ofm"':'')+'>'+
     (OFM ? '<header class="top ofh"><small>🔥 Catálogo de ofertas'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(o.ofTitulo||'Ofertas')+'</h1><p class="ofe">'+esc(e.razon||'')+'</p>'+

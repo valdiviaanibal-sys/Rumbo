@@ -46,8 +46,10 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.182)', 'inicio', false,
-    AY_LISTA('<b>Datos más protegidos</b>: si lo guardado se daña, Rumbo abre la otra copia del teléfono y te avisa; nunca pone datos de ejemplo encima. Si tienes Rumbo abierto en dos ventanas, solo una guarda.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.183)', 'inicio', false,
+    AY_LISTA('<b>Camión en el catálogo</b>: cuando tu cliente envía el pedido, un camión carga sus cajas y parte. Sin señal queda detenido hasta que vuelva. En iPhone, después toca «Abrir WhatsApp».',
+      '<b>Catálogo siempre vigente</b>: Inicio te avisa si tus clientes ven un catálogo antiguo. Si los precios vencen, el catálogo dice «Precios por confirmar» y Rumbo lo renueva solo mientras lo tengas abierto con tu cuenta de la nube.',
+      '<b>Datos más protegidos</b>: si lo guardado se daña, Rumbo abre la otra copia del teléfono y te avisa; nunca pone datos de ejemplo encima. Si tienes Rumbo abierto en dos ventanas, solo una guarda.',
       '<b>Respaldo a la vista</b>: en Inicio ves «Respaldado hoy 18:40» o «Sin respaldo hace 3 días». Tócalo para respaldar.',
       '<b>Cambio de teléfono más fácil</b>: al abrir Rumbo por primera vez eliges «Recuperar mis datos», «Empezar de cero» o mirar un ejemplo. En la nube, cada teléfono guarda su propio respaldo.',
       '<b>Sin registros dobles</b>: tocar dos veces en pedidos, cobros, caja o cierre ya no duplica nada.',

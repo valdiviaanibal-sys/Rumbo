@@ -47,8 +47,11 @@ let catNubeVisto = null;
 function catNubeRevisar(){
   try {
     if (!DB || !DB.catWeb || !DB.catWeb.foto || !nubeSes() || catNubeSt.ocupado || !navigator.onLine) return;
-    const r = catWebCambios(); if (!r || !r.total){ catNubeVisto = null; return; }
-    const firma = JSON.stringify(r);
+    const r = catWebCambios();
+    /* 2.183: también se renueva cuando vence la fecha de los precios, aunque no haya cambiado ninguno */
+    const vencio = !!(DB.catWeb.nube && DB.catWeb.o?.vence && DB.catWeb.o.vence < hoy());
+    if (!r || !(r.total || vencio)){ catNubeVisto = null; return; }
+    const firma = JSON.stringify(r)+vencio;
     if (catNubeVisto?.firma !== firma){ catNubeVisto = { firma, desde:Date.now() }; return; }   /* esperar a que dejen de cambiar */
     if (Date.now() - catNubeVisto.desde < CATNUBE.espera || Date.now() - catNubeSt.ultimoIntento < CATNUBE.espera) return;
     catNubeVisto = null; catNubePublicar(null, true);

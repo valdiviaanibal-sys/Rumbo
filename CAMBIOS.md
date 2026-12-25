@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.61 (versión interna 2.183.0 · 25-12-2026)
+- **Camión del pedido en el catálogo web**: al enviar, el camión carga una caja por producto (hasta 4) y parte; después se abre WhatsApp (en iPhone, con el botón «Abrir WhatsApp»). Sin señal queda en espera y sigue solo. Respeta «reducir movimiento» y no se repite con doble toque.
+- **Catálogo antiguo sin aviso** (causa: nunca se había publicado en la nube y Rumbo no lo decía): Inicio avisa en el teléfono que tiene el catálogo o la cuenta de la nube, y lleva a publicarlo.
+- **Vigencia**: el último día decía «hasta mañana»; ahora dice «hasta hoy». Vencido, muestra «Precios por confirmar» en el catálogo, el carrito y el mensaje. La publicación automática también renueva la fecha al vencer.
+
 ## 2.60 (versión interna 2.182.0 · 25-12-2026)
 - **Protección de datos** (auditoría completa: 11 fallas corregidas, cada una con su prueba automática en `tests/proteccion.spec.mjs`):
   - **Nube:** cada teléfono guarda su propio archivo del día. Un teléfono nuevo con datos de ejemplo ya no reemplaza el respaldo bueno: muestra los que hay y espera a que elijas.
