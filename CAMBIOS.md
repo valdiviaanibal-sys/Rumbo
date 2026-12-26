@@ -1,5 +1,9 @@
 # Rumbo — registro de cambios
 
+## 2.62 (versión interna 2.184.0 · 25-12-2026)
+- **Perfil: tarjetas que se minimizan una por una** (flecha o título) y botón «Minimizar todas / Abrir todas». Se recuerda en el teléfono; minimizadas muestran su estado.
+- «Respaldo» pasa a llamarse **«Respaldo en archivo»**, para no confundirlo con «Respaldo en la nube».
+
 ## 2.61 (versión interna 2.183.0 · 25-12-2026)
 - **Camión del pedido en el catálogo web**: al enviar, el camión carga una caja por producto (hasta 4) y parte; después se abre WhatsApp (en iPhone, con el botón «Abrir WhatsApp»). Sin señal queda en espera y sigue solo. Respeta «reducir movimiento» y no se repite con doble toque.
 - **Catálogo antiguo sin aviso** (causa: nunca se había publicado en la nube y Rumbo no lo decía): Inicio avisa en el teléfono que tiene el catálogo o la cuenta de la nube, y lleva a publicarlo.

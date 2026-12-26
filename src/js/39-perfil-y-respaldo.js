@@ -1,4 +1,41 @@
 /* ================= Perfil y respaldo ================= */
+/* 2.184: cada tarjeta de Perfil se minimiza por separado; queda como la dejaste en este teléfono.
+   Minimizada muestra su título y su estado (ej. «En la nube hace 5 min»). */
+const PF_MIN = 'rumbo_perfil_min';
+const pfMin = () => { try { const l = JSON.parse(localStorage.getItem(PF_MIN)||'[]'); return Array.isArray(l) ? l : []; } catch(_){ return []; } };
+const pfGuardar = l => { try { localStorage.setItem(PF_MIN, JSON.stringify(l)); } catch(_){} };
+function pfResumen(k){
+  if (k==='respaldoenlanube') return nubeEstadoCorto() || 'Falta entrar a tu cuenta';
+  if (k==='respaldoenarchivo'){ const d = diasSinRespaldo(); return 'Último respaldo: '+(d===null?'nunca':d===0?'hoy':'hace '+plural(d,'día')); }
+  if (k==='impresoratermica') return BLE.dev ? 'Conectada' : 'Sin conectar';
+  if (k==='usandocomo'){ const u = yo(); return u ? u.nombre+(u.ruta?' · '+u.ruta:'') : 'Sin vendedor elegido'; }
+  return '';
+}
+function pfPlegar(html){
+  const t = document.createElement('template'); t.innerHTML = html; const min = pfMin(), secs = [...t.content.children].filter(e=>e.matches('section.card'));
+  secs.forEach(s=>{
+    const h = s.querySelector('h2'); if (!h) return;
+    const k = norm(h.textContent), cerrada = min.includes(k), cab = [...s.children].find(c=>c===h || c.contains(h));
+    s.classList.add('pf'); s.classList.toggle('pf-c', cerrada); s.dataset.pf = k; cab.classList.add('pf-cab'); h.dataset.pfT = '';
+    const r = pfResumen(k); if (r) cab.insertAdjacentHTML('afterend', '<p class="pf-r small muted">'+esc(r)+'</p>');
+    s.insertAdjacentHTML('beforeend', `<button class="pf-b" type="button" data-pf-t aria-expanded="${!cerrada}" aria-label="${cerrada?'Abrir':'Minimizar'} ${esc(h.textContent)}">${CHEV}</button>`);
+  });
+  const todas = secs.length && secs.every(s=>s.classList.contains('pf-c'));
+  t.content.firstElementChild?.insertAdjacentHTML('beforeend', `<button class="btn sm pf-todas" type="button" data-pf-todas>${todas?'Abrir todas':'Minimizar todas'}</button>`);
+  return t.innerHTML;
+}
+function pfPoner(s, cerrar){
+  s.classList.toggle('pf-c', cerrar); const b = s.querySelector(':scope > .pf-b'); if (b){ b.setAttribute('aria-expanded', !cerrar); b.setAttribute('aria-label', (cerrar?'Abrir ':'Minimizar ')+(s.querySelector('h2')?.textContent||'')); }
+}
+document.addEventListener('click', e=>{
+  const uno = e.target.closest('[data-pf-t]'), tod = e.target.closest('[data-pf-todas]'); if (!uno && !tod) return;
+  const S = [...document.querySelectorAll('.pf[data-pf]')];
+  if (uno){ const s = uno.closest('.pf'); pfPoner(s, !s.classList.contains('pf-c')); }
+  else { const cerrar = S.some(s=>!s.classList.contains('pf-c')); S.forEach(s=>pfPoner(s, cerrar)); }
+  /* las tarjetas que hoy no se ven (otro usuario) conservan su estado */
+  const vis = S.map(s=>s.dataset.pf); pfGuardar([...pfMin().filter(k=>!vis.includes(k)), ...S.filter(s=>s.classList.contains('pf-c')).map(s=>s.dataset.pf)]);
+  const bt = document.querySelector('[data-pf-todas]'); if (bt) bt.textContent = S.every(s=>s.classList.contains('pf-c')) ? 'Abrir todas' : 'Minimizar todas';
+});
 function vPerfil(){
   const u = yo();
   return `<div><h1>Perfil y respaldo</h1><p class="muted small">Rumbo ${VERSION}</p></div>
@@ -65,8 +102,8 @@ function vPerfil(){
     </form></section>`:''}
   ${cardCorreo()}
   ${cardNube()}
-  <section class="card"><h2>Respaldo</h2>
-    <p class="small muted">Todo se guarda en este teléfono. Haz un respaldo cada cierto tiempo y guárdalo en Drive o en tu correo. Último respaldo: <b>${diasSinRespaldo()===null?'nunca':diasSinRespaldo()===0?'hoy':'hace '+plural(diasSinRespaldo(),'día')}</b>.</p>
+  <section class="card"><h2>Respaldo en archivo</h2>
+    <p class="small muted">Es una copia extra que guardas tú en el celular, en Drive o en tu correo. No sube a la nube: para eso usa «Respaldo en la nube», justo arriba. Último respaldo: <b>${diasSinRespaldo()===null?'nunca':diasSinRespaldo()===0?'hoy':'hace '+plural(diasSinRespaldo(),'día')}</b>.</p>
     <div class="row">${enMarco?'':'<button class="btn primary" type="button" data-a="respaldo-hacer">Guardar respaldo (Drive, correo, WhatsApp)</button><button class="btn" type="button" data-a="respaldo-bajar">Descargar respaldo</button>'}<button class="btn" type="button" data-a="respaldo-copiar">Copiar respaldo</button><label class="btn" for="respaldo-subir">Restaurar desde archivo</label></div>
     <p class="xs muted">${plural(DB.productos.length,'producto')} · ${plural(DB.clientes.length,'cliente')} · ${plural(DB.vendedores.length,'vendedor','vendedores')} · ${plural(DB.pedidos.length,'pedido')} · ${plural(DB.abast.length,'pedido a la central','pedidos a la central')}</p>
     ${htmlCopias()}

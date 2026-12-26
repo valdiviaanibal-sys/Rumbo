@@ -365,3 +365,19 @@ html,body{overflow-x:clip}
 .bs-man small{font-size:12.5px;min-height:1.2em;color:#FFD43B}.bs-man small[data-k="2"]{color:#2BD576}
 /* 2.181: filtros dentro de formularios: mismo criterio (antes columnas fijas de 84px) */
 .field .seg:not(.seg-v){display:flex;flex-wrap:wrap}
+
+/* 2.184: tarjetas de Perfil que se minimizan */
+.pf{position:relative}
+.pf>.pf-cab{padding-right:44px}
+.pf h2[data-pf-t]{cursor:pointer}
+.pf>.pf-b{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer}
+.pf>.pf-b .chev{transform:rotate(180deg);transition:transform .2s}
+.pf-c>.pf-b .chev{transform:none}
+.pf>.pf-r{display:none;margin:0}
+.pf-c>*:not(.pf-cab):not(.pf-b):not(.pf-r){display:none!important}
+.pf-c>.pf-r{display:block}
+.pf-c .nb-h p{display:none}
+.pf-c .nb-h{align-items:center}
+.pf-todas{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.pf>.pf-b .chev{transition:none}}
+.pf:has(>.pf-cab .btn)>.pf-b{top:15px}

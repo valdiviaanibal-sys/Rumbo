@@ -1374,3 +1374,18 @@ test('inicio: avisa si el catálogo nunca se publicó en la nube', async ({ page
   await page.evaluate(() => { location.hash = '#inicio'; });
   await expect(page.getByText('Tus clientes ven un catálogo antiguo')).toHaveCount(0);
 });
+
+test('perfil: cada tarjeta se minimiza por separado, se recuerda y se pueden cerrar o abrir todas', async ({ page }) => {
+  await entrar(page, 'admin', '1234'); await page.evaluate(() => { location.hash = '#perfil'; });
+  const T = page.locator('.pf[data-pf]'), nube = page.locator('[data-pf="respaldoenlanube"]'), arch = page.locator('[data-pf="respaldoenarchivo"]');
+  await expect(nube.locator('#nb-mail')).toBeVisible();
+  await page.getByRole('button', { name: 'Minimizar Respaldo en la nube' }).click();
+  await expect(nube.locator('#nb-mail')).toBeHidden(); await expect(nube.locator('.pf-r')).toContainText('Falta entrar'); await expect(arch.locator('[data-a="respaldo-copiar"]')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#inicio'; }); await page.evaluate(() => { location.hash = '#perfil'; });
+  await expect(nube.locator('#nb-mail')).toBeHidden(); await expect(page.locator('.pf-c')).toHaveCount(1);
+  await nube.locator('h2').click(); await expect(nube.locator('#nb-mail')).toBeVisible();
+  await page.getByRole('button', { name: 'Minimizar todas' }).click(); await expect(page.locator('.pf-c')).toHaveCount(await T.count());
+  await page.getByRole('button', { name: 'Abrir todas' }).click(); await expect(page.locator('.pf-c')).toHaveCount(0);
+  /* los interruptores de la cabecera no minimizan la tarjeta */
+  await page.locator('[data-a="ui-grande"]').click(); await expect(page.locator('.pf-c')).toHaveCount(0);
+});

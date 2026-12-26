@@ -112,7 +112,7 @@ function vQr(){
     <p class="xs muted" style="margin:0">La primera vez que llega un QR de un teléfono, su llave queda registrada. Si después cambia, la app avisa.</p></section>`;
 }
 
-const RENDER = {reparto:vReparto, qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia, asistente:vAsistente};
+const RENDER = {reparto:vReparto, qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:()=>pfPlegar(vPerfil()), mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia, asistente:vAsistente};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
 /* 2.136: si el buscador está fijo arriba y ya bajaste por la lista, al escribir los resultados parten justo debajo
