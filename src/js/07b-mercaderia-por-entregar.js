@@ -114,9 +114,33 @@ function cardPorEntregar(){
     <ul class="pte-ls">${L.slice(0,6).map(r=>pteFila(r, true)).join('')}</ul>
     ${L.length>6?`<a class="small" href="#stock">Ver las ${L.length} en Mi stock →</a>`:''}</section>`;
 }
+/* 2.185: todo lo que se le debe a un cliente: entregas parciales y productos marcados para «otro día».
+   menosPid: pedido recién guardado (lo que quedó pendiente ahí ya lo sabe el vendedor) */
+function pteDeudaCliente(cid, menosPid){
+  const L = []; DB.pedidos.forEach(p=>{ if (p.clienteId!==cid || p.id===menosPid || !pendEntrega(p) || !ptePuedeVer({p, c:cli(cid)})) return;
+    p.items.filter(l=>lineaPend(p,l)).forEach(l=>{ const u = udsPendLinea(p,l); if (u>0) L.push({p, l, u}); }); });
+  return L;
+}
+function pteTagCli(cid){
+  const L = pteDeudaCliente(cid); if (!L.length) return '';
+  return `<span class="tag venc" title="Mercadería vendida que falta entregar">🚚 Por entregar ${L.reduce((a,x)=>a+x.u,0).toLocaleString('es-CL')} un</span>`;
+}
+/* Alerta al marcar la atención (vendiste o «No compró»): estás en el local y hay productos que entregar */
+function pteAvisoVisita(cid, menosPid){
+  const L = pteDeudaCliente(cid, menosPid); if (!L.length) return;
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(_){}
+  const tx = L.slice(0,5).map(x=>'• '+x.u.toLocaleString('es-CL')+' un de '+x.l.desc).join('\n')+(L.length>5?'\n• y '+plural(L.length-5,'producto')+' más':'');
+  setTimeout(()=>confirmar('🔔 Falta entregar a '+(cli(cid)?.nombre||'este cliente'), 'Ya está vendido y sigue pendiente:\n'+tx+'\n\n¿Lo entregas ahora que estás en el local?', ()=>{
+    const p = L[0].p; if (repParadas().some(r=>r.c.id===cid)){ repAbierta = cid; irA('reparto'); setTimeout(()=>document.querySelector('.rp-p.ab')?.scrollIntoView({block:'center'}), 80); }
+    else { docSel = p.id; docVolver = vistaActual(); docAbrir = true; irA('documentos'); } }, 'Ver y entregar', 'Ahora no'), 350);
+}
 /* aviso al abrir un pedido para un cliente al que se le debe mercadería */
 function bannerPteCliente(cid){
-  const L = pteLista().filter(r=>r.p.clienteId===cid); if (!L.length) return '';
+  const L = pteLista().filter(r=>r.p.clienteId===cid), O = pteDeudaCliente(cid).filter(x=>!pteDe(x.p, x.l.sku));
+  if (!L.length && !O.length) return '';
+  if (O.length) return `<div class="alerta pte-ban" role="alert"><b>🔔 A este cliente le falta recibir mercadería</b>
+    <ul class="pte-ls">${L.map(r=>pteFila(r, false)).join('')}${O.map(x=>`<li class="pte-it"><div class="pte-in"><span class="pte-pd"><b class="tnum">${x.u.toLocaleString('es-CL')} un</b> · ${esc(x.l.desc)}</span><span class="xs muted">${esc(nroDoc(x.p))} · ${fechaCorta(x.p.fecha)} · quedó para otro día</span></div><div class="pte-ac"><button class="btn sm primary" type="button" data-a="ent-linea" data-id="${esc(x.p.id)}" data-sku="${esc(x.l.sku)}">Entregar</button></div></li>`).join('')}</ul>
+    <span class="xs">Aprovecha esta visita para entregarla. Ya está vendida: no se cobra de nuevo.</span></div>`;
   return `<div class="alerta pte-ban" role="alert"><b>🔔 A este cliente le debes mercadería</b>
     <ul class="pte-ls">${L.map(r=>pteFila(r, false)).join('')}</ul>
     <span class="xs">Aprovecha esta visita para entregarla. Ya está ${L.every(r=>r.p.pagado)?'cobrada':'facturada'}.</span></div>`;

@@ -1,5 +1,10 @@
 # Rumbo — registro de cambios
 
+## 2.63 (versión interna 2.185.0 · 25-12-2026)
+- **Comprobantes: tarjetas que se minimizan**, como en Perfil, con su resumen (productos por entregar, saldo, impresiones).
+- **«← Volver» a la pantalla anterior** en Reparto de pendientes y en todas las pantallas secundarias.
+- **Alerta al atender un local con entregas pendientes**: al guardar la venta o marcar «No compró» vibra y ofrece «Ver y entregar». Causa del aviso que faltaba: solo se consideraban las entregas parciales, no los productos marcados para «otro día». Se suma una etiqueta en Clientes y en «Siguiente visita». Los pedidos tomados a distancia no la disparan.
+
 ## 2.62 (versión interna 2.184.0 · 25-12-2026)
 - **Perfil: tarjetas que se minimizan una por una** (flecha o título) y botón «Minimizar todas / Abrir todas». Se recuerda en el teléfono; minimizadas muestran su estado.
 - «Respaldo» pasa a llamarse **«Respaldo en archivo»**, para no confundirlo con «Respaldo en la nube».

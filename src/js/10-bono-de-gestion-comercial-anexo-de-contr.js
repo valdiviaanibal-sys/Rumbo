@@ -228,7 +228,7 @@ function cardSiguiente(delDia, vis){
   return `<section class="sig-card" aria-label="Siguiente visita"><div class="sig-n">${pos}</div><div class="sig-b">
       <small>Siguiente visita · ${pos} de ${delDia.length}</small><b>${esc(c.nombre)}</b>
       <span class="small muted">${esc([c.dir,c.comuna].filter(Boolean).join(', ')||'Sin dirección')}</span>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${encTagHtml(c.id)}${di?`<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(di.total)}</span>`:''}${ult?`<span class="tag">Último pedido ${clp(ult.total)} · ${hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días'}</span>`:'<span class="tag">Sin compras aún</span>'}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${encTagHtml(c.id)}${pteTagCli(c.id)}${di?`<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(di.total)}</span>`:''}${ult?`<span class="tag">Último pedido ${clp(ult.total)} · ${hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días'}</span>`:'<span class="tag">Sin compras aún</span>'}</div>
       <div class="row sig-acc">${encBotonCli(c.id) || '<button class="btn primary" type="button" data-a="vender" data-id="'+esc(c.id)+'">Tomar pedido</button>'}
         ${c.geo?`<a class="btn" href="https://waze.com/ul?ll=${c.geo.lat},${c.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:''}
         <a class="btn ghost" href="#clientes">Ver ruta</a></div></div></section>`;

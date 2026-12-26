@@ -1389,3 +1389,53 @@ test('perfil: cada tarjeta se minimiza por separado, se recuerda y se pueden cer
   /* los interruptores de la cabecera no minimizan la tarjeta */
   await page.locator('[data-a="ui-grande"]').click(); await expect(page.locator('.pf-c')).toHaveCount(0);
 });
+
+/* ---------- 2.185 ---------- */
+const dejarPendiente = page => page.evaluate(() => { const D = RutaApp._test.db(), p = D.pedidos.find(x => x.clienteId==='c1' && !x.anulado) || D.pedidos.find(x => !x.anulado); p.vendedorId = D.actual; delete p.anterior;
+  p.entrega = { estado:'pendiente', prometida:'', por:D.actual, pend:[p.items[0].sku] }; const c = D.clientes.find(x => x.id===p.clienteId), v = D.vendedores.find(x => x.id===D.actual); c.ruta = v.ruta; if (!c.dias.includes(new Date().getDay())) c.dias.push(new Date().getDay()); Object.values(D.visitas).forEach(x => delete x[p.clienteId]); RutaApp._test.guardar(); return { cid:p.clienteId, pid:p.id, desc:p.items[0].desc, nom:c.nombre }; });
+
+test('comprobante: cada tarjeta se minimiza y queda igual en otro comprobante, sin tocar Perfil', async ({ page }) => {
+  await entrar(page); const ids = await page.evaluate(() => { const D = RutaApp._test.db(); return D.pedidos.filter(p => p.vendedorId===D.actual || true).slice(0,2).map(p => p.id); });
+  const ver = async id => { await page.evaluate(i => { const b = document.createElement('button'); b.dataset.a = 'doc-ver'; b.dataset.id = i; document.querySelector('#view').append(b); b.click(); }, id); await expect(page.locator('[data-pf="imprimir"]')).toBeVisible(); };
+  await ver(ids[0]); await expect(page.locator('[data-pf="imprimir"] [data-a="imp-via"]')).toBeVisible();
+  await page.locator('[data-pf="imprimir"] > .pf-b').click(); await expect(page.locator('[data-pf="imprimir"] [data-a="imp-via"]')).toBeHidden(); await expect(page.locator('[data-pf="entrega"] .ent-lista')).toBeVisible();
+  await page.locator('[data-a="doc-volver"]').click(); await ver(ids[1]); await expect(page.locator('[data-pf="imprimir"] [data-a="imp-via"]')).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir todas' }).count(); await page.evaluate(() => { location.hash = '#perfil'; }); await expect(page.locator('.pf').first()).toBeVisible(); await expect(page.locator('.pf-c')).toHaveCount(0);
+});
+
+test('volver: reparto y las pantallas secundarias regresan a la pantalla anterior', async ({ page }) => {
+  await entrar(page); const ir = v => page.evaluate(x => { location.hash = '#'+x; }, v), en = v => expect.poll(() => page.evaluate(() => location.hash)).toBe('#'+v), b = page.locator('.nav-volver');
+  await ir('clientes'); await expect(b).toHaveCount(0); await ir('reparto'); await expect(b).toHaveText(/^← Volver a Clientes/); await b.click(); await en('clientes');
+  await ir('mas'); await ir('caja'); await ir('reparto'); await b.click(); await en('caja'); await b.click(); await en('mas');
+  for (const v of ['stock','jornada','cobranza','documentos','traspasos','perfil','ayuda','cierre','perdidas']) { await ir(v); await expect(b, v).toHaveCount(1); }
+});
+
+test('entrega pendiente: avisa al marcar «No compró», lleva a entregar y al quedar entregado no avisa más', async ({ page }) => {
+  await entrar(page); const x = await dejarPendiente(page); await page.evaluate(() => { location.hash = '#clientes'; });
+  const fila = page.locator('li.cli').filter({ has: page.locator(`[data-a="cli-det"][data-id="${x.cid}"]`) });
+  await expect(fila.getByText('Por entregar')).toBeVisible(); await fila.locator('[data-a="nocompra"]').click(); await fila.locator('[data-a="motivo"]').first().click();
+  await expect(page.locator('#modal')).toBeVisible(); await expect(page.locator('#modal-t')).toContainText(x.nom); await expect(page.locator('#modal-p')).toContainText(x.desc);
+  await page.locator('#modal-si').click(); await expect(page.locator('.rp-p.ab')).toContainText(x.nom); await page.locator('.rp-p.ab .rp-ck').first().click();
+  await page.locator('.nav-volver').click(); await expect(fila.getByText('Por entregar')).toHaveCount(0);
+});
+
+test('entrega pendiente: al tomar un pedido nuevo se ve lo que quedó para otro día', async ({ page }) => {
+  await entrar(page); const x = await dejarPendiente(page); await page.evaluate(() => { const D = RutaApp._test.db(); D.ck.historial.push({ id: 'ck', vendedorId: D.actual, fecha: new Date().toISOString(), respuestas: {} }); D.jornadas.push({ id: 'j-e', vendedorId: D.actual, inicio: new Date().toISOString() }); RutaApp._test.guardar(); }); await page.evaluate(() => { location.hash = '#clientes'; });
+  await page.locator(`[data-a="vender"][data-id="${x.cid}"]`).first().click();
+  await expect(page.locator('.pte-ban')).toContainText(x.desc); await expect(page.locator('.pte-ban')).toContainText('no se cobra de nuevo');
+});
+
+test('entrega pendiente: al guardar una venta avisa solo por lo anterior; a distancia no avisa', async ({ page }) => {
+  await entrar(page); const x = await dejarPendiente(page);
+  await page.evaluate(() => { const D = RutaApp._test.db(); D.ck.historial.push({ id: 'ck', vendedorId: D.actual, fecha: new Date().toISOString(), respuestas: {} }); D.jornadas.push({ id: 'j-v', vendedorId: D.actual, inicio: new Date().toISOString() });
+    D.productos.push({ sku: 'NVO1', desc: 'Producto Nuevo 100 g', disp: 1, precio: 1000 }); (D.stock[D.actual] ||= {}).NVO1 = { fisico: 20, transito: 0 }; RutaApp._test.guardar(); });
+  const vender = async lejos => { await page.evaluate(() => { location.hash = '#clientes'; }); await page.locator(`[data-a="vender"][data-id="${x.cid}"]`).first().click();
+    await page.locator('#buscar').fill('NVO1'); await page.locator('button[aria-label^="Agregar uno"]').first().click(); await page.locator('.cartbar').click();
+    if (lejos) await page.locator('[data-a="ped-dist"][data-k="1"]').click(); else await page.locator('[data-a="pk-todos"]').first().click();
+    if (lejos && await page.locator('[data-a="enc-modo"][data-k="0"]').count()) await page.locator('[data-a="enc-modo"][data-k="0"]').click();
+    if (lejos && await page.locator('[data-a="pk-todos"]').count()) await page.locator('[data-a="pk-todos"]').first().click();
+    const n = await page.evaluate(() => RutaApp._test.db().pedidos.length); await page.locator('[data-a="confirmar-pedido"]').first().click(); await expect.poll(() => page.evaluate(() => RutaApp._test.db().pedidos.length)).toBe(n + 1); };
+  await vender(false); await expect(page.locator('#modal')).toBeVisible(); await expect(page.locator('#modal-p')).toContainText(x.desc); await expect(page.locator('#modal-p')).not.toContainText('Producto Nuevo');
+  await page.locator('#modal-no').click(); await expect(page.locator('h1')).toContainText('C89');
+  await vender(true); await page.waitForTimeout(800); await expect(page.locator('#modal')).toBeHidden();
+});

@@ -34,7 +34,7 @@ function imprimirSistema(id){
 }
 function vDocumentos(){
   const u = yo(); if (!u) return sinVendedor();
-  if (docSel){ const p = DB.pedidos.find(x=>x.id===docSel); if (p) return vDocumento(p); docSel = null; }
+  if (docSel){ const p = DB.pedidos.find(x=>x.id===docSel); if (p) return pfPlegar(vDocumento(p), '_doc', k=>docResumen(p, k)); docSel = null; }
   const desde = docRango==='todo' ? 0 : Date.now() - Number(docRango)*86400000;
   const q = norm(docQ);
   let lista = DB.pedidos.filter(p=>(esAdmin() || p.vendedorId===DB.actual) && new Date(p.fecha).getTime()>=desde && (!docCli || p.clienteId===docCli));
@@ -86,6 +86,14 @@ function secDocumento(p){
     ${f&&!dteOficial(p)?`<div class="row"><button class="btn sm" type="button" data-a="fact-deshacer" data-id="${esc(p.id)}">Volver a pendiente</button></div>`:''}</section>`;
 }
 const impresoraChip = () => `<span class="pill ${BLE.dev?'ok':'neutral'}">${BLE.dev?'Impresora: '+esc(DB.impresora.nombre||'conectada'):'Impresora sin conectar'}</span>`;
+/* 2.185: lo que se ve de cada tarjeta del comprobante cuando está minimizada */
+function docResumen(p, k){
+  if (k==='entrega'){ const n = nPendLineas(p); return n ? plural(n,'producto')+' por entregar' : plural(p.items.length,'producto')+' entregado'+(p.items.length===1?'':'s'); }
+  if (k==='pagosyabonos') return p.pagado ? 'Pagado '+clp(p.total) : 'Saldo '+clp(saldoPed(p));
+  if (k==='imprimir') return p.impreso ? 'Impreso '+plural(p.impreso,'vez','veces') : 'Sin imprimir';
+  if (k==='guardar') return p.docFotoId ? 'Con foto del documento' : 'PDF y foto del documento';
+  return '';
+}
 function vDocumento(p){
   const c = cli(p.clienteId) || {};
   const faltan = [!DB.empresa.razon&&'razón social de la empresa', !DB.empresa.rut&&'RUT de la empresa', !c.rut&&'RUT del cliente'].filter(Boolean);

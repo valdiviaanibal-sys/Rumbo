@@ -46,8 +46,11 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.184)', 'inicio', false,
-    AY_LISTA('<b>Perfil más ordenado</b>: toca la flecha o el título de cada tarjeta para minimizarla. Queda así en este teléfono. «Minimizar todas» las cierra de una vez.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.185)', 'inicio', false,
+    AY_LISTA('<b>Alerta de entrega en el local</b>: al vender o marcar «No compró», si ese cliente tiene productos por entregar, Rumbo vibra y te pregunta si los entregas. También lo ves en la lista de clientes.',
+      '<b>Volver</b>: todas las pantallas secundarias (Reparto, Caja, Stock, Jornada…) tienen «← Volver» a la pantalla anterior.',
+      '<b>Comprobantes más ordenados</b>: minimiza cada tarjeta del detalle con la flecha; queda igual en todos los comprobantes.',
+      '<b>Perfil más ordenado</b>: toca la flecha o el título de cada tarjeta para minimizarla. Queda así en este teléfono. «Minimizar todas» las cierra de una vez.',
       '<b>Camión en el catálogo</b>: cuando tu cliente envía el pedido, un camión carga sus cajas y parte. Sin señal queda detenido hasta que vuelva. En iPhone, después toca «Abrir WhatsApp».',
       '<b>Catálogo siempre vigente</b>: Inicio te avisa si tus clientes ven un catálogo antiguo. Si los precios vencen, el catálogo dice «Precios por confirmar» y Rumbo lo renueva solo mientras lo tengas abierto con tu cuenta de la nube.',
       '<b>Datos más protegidos</b>: si lo guardado se daña, Rumbo abre la otra copia del teléfono y te avisa; nunca pone datos de ejemplo encima. Si tienes Rumbo abierto en dos ventanas, solo una guarda.',

@@ -381,3 +381,7 @@ html,body{overflow-x:clip}
 .pf-todas{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.pf>.pf-b .chev{transition:none}}
 .pf:has(>.pf-cab .btn)>.pf-b{top:15px}
+
+/* 2.185 */
+.nav-volver{align-self:flex-start}
+#modal-p{white-space:pre-line}

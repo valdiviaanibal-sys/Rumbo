@@ -2,8 +2,8 @@
 /* 2.184: cada tarjeta de Perfil se minimiza por separado; queda como la dejaste en este teléfono.
    Minimizada muestra su título y su estado (ej. «En la nube hace 5 min»). */
 const PF_MIN = 'rumbo_perfil_min';
-const pfMin = () => { try { const l = JSON.parse(localStorage.getItem(PF_MIN)||'[]'); return Array.isArray(l) ? l : []; } catch(_){ return []; } };
-const pfGuardar = l => { try { localStorage.setItem(PF_MIN, JSON.stringify(l)); } catch(_){} };
+const pfMin = (amb='') => { try { const l = JSON.parse(localStorage.getItem(PF_MIN+amb)||'[]'); return Array.isArray(l) ? l : []; } catch(_){ return []; } };
+const pfGuardar = (l, amb='') => { try { localStorage.setItem(PF_MIN+amb, JSON.stringify(l)); } catch(_){} };
 function pfResumen(k){
   if (k==='respaldoenlanube') return nubeEstadoCorto() || 'Falta entrar a tu cuenta';
   if (k==='respaldoenarchivo'){ const d = diasSinRespaldo(); return 'Último respaldo: '+(d===null?'nunca':d===0?'hoy':'hace '+plural(d,'día')); }
@@ -11,13 +11,14 @@ function pfResumen(k){
   if (k==='usandocomo'){ const u = yo(); return u ? u.nombre+(u.ruta?' · '+u.ruta:'') : 'Sin vendedor elegido'; }
   return '';
 }
-function pfPlegar(html){
-  const t = document.createElement('template'); t.innerHTML = html; const min = pfMin(), secs = [...t.content.children].filter(e=>e.matches('section.card'));
+/* amb: '' = Perfil, '_doc' = detalle del comprobante. Cada pantalla recuerda lo suyo. */
+function pfPlegar(html, amb='', resumen=pfResumen){
+  const t = document.createElement('template'); t.innerHTML = html; const min = pfMin(amb), secs = [...t.content.children].filter(e=>e.matches('section.card'));
   secs.forEach(s=>{
     const h = s.querySelector('h2'); if (!h) return;
     const k = norm(h.textContent), cerrada = min.includes(k), cab = [...s.children].find(c=>c===h || c.contains(h));
-    s.classList.add('pf'); s.classList.toggle('pf-c', cerrada); s.dataset.pf = k; cab.classList.add('pf-cab'); h.dataset.pfT = '';
-    const r = pfResumen(k); if (r) cab.insertAdjacentHTML('afterend', '<p class="pf-r small muted">'+esc(r)+'</p>');
+    s.classList.add('pf'); s.classList.toggle('pf-c', cerrada); s.dataset.pf = k; s.dataset.pfAmb = amb; cab.classList.add('pf-cab'); h.dataset.pfT = '';
+    const r = resumen(k); if (r) cab.insertAdjacentHTML('afterend', '<p class="pf-r small muted">'+esc(r)+'</p>');
     s.insertAdjacentHTML('beforeend', `<button class="pf-b" type="button" data-pf-t aria-expanded="${!cerrada}" aria-label="${cerrada?'Abrir':'Minimizar'} ${esc(h.textContent)}">${CHEV}</button>`);
   });
   const todas = secs.length && secs.every(s=>s.classList.contains('pf-c'));
@@ -32,8 +33,8 @@ document.addEventListener('click', e=>{
   const S = [...document.querySelectorAll('.pf[data-pf]')];
   if (uno){ const s = uno.closest('.pf'); pfPoner(s, !s.classList.contains('pf-c')); }
   else { const cerrar = S.some(s=>!s.classList.contains('pf-c')); S.forEach(s=>pfPoner(s, cerrar)); }
-  /* las tarjetas que hoy no se ven (otro usuario) conservan su estado */
-  const vis = S.map(s=>s.dataset.pf); pfGuardar([...pfMin().filter(k=>!vis.includes(k)), ...S.filter(s=>s.classList.contains('pf-c')).map(s=>s.dataset.pf)]);
+  /* las tarjetas que hoy no se ven (otro usuario u otro comprobante) conservan su estado */
+  const vis = S.map(s=>s.dataset.pf), amb = S[0]?.dataset.pfAmb || ''; pfGuardar([...pfMin(amb).filter(k=>!vis.includes(k)), ...S.filter(s=>s.classList.contains('pf-c')).map(s=>s.dataset.pf)], amb);
   const bt = document.querySelector('[data-pf-todas]'); if (bt) bt.textContent = S.every(s=>s.classList.contains('pf-c')) ? 'Abrir todas' : 'Minimizar todas';
 });
 function vPerfil(){

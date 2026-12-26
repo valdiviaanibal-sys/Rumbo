@@ -115,6 +115,19 @@ function vQr(){
 const RENDER = {reparto:vReparto, qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:()=>pfPlegar(vPerfil()), mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia, asistente:vAsistente};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
+/* 2.185: «← Volver» en todas las pantallas que no están en la barra de abajo. Lleva a la pantalla de la que venías. */
+const VIS_BASE = ['inicio','dashboard','panel','clientes','pedido','abastecimiento','mas'];
+let navPila = [];
+function navRegistrar(v){
+  if (!vistaPrev || v===vistaPrev) return;
+  if (v==='inicio') navPila = []; else if (navPila.at(-1)===v) navPila.pop(); else { navPila.push(vistaPrev); if (navPila.length>20) navPila.shift(); }
+}
+const navNom = v => (LAT.flatMap(g=>g.items).find(x=>x[0]===v)||[])[1] || ({inicio:'Inicio', mas:'Más', perfil:'Perfil', ayuda:'Ayuda', dashboard:'Dashboard', panel:'Avance', clientes:'Clientes', pedido:'Pedido', abastecimiento:'Abastecimiento'})[v] || '';
+function navVolverHtml(v){
+  if (VIS_BASE.includes(v) || (v==='documentos' && docSel)) return '';
+  const a = navPila.at(-1) || 'inicio', n = navNom(a);
+  return `<button class="btn sm nav-volver" type="button" data-a="nav-volver">← Volver${n?' a '+esc(n):''}</button>`;
+}
 /* 2.136: si el buscador está fijo arriba y ya bajaste por la lista, al escribir los resultados parten justo debajo
    del buscador (desde el primero), en vez de quedar a media lista o saltar */
 function resultadosBajoBuscador(inp, lista){ let st = inp.parentElement; while (st && st.id!=='view' && getComputedStyle(st).position!=='sticky') st = st.parentElement;
@@ -156,7 +169,8 @@ function render_(){
   navs(v); selUsuario(); $('#ver').textContent = 'v'+VERSION; setTimeout(qrTrasRender, 0);
   /* 2.133: si estabas escribiendo en un campo, el redibujo conserva el cursor y lo escrito (mismo id) */
   const _ae = document.activeElement, _foco = _ae && _ae.id && $('#view').contains(_ae) && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) && !/^(checkbox|radio|file|button|submit)$/.test(_ae.type) ? { id:_ae.id, val:_ae.value, a:_ae.selectionStart, b:_ae.selectionEnd, top:posDoc(_ae) - scrollY } : null;
-  $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v);
+  navRegistrar(v);
+  $('#view').innerHTML = navVolverHtml(v) + ((SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v));
   if (_foco && v===vistaPrev){ const n = document.getElementById(_foco.id); if (n && /^(INPUT|TEXTAREA)$/.test(n.tagName)){ if (n.value!==_foco.val && n.type!=='password' || (n.type==='password' && !n.value)) n.value = _foco.val; try { n.focus({preventScroll:true}); if (_foco.a!=null) n.setSelectionRange(_foco.a, _foco.b); } catch(_){}
       /* 2.136: la pantalla no salta mientras escribes: el campo queda donde estaba */
       const nt = posDoc(n) - scrollY; if (Math.abs(nt - _foco.top) > 2) window.scrollBy(0, nt - _foco.top);
@@ -491,6 +505,7 @@ async function alTocar(e){
       carro.paso = 2; guardar(); persistirBorrador(); irA('pedido'); toast(plural(n,'producto cargado','productos cargados')+' en el pedido de '+g.c.nombre+'. Ajusta y confirma.', 5000); break; }
     case 'lg-descartar': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; g.L.forEach(x=>{ x.r.descartado = new Date().toISOString(); }); guardar(); render(); toast('Listo, no se mostrará más.'); break; }
     case 'rep-gps': { toast('Buscando tu ubicación…'); const g = await gps(); if (g){ repDesde = {lat:g.lat, lng:g.lng, t:Date.now()}; render(); toast('Ruta ordenada desde donde estás.'); } else toast(gpsMsg(), 7000); break; }
+    case 'nav-volver': irA(navPila.at(-1) || 'inicio'); break;
     case 'rep-abrir': repAbierta = repAbierta===id ? null : id; render(); break;
     case 'rep-entregar': { const R = repParadas().find(x=>x.c.id===id); if (!R) break; const ahora = new Date().toISOString();
       { const er = R.peds.map(pteEntregarTodo).find(Boolean); if (er){ toast(er, 8000); render(); break; } }
@@ -524,7 +539,7 @@ async function alTocar(e){
     case 'ay-ir': ayQ = ''; ayAbrir = el.dataset.k; render(); { const d = document.getElementById('ay-'+el.dataset.k); if (d){ d.open = true; d.scrollIntoView({block:'start', behavior:'smooth'}); } } break;
     case 'nocompra': motivoPara = motivoPara===id ? null : id; render(); break;
     case 'motivo': { const deb = el.dataset.m==='Debe factura' ? deudaCliente(id) : 0;
-      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render(); evento('n', id);
+      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render(); evento('n', id); pteAvisoVisita(id);
       toast('Visita registrada: '+el.dataset.m+(deb>0?' ('+clp(deb)+' pendiente)':'')+'.'); break; }
     case 'deshacer-visita': delete visitasHoy()[id]; guardar(); render(); break;
     case 'cli-menu': menuCli = menuCli===id ? null : id; render(); { const b=document.querySelector('.cmenu [role=menuitem]'); if (b) b.focus(); } break;
@@ -751,6 +766,7 @@ async function alTocar(e){
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
       if (carro.encargoId) encCerrarCon(carro.encargoId, pid);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
+      { const np = DB.pedidos.find(x=>x.id===pid); if (np && !np.distancia) pteAvisoVisita(np.clienteId, pid); }
       if (BLE.dev) imprimir(pid); else if (DB.impresora.via==='ble' && bleDisponible()) impReconectar().then(ok=>{ if (ok) imprimir(pid, {auto:true}); }); break; }
     /* abastecimiento */
     case 'cam-abrir': camAbrir(); break;
