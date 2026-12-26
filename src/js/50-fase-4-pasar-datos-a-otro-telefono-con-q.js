@@ -480,6 +480,7 @@ async function alTocar(e){
     case 'ped-fv': carro.fVenta = el.dataset.k; persistirBorrador(); render(); break;
     case 'ped-fecha-ir': { const p = DB.pedidos.find(x=>x.id===id), v = $('#pf-'+id)?.value; if (!p || !v) break; if (v>hoy()){ toast('No puede ser una fecha futura.'); break; } moverFechaVenta(p, v); guardar(); render(); toast('Venta movida al '+fechaDMA(v)+'.'); break; }
     case 'cat-toggle': carro.catOpen = !carro.catOpen; render(); if (carro.catOpen) setTimeout(()=>$('#cat-pegar')?.focus(), 50); break;
+    case 'ent-imprimir': { const p = DB.pedidos.find(x=>x.id===id); if (p && p.ent) await imprimirLista(ticketEntrega(p), 'Pedido de entrega enviado a la impresora.'); break; }
     case 'pk-imprimir': await imprimirPicking(id || null); break;
     case 'pk-marca': { const l = carroItems().find(x=>x.sku===el.dataset.sku); if (!l) break; carro.pick ||= {};
       if (pickOk(l) && !pickPend(l)) delete carro.pick[l.sku]; else { carro.pick[l.sku] = pickClave(l); if (carro.pendEnt) delete carro.pendEnt[l.sku]; }

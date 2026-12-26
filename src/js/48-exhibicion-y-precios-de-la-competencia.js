@@ -46,8 +46,9 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.185)', 'inicio', false,
-    AY_LISTA('<b>Alerta de entrega en el local</b>: al vender o marcar «No compró», si ese cliente tiene productos por entregar, Rumbo vibra y te pregunta si los entregas. También lo ves en la lista de clientes.',
+  ['novedades-rumbo', 'Novedades de Rumbo (versión 2.186)', 'inicio', false,
+    AY_LISTA('<b>Pedido de entrega automático</b>: si vendes y algo queda pendiente, Rumbo crea solo un pedido con lo que falta (ej. ENT-C89-000001), en $0 y enlazado a la venta. Lo ves en el comprobante y en Reparto; puedes enviarlo por WhatsApp o imprimirlo para que el cliente firme. Se cierra solo al entregar todo.',
+      '<b>Alerta de entrega en el local</b>: al vender o marcar «No compró», si ese cliente tiene productos por entregar, Rumbo vibra y te pregunta si los entregas. También lo ves en la lista de clientes.',
       '<b>Volver</b>: todas las pantallas secundarias (Reparto, Caja, Stock, Jornada…) tienen «← Volver» a la pantalla anterior.',
       '<b>Comprobantes más ordenados</b>: minimiza cada tarjeta del detalle con la flecha; queda igual en todos los comprobantes.',
       '<b>Perfil más ordenado</b>: toca la flecha o el título de cada tarjeta para minimizarla. Queda así en este teléfono. «Minimizar todas» las cierra de una vez.',

@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.64 (versión interna 2.186.0 · 26-12-2026)
+- **Pedido de entrega automático**: cuando una venta queda con productos por entregar (otro día o «Entregué menos…»), se crea solo un pedido con número propio (ENT-ruta-correlativo), en $0 y enlazado a la venta. No suma ventas, bono, caja ni deuda y no mueve stock: la venta sigue siendo la única fuente. Se cierra solo al entregar todo y se reabre con el mismo número si algo vuelve a pendiente.
+- Se ve en el comprobante, en Reparto y en Documentos (se puede buscar por número). WhatsApp e impresión térmica con recepción y firma.
+- **Corregido:** en «Entregué menos…», después de escribir la cantidad había que tocar dos veces «Guardar entrega parcial»; el primer toque se perdía.
+- Las ventas que ya estaban pendientes reciben su número en el primer guardado.
+
 ## 2.63 (versión interna 2.185.0 · 25-12-2026)
 - **Comprobantes: tarjetas que se minimizan**, como en Perfil, con su resumen (productos por entregar, saldo, impresiones).
 - **«← Volver» a la pantalla anterior** en Reparto de pendientes y en todas las pantallas secundarias.

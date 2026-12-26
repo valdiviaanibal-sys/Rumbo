@@ -164,6 +164,7 @@ function tiempoDesde(f){ const s = Math.max(0, (Date.now()-new Date(f).getTime()
 function guardar(){
   if (!puedeGuardar()) return;
   if (!lsLee(KEY_MARCA)) lsPon(KEY_MARCA, '1');
+  try { entAlGuardar(); } catch(e){ regError('Pedido de entrega: '+(e && e.message), e && e.stack); }   /* 2.186 */
   DB._ts = Date.now();
   let ok = guardarSeguro(JSON.stringify(DB));
   if (!ok){ liberarEspacio(); ok = guardarSeguro(JSON.stringify(DB)); }

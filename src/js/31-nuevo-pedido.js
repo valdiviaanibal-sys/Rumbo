@@ -107,8 +107,10 @@ function ticketPicking(its, ped){
 async function imprimirPicking(pid){
   const ped = pid ? DB.pedidos.find(x=>x.id===pid) : null;
   const its = ped ? (ped.items||[]).filter(l=>l.cant>0) : carroItems(); if (!its.length) return toast('El pedido no tiene productos.');
+  return imprimirLista(ticketPicking(its, ped), 'Orden de picking enviada a la impresora.');
+}
+async function imprimirLista(tk, listo){
   if (imprimiendo) return toast('Ya se está imprimiendo. Espera a que termine.', 4000);
-  const tk = ticketPicking(its, ped);
   if (!bleDisponible()){
     if (enMarco) return toast('Desde este visor no se puede imprimir. Abre la app desde su archivo.');
     let area = document.getElementById('print-area'); if (!area){ area = document.createElement('pre'); area.id = 'print-area'; document.body.appendChild(area); }
@@ -119,7 +121,7 @@ async function imprimirPicking(pid){
     return;
   }
   imprimiendo = true;
-  try { toast('Conectando con la impresora…', 6000); await enviarBytes(datosImpresion(null, tk)); toast('Orden de picking enviada a la impresora.', 4000); }
+  try { toast('Conectando con la impresora…', 6000); await enviarBytes(datosImpresion(null, tk)); toast(listo, 4000); }
   catch(err){ toast(err && err.name==='NotFoundError' ? 'No se eligió ninguna impresora.' : (err && err.message) || 'No se pudo imprimir.', 8000); }
   finally { imprimiendo = false; }
 }

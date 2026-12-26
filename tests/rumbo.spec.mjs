@@ -1439,3 +1439,34 @@ test('entrega pendiente: al guardar una venta avisa solo por lo anterior; a dist
   await page.locator('#modal-no').click(); await expect(page.locator('h1')).toContainText('C89');
   await vender(true); await page.waitForTimeout(800); await expect(page.locator('#modal')).toBeHidden();
 });
+
+/* ---------- 2.186: pedido de entrega ---------- */
+test('pedido de entrega: se crea solo, en $0, sin tocar ventas ni stock; se cierra y se reabre con el mismo número', async ({ page }) => {
+  await entrar(page);
+  const foto = () => page.evaluate(() => { const D = RutaApp._test.db(); return { ped: D.pedidos.length, tot: D.pedidos.reduce((a,p) => a+p.total, 0), caja: D.caja.length, st: JSON.stringify(D.stock), mov: D.movStock.length }; });
+  const f0 = await foto(), x = await dejarPendiente(page);
+  const E = () => page.evaluate(i => { const T = RutaApp._test, p = T.db().pedidos.find(y => y.id===i); return { nro: T.entNro(p), fin: !!p.ent.fin, u: p.ent.items.map(y => y.u), n: T.db().pedidos.filter(y => y.ent).length, tx: T.entTexto(p), tk: T.ticketEntrega(p).L.map(l => l.t).join('\n') }; }, x.pid);
+  const e1 = await E(); expect(e1.nro).toMatch(/^ENT-C89-0{5}\d$/); expect(e1.fin).toBe(false); expect(await foto()).toEqual(f0);
+  expect(e1.tx).toContain(x.desc); expect(e1.tx).toContain('No tiene costo adicional'); expect(e1.tk).toContain('TOTAL A PAGAR'); expect(e1.tk).toContain('Firma'); expect(e1.tk.split('\n').every(l => l.length <= 48)).toBe(true);
+  /* otro guardado no crea otro */
+  await page.evaluate(() => RutaApp._test.guardar()); expect((await E()).n).toBe(e1.n);
+  await page.evaluate(() => { location.hash = '#reparto'; }); await expect(page.locator('.rp-lista')).toContainText(x.nom);
+  await page.evaluate(i => { const b = document.createElement('button'); b.dataset.a = 'doc-ver'; b.dataset.id = i; document.querySelector('#view').append(b); b.click(); }, x.pid);
+  const card = page.locator('#ent-ped'); await expect(card).toContainText(e1.nro); await expect(card).toContainText('$0'); await expect(card).toContainText('no se cobra de nuevo');
+  await card.getByRole('button', { name: 'Entregar todo' }).click(); await expect(card).toContainText('Entregado'); expect((await E()).fin).toBe(true); expect(await foto()).toEqual(f0);
+  await page.locator('[data-a="entrega-pend"]').click(); const e3 = await E(); expect(e3.fin).toBe(false); expect(e3.nro).toBe(e1.nro);
+  await page.locator('#ent-ped [data-a="entrega-marcar"]').click(); await page.evaluate(() => { location.hash = '#reparto'; }); await page.locator('.ent-cer summary').click(); await expect(page.locator('.ent-cer')).toContainText(e1.nro);
+});
+
+test('pedido de entrega: «Entregué menos…» crea el pedido por la diferencia y descuenta stock una sola vez al entregar', async ({ page }) => {
+  await entrar(page);
+  const x = await page.evaluate(() => { const D = RutaApp._test.db(), v = D.actual; D.productos.push({ sku:'PEN1', desc:'Pan Prueba 100 g', disp:1, precio:1000 }); (D.stock[v] ||= {}).PEN1 = { fisico:20, transito:0 };
+    D.pedidos.push({ id:'pen', nro:77, fecha:new Date().toISOString(), vendedorId:v, clienteId:D.clientes[0].id, items:[{ sku:'PEN1', desc:'Pan Prueba 100 g', cant:10, modo:'unidad', disp:1, precio:1000 }], neto:8403, iva:1597, total:10000, pago:'efectivo', doc:'factura', pagado:true, pagoInfo:{}, entrega:{ estado:'entregado', fecha:new Date().toISOString(), por:v } }); RutaApp._test.guardar(); return v; });
+  await page.evaluate(() => { const b = document.createElement('button'); b.dataset.a = 'doc-ver'; b.dataset.id = 'pen'; document.querySelector('#view').append(b); b.click(); });
+  await expect(page.locator('#ent-ped')).toHaveCount(0);
+  await page.locator('[data-a="pte-abrir"]').first().click(); await page.locator('#pte-ent').fill('6'); await page.locator('[data-a="pte-guardar"]').click();
+  await expect(page.locator('#ent-ped .ent-pl')).toContainText('4 un');
+  await page.locator('#ent-ped [data-a="entrega-marcar"]').click(); await expect(page.locator('#ent-ped')).toContainText('Entregado');
+  const r = await page.evaluate(v => { const D = RutaApp._test.db(), p = D.pedidos.find(y => y.id==='pen'); return [D.stock[v].PEN1.fisico, p.total, D.pedidos.filter(y => y.id==='pen' || y.origenEnt).length, p.ent.items[0].u, !!p.ent.fin]; }, x);
+  expect(r).toEqual([16, 10000, 1, 4, true]);
+});

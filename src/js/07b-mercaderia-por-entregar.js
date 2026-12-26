@@ -192,5 +192,13 @@ function pteAccion(a, el){
   }
   return false;
 }
-document.addEventListener('input', e=>{ if (pteForm && e.target.id==='pte-ent'){ pteForm.ent = e.target.value; } });
-document.addEventListener('change', e=>{ if (!pteForm) return; if (e.target.id==='pte-ent'){ pteForm.ent = e.target.value; render(); } if (e.target.name==='pte-mot') pteForm.mot = e.target.value; if (e.target.id==='pte-prom') pteForm.prom = e.target.value; });
+/* 2.186: al escribir la cantidad se actualizan los números sin redibujar. Antes, al salir del campo se redibujaba la pantalla
+   justo cuando se tocaba «Guardar entrega parcial» y ese primer toque se perdía. */
+function pteRefrescar(inp){
+  const max = Number(inp.max)||0, ent = Math.max(0, Math.min(max, Math.floor(Number(inp.value)||0))), falta = max + 1 - ent, f = inp.closest('.pte-f');
+  pteForm.ent = ent; if (document.activeElement!==inp) inp.value = ent;
+  const b = f ? f.querySelectorAll('.pte-res b') : []; if (b.length===3){ b[1].textContent = ent.toLocaleString('es-CL'); b[2].textContent = falta.toLocaleString('es-CL'); }
+  const lg = f && f.querySelector('.pte-mot legend b'); if (lg) lg.textContent = 'Las '+falta.toLocaleString('es-CL')+' que faltan…';
+}
+document.addEventListener('input', e=>{ if (pteForm && e.target.id==='pte-ent') pteRefrescar(e.target); });
+document.addEventListener('change', e=>{ if (!pteForm) return; if (e.target.id==='pte-ent') pteRefrescar(e.target); if (e.target.name==='pte-mot') pteForm.mot = e.target.value; if (e.target.id==='pte-prom') pteForm.prom = e.target.value; });

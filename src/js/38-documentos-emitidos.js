@@ -38,7 +38,7 @@ function vDocumentos(){
   const desde = docRango==='todo' ? 0 : Date.now() - Number(docRango)*86400000;
   const q = norm(docQ);
   let lista = DB.pedidos.filter(p=>(esAdmin() || p.vendedorId===DB.actual) && new Date(p.fecha).getTime()>=desde && (!docCli || p.clienteId===docCli));
-  if (q) lista = lista.filter(p=>{ const c = cli(p.clienteId)||{}; return norm(c.nombre+' '+c.rut+' '+c.codigo+' '+nroDoc(p)+' '+(p.dte?.folio||'')).includes(q); });
+  if (q) lista = lista.filter(p=>{ const c = cli(p.clienteId)||{}; return norm(c.nombre+' '+c.rut+' '+c.codigo+' '+nroDoc(p)+' '+entNro(p)+' '+(p.dte?.folio||'')).includes(q); });
   if (docEnt==='pend') lista = lista.filter(pendEntrega);
   const nPag = lista.filter(fpEsEvento).length;
   if (docPag) lista = lista.filter(fpEsEvento);
@@ -66,7 +66,7 @@ const docEstado = p => p.anulado ? 'dst-bad' : (!p.pagado && saldoPed(p)>0 && ve
 function filasDocs(lista){
   if (!lista.length) return '<div class="empty"><h3>Sin documentos</h3><p>Prueba con otro período o búsqueda.</p></div>';
   return `<div class="table-wrap"><table><thead><tr><th>N°</th><th>Cliente</th><th class="r">Total</th><th>Pago</th><th></th></tr></thead><tbody>
-  ${lista.slice(0,300).map(p=>`<tr class="${docEstado(p)}"><td class="mono">${esc(p.dte?.folio||nroDoc(p))}<div class="xs muted">${fechaCorta(p.fecha)} ${hora(p.fecha)}</div></td><td>${esc(cli(p.clienteId)?.nombre||'—')}<div class="xs muted">${esc(cli(p.clienteId)?.rut||'')} ${p.doc==='pendiente'?'':esc(docNom(p))+(p.dte?.manual?' N° '+esc(p.dte.folio):'')}${p.docFotoId?' · 📎 con foto':''}</div>${pendFact(p)?`<span class="pill ${pendMesAnt(p)?'bad':'warn'}">Pendiente de facturar${diasPend(p)>0?' · '+plural(diasPend(p),'día'):''}</span>`:''}${pendEntrega(p)?pillEntrega(p):''}</td><td class="r num">${p.anulado?`<s class="muted">${clp(p.total)}</s>`:clp(p.total)}</td><td>${p.anulado?'<span class="pill neutral">Anulado</span>':p.pagado?(fpEsEvento(p)?fpSello(p,true):`<span class="pill ok">${esc(MEDIOS[p.cobro?.pago||p.pago]||'')}</span>`):p.abonos?.length?`<span class="pill info">Abonado ${clp(abonado(p))}</span><div class="xs muted">Saldo ${clp(saldoPed(p))}</div>`:'<span class="pill warn">Crédito</span>'}${p.ediciones?.length&&!p.anulado?'<div class="xs muted">Editado</div>':''}</td><td class="r"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver</button></td></tr>`).join('')}
+  ${lista.slice(0,300).map(p=>`<tr class="${docEstado(p)}"><td class="mono">${esc(p.dte?.folio||nroDoc(p))}<div class="xs muted">${fechaCorta(p.fecha)} ${hora(p.fecha)}</div></td><td>${esc(cli(p.clienteId)?.nombre||'—')}<div class="xs muted">${esc(cli(p.clienteId)?.rut||'')} ${p.doc==='pendiente'?'':esc(docNom(p))+(p.dte?.manual?' N° '+esc(p.dte.folio):'')}${p.docFotoId?' · 📎 con foto':''}</div>${pendFact(p)?`<span class="pill ${pendMesAnt(p)?'bad':'warn'}">Pendiente de facturar${diasPend(p)>0?' · '+plural(diasPend(p),'día'):''}</span>`:''}${pendEntrega(p)?pillEntrega(p)+(p.ent?`<span class="xs muted"> ${esc(entNro(p))}</span>`:''):''}</td><td class="r num">${p.anulado?`<s class="muted">${clp(p.total)}</s>`:clp(p.total)}</td><td>${p.anulado?'<span class="pill neutral">Anulado</span>':p.pagado?(fpEsEvento(p)?fpSello(p,true):`<span class="pill ok">${esc(MEDIOS[p.cobro?.pago||p.pago]||'')}</span>`):p.abonos?.length?`<span class="pill info">Abonado ${clp(abonado(p))}</span><div class="xs muted">Saldo ${clp(saldoPed(p))}</div>`:'<span class="pill warn">Crédito</span>'}${p.ediciones?.length&&!p.anulado?'<div class="xs muted">Editado</div>':''}</td><td class="r"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver</button></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 let docFact = {tipo:'factura', folio:''};
@@ -89,6 +89,7 @@ const impresoraChip = () => `<span class="pill ${BLE.dev?'ok':'neutral'}">${BLE.
 /* 2.185: lo que se ve de cada tarjeta del comprobante cuando está minimizada */
 function docResumen(p, k){
   if (k==='entrega'){ const n = nPendLineas(p); return n ? plural(n,'producto')+' por entregar' : plural(p.items.length,'producto')+' entregado'+(p.items.length===1?'':'s'); }
+  if (k==='pedidodeentrega') return entNro(p)+' · sin cobro';
   if (k==='pagosyabonos') return p.pagado ? 'Pagado '+clp(p.total) : 'Saldo '+clp(saldoPed(p));
   if (k==='imprimir') return p.impreso ? 'Impreso '+plural(p.impreso,'vez','veces') : 'Sin imprimir';
   if (k==='guardar') return p.docFotoId ? 'Con foto del documento' : 'PDF y foto del documento';
@@ -108,6 +109,7 @@ function vDocumento(p){
     ${tienePte(p)?`<div class="pte-doc"><b>🔔 Quedan unidades por entregar</b><span class="small">Se ${p.pagado?'cobró':'facturó'} el total; la diferencia queda como deuda de mercadería con el cliente, con alarma en Inicio hasta entregarla.</span><button class="btn sm wa" type="button" data-a="pte-wa" data-id="${esc(p.id)}">${WA_ICO}Avisar al cliente lo que falta</button></div>`:''}
     <p class="xs muted">Toca cada producto para marcarlo entregado o pendiente. Si entregaste menos de lo vendido, usa «Entregué menos…». El PDF y el comprobante lo muestran por producto.</p>
     <div class="row">${pend?`<button class="btn primary" type="button" data-a="entrega-marcar" data-id="${esc(p.id)}">Marcar todo entregado</button>`:`<button class="btn" type="button" data-a="entrega-pend" data-id="${esc(p.id)}">Volver todo a pendiente</button>`}</div></section>`; })():''}
+  ${secPedidoEntrega(p)}
   ${!p.anulado&&!p.anterior?secConfirma(p):''}
   ${secTraza(p)}
   ${!p.anulado&&!p.anterior?secDocumento(p):''}
