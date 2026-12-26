@@ -29,6 +29,11 @@ Modo sol: mismo esquema con verde #075A3F y naranja #D94E00, bordes de 2 px y te
 - Stepper de cantidad con "+" verde de 40 px.
 - Ícono de la app: verde ruta con recorrido blanco y parada naranja.
 
+## Movimiento (43b-movimiento.js)
+- GSAP va dentro de la app, nunca desde un CDN. Primero cambia el dato; después se anima. Nada espera a una animación.
+- Pantallas 200 ms, total 220 ms, orden de visitas 250 ms. Solo transform y opacity.
+- Nunca animar el monto que se cobra ni un cuadre de caja. No animar al redibujar la misma pantalla.
+
 ## Datos
 - Claves de almacenamiento propias (`rumbo_*`): no toca los datos de Ruta App en producción.
 - Para traer datos reales: Perfil y respaldo → Restaurar respaldo.

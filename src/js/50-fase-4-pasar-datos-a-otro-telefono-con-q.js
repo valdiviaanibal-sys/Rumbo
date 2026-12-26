@@ -169,7 +169,7 @@ function render_(){
   navs(v); selUsuario(); $('#ver').textContent = 'v'+VERSION; setTimeout(qrTrasRender, 0);
   /* 2.133: si estabas escribiendo en un campo, el redibujo conserva el cursor y lo escrito (mismo id) */
   const _ae = document.activeElement, _foco = _ae && _ae.id && $('#view').contains(_ae) && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) && !/^(checkbox|radio|file|button|submit)$/.test(_ae.type) ? { id:_ae.id, val:_ae.value, a:_ae.selectionStart, b:_ae.selectionEnd, top:posDoc(_ae) - scrollY } : null;
-  navRegistrar(v);
+  const _pila = navPila.length; navRegistrar(v);
   $('#view').innerHTML = navVolverHtml(v) + ((SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v));
   if (_foco && v===vistaPrev){ const n = document.getElementById(_foco.id); if (n && /^(INPUT|TEXTAREA)$/.test(n.tagName)){ if (n.value!==_foco.val && n.type!=='password' || (n.type==='password' && !n.value)) n.value = _foco.val; try { n.focus({preventScroll:true}); if (_foco.a!=null) n.setSelectionRange(_foco.a, _foco.b); } catch(_){}
       /* 2.136: la pantalla no salta mientras escribes: el campo queda donde estaba */
@@ -179,6 +179,7 @@ function render_(){
       if (st && st.id!=='view'){ const sig = st.nextElementSibling; if (sig){ const d = (posDoc(sig) - scrollY) - st.getBoundingClientRect().bottom; if (d < -1) window.scrollBy(0, d - 8); } }
     } }
   if (v!==vistaPrev){ window.scrollTo(0,0); vistaPrev = v; }
+  try { movTrasRender(v, _pila); } catch(e){ regError('Movimiento: '+(e && e.message), e && e.stack); }
   medirTop(); medirPd();
   trzRevisar(); if (v==='recorrido') setTimeout(trzPintarMapa, 0); else if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
   if (v==='mapa'){ mapaSeguirYo(mapaCfg().yo); setTimeout(mapaPintar, 0); } else { mapaSeguirYo(false); if (mapaObj){ try { mapaObj.remove(); } catch(_){} mapaObj = null; } }
@@ -198,6 +199,7 @@ function refrescarCarro(){
   const its = carroItems(); const t = totales(its); const b = document.querySelector('.cartbar'); if (!b) return;
   b.disabled = !its.length; b.parentElement?.classList.toggle('vacio', !its.length);
   b.querySelector('span').innerHTML = `<b>${clp(t.total)}</b><span class="xs">${plural(its.length,'producto')} · neto ${clp(t.neto)}</span>`;
+  movTotal(b.querySelector('span b'), t.total);
   medirPd();
 }
 const abU = l => l.modo==='unidad' ? 1 : (l.disp || prod(l.sku)?.disp || 1);
@@ -462,8 +464,8 @@ async function alTocar(e){
     case 'dia': diaSel = ['todos','riesgo','mes'].includes(el.dataset.d) ? el.dataset.d : Number(el.dataset.d); motivoPara=null; ordenMode=false; render(); break;
     case 'ver-riesgo': diaSel = 'riesgo'; break;
     case 'ord-modo': ordenMode = !ordenMode; render(); break;
-    case 'ord-mv': { const u = yo(), ruta = (todasRutas && esAdmin()) || !u?.ruta ? null : u.ruta; const L = ordenarVisita(clientesDelDia(diaSel, ruta).concat(clientesFueraDia(diaSel, ruta)), ruta, diaSel).map(c=>c.id); const i = L.indexOf(id), j = i + Number(el.dataset.d); if (i<0 || j<0 || j>=L.length) break; [L[i], L[j]] = [L[j], L[i]]; (DB.orden ||= {})[claveOrden(ruta, diaSel)] = L; guardar(); render(); break; }
-    case 'ord-cerca': { const u = yo(), ruta = (todasRutas && esAdmin()) || !u?.ruta ? null : u.ruta; const L = ordenarVisita(clientesDelDia(diaSel, ruta).concat(clientesFueraDia(diaSel, ruta)), ruta, diaSel); if (!L.some(c=>c.geo)){ toast('Ningún cliente de este día tiene ubicación guardada. Guárdala desde el menú ⋯ de cada cliente estando en el local.', 6000); break; } el.disabled = true; el.textContent = 'Buscando tu ubicación…'; const g = await gps(); const r = ordenCercania(L, g); (DB.orden ||= {})[claveOrden(ruta, diaSel)] = r.lista.map(c=>c.id); guardar(); render(); toast('Orden por cercanía'+(g?' desde donde estás':' (sin GPS: desde el primer cliente)')+'. '+plural(r.con,'cliente')+' con ubicación'+(r.sin?'; '+r.sin+' sin ubicación quedaron al final':'')+'.', 6000); break; }
+    case 'ord-mv': { const u = yo(), ruta = (todasRutas && esAdmin()) || !u?.ruta ? null : u.ruta; const L = ordenarVisita(clientesDelDia(diaSel, ruta).concat(clientesFueraDia(diaSel, ruta)), ruta, diaSel).map(c=>c.id); const i = L.indexOf(id), j = i + Number(el.dataset.d); if (i<0 || j<0 || j>=L.length) break; [L[i], L[j]] = [L[j], L[i]]; (DB.orden ||= {})[claveOrden(ruta, diaSel)] = L; guardar(); movLista('.cl-list > .cli', render); break; }
+    case 'ord-cerca': { const u = yo(), ruta = (todasRutas && esAdmin()) || !u?.ruta ? null : u.ruta; const L = ordenarVisita(clientesDelDia(diaSel, ruta).concat(clientesFueraDia(diaSel, ruta)), ruta, diaSel); if (!L.some(c=>c.geo)){ toast('Ningún cliente de este día tiene ubicación guardada. Guárdala desde el menú ⋯ de cada cliente estando en el local.', 6000); break; } el.disabled = true; el.textContent = 'Buscando tu ubicación…'; const g = await gps(); const r = ordenCercania(L, g); (DB.orden ||= {})[claveOrden(ruta, diaSel)] = r.lista.map(c=>c.id); guardar(); movLista('.cl-list > .cli', render); toast('Orden por cercanía'+(g?' desde donde estás':' (sin GPS: desde el primer cliente)')+'. '+plural(r.con,'cliente')+' con ubicación'+(r.sin?'; '+r.sin+' sin ubicación quedaron al final':'')+'.', 6000); break; }
     case 'cli-geo': { const c = cli(id); if (!c) break; toast('Buscando ubicación… (puede tardar hasta 30 segundos)', 30000); const g = await gps(); if (!g){ toast(gpsMsg(), 9000); break; } c.geo = {lat:g.lat, lng:g.lng, acc:g.acc, fecha:new Date().toISOString()}; guardar(); render(); toast('Ubicación de '+c.nombre+' guardada'+(g.acc>100?' (precisión baja: ±'+g.acc+' m, intenta de nuevo al aire libre)':' (±'+g.acc+' m)')+'.', 5000); break; }
     case 'rutas-cli': todasRutas = el.dataset.v==='1'; render(); break;
     case 'vender': {
@@ -766,7 +768,7 @@ async function alTocar(e){
       its.forEach(l=>{ if (!(carro.pendEnt||{})[l.sku]) vencConsumir(l.sku, unidadesItem(l.cant, l.modo, l.disp), pid); });
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
       if (carro.encargoId) encCerrarCon(carro.encargoId, pid);
-      guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
+      guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; movVenta = pid; irA('documentos'); toast(falloGuardado || !puedeGuardar() ? 'Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.' : 'Imprime el comprobante.');
       { const np = DB.pedidos.find(x=>x.id===pid); if (np && !np.distancia) pteAvisoVisita(np.clienteId, pid); }
       if (BLE.dev) imprimir(pid); else if (DB.impresora.via==='ble' && bleDisponible()) impReconectar().then(ok=>{ if (ok) imprimir(pid, {auto:true}); }); break; }
     /* abastecimiento */

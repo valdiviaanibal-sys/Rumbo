@@ -70,8 +70,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-a .badge{margin-left:auto}
 .nav-a .badge::before{display:none}
 .main{flex:1;min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px;max-width:1120px;margin-inline:auto}
-.main>*{animation:entra .22s ease-out both}
-@keyframes entra{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 .bottom{display:none}
 @media (max-width:880px){
   .side{display:none}
@@ -342,7 +340,6 @@ details[open]>summary::after{content:"−"}
   .auth-body{margin-top:0;align-items:center}
 }
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.nav-a,.atajo,.cartbar{transition:background-color .15s,border-color .15s,transform .1s}}
-@media (prefers-reduced-motion:reduce){.main>*{animation:none}}
 
 
 /* 2.170: menú ⋯ de clientes como hoja inferior en el teléfono (antes «Eliminar cliente» quedaba tapado por la barra de abajo) */

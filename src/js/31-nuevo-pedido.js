@@ -281,7 +281,7 @@ function vPedido(){
       ${carro.encargo?encBotonHtml():`${pf&&pf<its.length?`<p class="notice small" role="status">${plural(pf,'producto sin marcar','productos sin marcar')}: no se venderán, se quitan del pedido al confirmar.</p>`:pf?`<p class="notice small" role="status">Marca los productos que tienes físicamente para poder confirmar.</p>`:''}<button class="btn primary block" type="button" data-a="confirmar-pedido" ${pf===its.length&&its.length?'aria-disabled="true"':''}>${carro.editId?'Guardar cambios':'Confirmar pedido'}</button>`}
     </div></div>`;
   }
-  if (carro.paso===2) return bannerEd+cuerpo;
+  if (carro.paso===2){ movTotDesde = totales(carroItems()).total; return bannerEd+cuerpo; }
   return `${carro.paso>1?`<div><button class="btn sm" type="button" data-a="paso-atras">← Atrás${carro.paso===3?' a productos':' a clientes'}</button></div>`:''}<header class="cl-head"><div><p class="eyebrow">Ruta ${esc(u.ruta||'')}</p><h1>${pe?'Editar pedido':'Nuevo pedido'}</h1></div><nav class="steps" aria-label="Pasos del pedido">${pasos}</nav></header>${bannerEd}${cuerpo}`;
 }
 const ventaDe = p => p && (p.venta==='unidad'||p.venta==='envase') ? p.venta : 'ambos';

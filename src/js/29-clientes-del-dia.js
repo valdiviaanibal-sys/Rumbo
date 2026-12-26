@@ -360,7 +360,7 @@ function filaCliente(c,i,v,esHoy){
     rg.length ? (diaSel==='riesgo' ? `<span class="tag riesgo" style="white-space:normal">⚠ ${esc(rg.join(' · '))}</span>` : '<span class="tag riesgo">⚠ En riesgo</span>') : '',
     (()=>{ const S = scoreCliente(c); return S ? `<span class="tag sc-tag-l sc-${S.letra}" title="Puntaje del cliente">${S.letra} · ${S.pts}</span>` : ''; })(),
     c.comuna ? `<span class="muted">${esc(c.comuna)}</span>` : ''].filter(Boolean).join(' ');
-  return `<li class="cli cli-c ${est?'est-'+est:''} ${v?'hecho':''}${compro?' compro':''}">
+  return `<li data-flip-id="cli-${esc(c.id)}" class="cli cli-c ${est?'est-'+est:''} ${v?'hecho':''}${compro?' compro':''}">
     <span class="cli-num ${compro?'ok':v?'nc':marca}${sig?' sig':''}" ${compro?'title="Compró hoy"':v?'title="No compró: visita cerrada"':''} aria-hidden="true">${compro?ico('pedido',14):(v?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':i+1)}</span>
     <div class="cli-main">
       <button type="button" class="cli-name cli-nb" data-a="cli-det" data-id="${esc(c.id)}" aria-expanded="${det}">${esc(c.nombre)}${diaSel===hoyDia()&&fueraDeDia(c)?` <span class="tag fuera">Fuera de día${c.dias.length?' · '+esc(textoDias(c.dias)):''}</span>`:''}${esSucursal(c)?' <span class="tag">Sucursal</span>':''}${nEsp(c)?` <span class="tag esp">Precios especiales · ${nEsp(c)}</span>`:''}<span class="cli-chev" aria-hidden="true">${det?'▴':'▾'}</span></button>

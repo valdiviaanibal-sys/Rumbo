@@ -1,5 +1,11 @@
 # Rumbo — registro de cambios
 
+## 2.65 (versión interna 2.187.0 · 26-12-2026)
+- **Animaciones con GSAP 3.15.1** (viaja con la app, funciona sin internet): entrada de pantalla según avances o vuelvas, total del carrito que cuenta, clientes que se deslizan al ordenar visitas y barra de visitados que avanza. En «Cerrar pedido» el monto aparece exacto, sin animación.
+- **Aviso «Venta guardada»** con cliente y monto al tope del comprobante, solo si se pudo guardar. El mensaje inferior queda en «Imprime el comprobante».
+- **Corregido:** la animación de entrada se repetía en cada redibujado, aunque no cambiaras de pantalla.
+- Con «reducir movimiento», o si GSAP no carga, todo aparece directo. 5 pruebas nuevas en `tests/movimiento.spec.mjs`.
+
 ## 2.64 (versión interna 2.186.0 · 26-12-2026)
 - **Pedido de entrega automático**: cuando una venta queda con productos por entregar (otro día o «Entregué menos…»), se crea solo un pedido con número propio (ENT-ruta-correlativo), en $0 y enlazado a la venta. No suma ventas, bono, caja ni deuda y no mueve stock: la venta sigue siendo la única fuente. Se cierra solo al entregar todo y se reabre con el mismo número si algo vuelve a pendiente.
 - Se ve en el comprobante, en Reparto y en Documentos (se puede buscar por número). WhatsApp e impresión térmica con recepción y firma.

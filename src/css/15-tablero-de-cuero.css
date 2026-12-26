@@ -111,3 +111,10 @@
 :root[data-theme="sol"] .dz .card{box-shadow:none;border:2px solid var(--line-2)}:root[data-theme="sol"] .rod{text-shadow:none}
 :root[data-theme="sol"] .co-f{background:#A03A03}
 @media (prefers-reduced-motion:reduce){.gira .rd>i{animation:none}}
+
+/* Movimiento (GSAP): aviso de venta guardada al tope del comprobante */
+.mov-ok{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--accent-soft);color:var(--accent-ink)}
+.mov-ok-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0B6E4F;color:#fff}
+.mov-ok-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.mov-ok-t>span{font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mov-ok-m{flex:none;font-size:1.1rem}
